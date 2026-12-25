@@ -3,6 +3,7 @@ import { extensions } from "./extensions/index.js";
 import { ALICE_PET, KNIGHTS_ID, KNIGHTS_STAGE, PRISON_ID } from "./standalone-glast-heim.js";
 import { SPHINX_ID } from "./standalone-sphinx.js";
 import { TURTLE_ID } from "./standalone-turtle-island.js";
+import { ICE_ID } from "./standalone-ice-dungeon.js";
 import { ABYSS_ID } from "./standalone-abyss-lake.js";
 import { glastAdvancement } from "./standalone-glast-heim-story.js";
 import { AWAKENING, AWAKENING_JOBS } from "./standalone-awakening.js";
@@ -199,6 +200,8 @@ export function createWikiLibrary(data) {
       aliceNote + " " + wikiLink("pets",t("愛麗絲進化","Evolving Alice", "Evolução de Alice"),"alice-guide"),
     [PRISON_ID]:t("須在古城騎士團 1 樓擊敗迷幻之王。艾斯恩魔女揮鞭前先離開扇形警示區；施放鎖鏈之舞時，站到鎖鏈之間的空隙。","Defeat Dark Illusion in Glast Heim Chivalry 1F. Leave the wedge before Zealotus's whip crosses it, and stand between the chains of the Chain Dance.",
       "Derrote a Ilusão das Trevas na Cavalaria de Glast Heim 1F. Saia do cone antes da chicotada de Zealotus e fique entre as correntes da Dança das Correntes."),
+    [ICE_ID]:t("須在烏龜島擊敗烏龜將軍。水晶龍的雪花會爆開兩次，第二片會轉一個角度，先站在枝條之間，再換到旁邊的空隙；絕對零度只有四個圓圈內安全。雪熊會飛撲和衝撞，蓋俄斯提會射出三道冰凍箭。掉落研究所的多種職業武器，卡片偏向 INT、DEX 與冷卻縮減。","Defeat the Turtle General on Turtle Island. Ktullanux's snowflake bursts twice, and the second one is turned: stand between the arms, then change gaps. Only the four circles are safe from Absolute Zero. The Sasquatch leaps and charges, and Gazeti fires three freezing arrows. Drops Biolab weapons for many classes, and cards for INT, DEX and cooldowns.",
+      "Derrote o General Tartaruga na Ilha das Tartarugas. O floco de neve de Ktullanux explode duas vezes, e o segundo sai girado: fique entre os braços e depois troque de vão. Só os quatro círculos protegem do Zero Absoluto. O Sasquatch salta e investe, e o Gazeti dispara três flechas congelantes. Dá armas do laboratório para várias classes e cartas de INT, DES e recarga."),
     [TURTLE_ID]:t("須在人面獅身像 地下 5 樓擊敗法老王。烏龜將軍會沿三角形連撞三次，站進三角形內側就能躲開；水球術會瞄準當下的位置，持續橫向移動；武器被破壞時傷害降低 30%。水靈龜會冰凍，風靈龜會瞬移到身邊接音速投擲。掉落多種職業武器，卡片偏向暴擊、HP 與全傷害。","Defeat the Pharaoh in Sphinx Dungeon B5. The Turtle General charges three times along a triangle, so step inside it. Water Ball aims at where you stand, so keep moving sideways; Weapon Break cuts your damage by 30%. The Freezer freezes, and the Assulter snaps beside you for a Sonic Blow. Drops weapons for many classes, and cards for critical hits, HP and damage.",
       "Derrote o Faraó na Masmorra da Esfinge B5. O General Tartaruga investe três vezes em triângulo: entre no centro dele. A Esfera d'Água mira onde você está: ande para os lados; Quebrar Arma reduz seu dano em 30%. O Freezer congela, e o Assulter surge ao seu lado com Lâminas Destruidoras. Dá armas para várias classes e cartas de crítico, HP e dano."),
     [SPHINX_ID]:t("須在古城監獄 2 樓擊敗艾斯恩魔女。法老王會射出兩波太陽神光，第二波照向第一波的空隙；光線會被牆擋住。魔物與頭目的卡片以物理攻擊與防禦為主。","Defeat Zealotus in the Glast Heim Underprison. The Pharaoh fires two volleys of sun rays, and the second one fills the gaps of the first. Walls stop them. The cards here raise physical attack and defense.",
