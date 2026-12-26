@@ -615,3 +615,45 @@ test("chime senses its full upgraded radius without multiplying socket or passiv
   assert.equal(hits.length,1);
   assert.ok(Math.abs(hits[0].damage-39.6*1.06*1.2)<1e-8);
 });
+
+test("sword appearance and moon eligibility follow equipment without changing saved slots or native basics",()=>{
+  const read=name=>readFileSync(new URL("../build/"+name,root),"utf8");
+  const native=read("soul_linker-JI7_ZzFw.js");
+  const main=read("main-B5fPZH1M.js");
+  assert.ok(main.includes("this.weaponBasic=bj((U=n.weapon)==null?void 0:U.wtype)"));
+  assert.ok(main.includes("this.basicAttack=this.stats.infuse?p?vj:wj:y,this.addWeapon(this.basicAttack,!1)"));
+  const table=native.match(/const oK=\{([^}]+)\};function SQ\(t\)\{return t&&oK\[t\]\|\|"atk_fist"\}/)[1];
+  const basics=new Map([...table.matchAll(/([^,:]+):"([^"]+)"/g)].map(([,k,v])=>[k,v]));
+  const slots=Object.freeze([CHRONO_MOON]);
+  const talents={[CHRONO_KEYS.find(n=>n.key==="moon").id]:1};
+  const {game,moon,enemies}=setup();
+  enemies.push(enemy(25,0));
+  for(const [type,basic,sword] of [["검","atk_sword",true],["양손검","atk_twohand",true],
+    ["단검","atk_dagger",false],[undefined,"atk_fist",false],["검","atk_sword",true]]){
+    game.loadout.weapon=type?{wtype:type}:undefined;
+    assert.equal(basics.get(type)??"atk_fist",basic);
+    assert.equal(chronoBody(type),sword?CHRONO_SWORD_BODY:CHRONO_JOB);
+    assert.deepEqual(chronoLoadout(slots,talents,type),sword?[CHRONO_PAW,CHRONO_MOON]:[CHRONO_PAW]);
+    assert.equal(Boolean(moon.aim(game)),sword);
+  }
+});
+
+test("sword crescent applies socket area once and forwards hit effects only at burst",()=>{
+  for(const type of ["검","양손검"]){
+    const {game,moon,enemies,hits,advance}=setup(type);
+    // Baphomet 4147, common area/damage upgrades and two ranks of paw might.
+    game.stats={areaMult:1.2,damageMult:1.1};
+    moon.power=()=>1.04;
+    moon.mod=g=>({area:1.32/g.stats.areaMult-1,dmg:moon.power(g)*1.2-1,hit:{probe:true}});
+    enemies.push(enemy(MOON.radius*1.31,0),enemy(MOON.radius*1.33,0));
+    assert.ok(moon.fire(game));
+    advance(.59);
+    assert.equal(hits.length,0);
+    advance(1);
+    assert.equal(hits.length,1);
+    assert.equal(hits[0].target,enemies[0]);
+    assert.equal(hits[0].effects.src,CHRONO_MOON);
+    assert.equal(hits[0].effects.probe,true);
+    assert.ok(Math.abs(hits[0].damage-48.6*1.04*1.2)<1e-8);
+  }
+});
