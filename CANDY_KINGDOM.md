@@ -1,6 +1,6 @@
 # 糖果王國設定集
 
-糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42 和現有程式，只收已經做出來的東西。
+糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57 和現有程式，只收已經做出來的東西。
 
 - 新增或修改糖果王國內容時，請在同一個 PR 更新這份文件。
 - 沒列在這裡的內容，不代表可以刪除或替換，請先確認。
@@ -18,7 +18,8 @@
 | 武器與外觀 | 二弟的閻魔刀、無形 |
 | 道具 | 力力的祝福、力力的禮物、兔二弟寵物蛋 |
 | 稱號 | 二弟認可的BRO |
-| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」 |
+| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」、朕的糖果罐 |
+| 只在小遊戲中出現 | 刁民糖（朕的糖果罐） |
 | 挑戰與關卡 | 二弟的試煉、地獄試煉、消滅月餅怪大作戰 |
 | 地圖 | 月糖森林（`mooncake_grove`） |
 
@@ -73,7 +74,7 @@
 躺在噴泉廣場的粉紅兔，自稱「朕」，把認可的人叫「BRO」。圍著白色毛領，胸前有一顆愛心。
 
 - **口頭禪**：「總有刁民想害朕！」
-- **廣場功能**：主持二弟的試煉和地獄試煉。鏡頭轉到後方時會看到他的背面。
+- **廣場功能**：主持二弟的試煉和地獄試煉，也能從他的對話進入小遊戲「朕的糖果罐」。鏡頭轉到後方時會看到他的背面。
 - **招式**：胡蘿蔔流星雨、兔兔震地波、蘿蔔飛彈連射、雷霆追擊、十字斬擊。
 
 **寵物兔二弟**　首次通過二弟的試煉後取得，設定上是「二弟分出的一道分身」。
@@ -141,6 +142,49 @@
 | 96–100 | 月光大門 | 最終章與大月餅 |
 
 來源：PR #24、#36　程式：[介面](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge.js)、[關卡與規則](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge-sim.js)、[積分榜](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge-board.js)　素材：[minigames/mystery-challenge](ro-survivors-frontend-2026-12-02/minigames/mystery-challenge)
+
+### 朕的糖果罐
+
+單人的糖果合成遊戲，從兔二弟的對話選「🍬 朕的糖果罐」進入。諾亞坐在棉花糖雲上丟糖，兩顆一樣的糖碰在一起就合成下一級，一路合到戴皇冠的兔二弟。糖滿出罐口就結束。
+
+- **操作**：左右滑動瞄準、放開丟下。鍵盤用方向鍵、空白鍵、C（閻魔刀）、X（不要這顆）。
+- **合成順序**：星星糖 → 草莓軟糖 → 薄荷糖 → 蜜柑軟糖 → 汽水果凍 → 巧克力餅乾 → 愛心籃球 → 彩虹棒棒糖 → 諾亞 → 力力 → 兔二弟。兩隻兔二弟相碰會變成超新星。
+- **連鎖**：連續合成會提高倍率，8 連鎖進入「糖分爆發」，分數加倍。
+- **技能卡**：升級時三選一，共 20 張，名稱多取自諾亞、力力和兔二弟的原創技能。
+- **閻魔刀**：合成會充能，滿了可以劃一刀，斬掉沿路的糖。
+- **刁民糖**：混進罐子佔位置的搗蛋鬼，在牠旁邊合成就能趕走。
+- **局外成長**：糖晶、皇家糖果舖、任務、稱號和每日一罐，都只在這個小遊戲裡使用，不影響主遊戲數值，也不發主遊戲獎勵。
+- **排行榜**：前 10 名，上榜時可以自由登記名字（最多 12 個字）。只存在玩家自己的瀏覽器。
+
+#### 使用的素材
+
+取自現有的糖果王國素材：
+
+| 用在 | 原始素材 |
+|---|---|
+| 夜晚背景 | 月糖森林 [mooncake_scene.webp](assets-src/mooncake/mooncake_scene.webp) 的樹叢、蘑菇、棒棒糖、路燈、水晶和草地，重新拼成橫幅夜景 |
+| 諾亞（丟糖、各種動作） | [body_noah_m.png](ro-survivors-frontend-2026-12-02/assets/parts/body_noah_m.png) |
+| 兔二弟（躺著、起身、招式） | [npc_erdi.png](ro-survivors-frontend-2026-12-02/assets/sprites/npc_erdi.png)、[erdi.png](ro-survivors-frontend-2026-12-02/assets/sprites/erdi.png) |
+| 力力 | [npc_lili.png](ro-survivors-frontend-2026-12-02/assets/sprites/npc_lili.png) |
+| 閻魔刀 | [katana_art.png](assets-src/enma/katana_art.png)、[katana_icon.png](assets-src/enma/katana_icon.png) |
+| 技能卡上的諾亞 | [job_noah.png](ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png) |
+| 超新星的碎裂音效 | [enma_shatter.wav](ro-survivors-frontend-2026-12-02/assets/sounds/enma_shatter.wav)（二弟的閻魔刀，轉成 MP3） |
+
+為這個小遊戲新做的素材：
+
+| 素材 | 內容 |
+|---|---|
+| 糖果 | 8 種有表情的糖果，以及諾亞、力力、兔二弟的圓滾滾版本（平靜、開心、驚訝、擠壓表情，附耳朵與皇冠） |
+| 特別的糖 | 彩虹糖、包盜賊頭巾的甘草糖「刁民糖」（得意與驚慌表情） |
+| 場景道具 | 蕾絲糖果罐、蕾絲墊、緞帶、棉花糖雲 |
+| 圖示 | 20 張技能卡圖、糖晶、禮物、胡蘿蔔、閃電、愛心、星星、花瓣等特效小圖 |
+| 標題字 | 糖霜質感的「朕的糖果罐」，直式與橫式各一：[logo1.png](assets-src/candy-jar/logo1.png)、[logo2.png](assets-src/candy-jar/logo2.png) |
+| 音樂與音效 | 由程式即時合成，沒有音檔（碎裂音效除外） |
+| 字型 | Chiron GoRound TC 的子集，SIL OFL 1.1 授權：[授權全文](ro-survivors-frontend-2026-12-02/minigames/candy-jar/FONT-LICENSE.txt) |
+
+所有圖片收在 [atlas.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/atlas.webp) 和 [scene.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/scene.webp)，用 [build-candy-jar.py](scripts/build-candy-jar.py) 可以重新產生。
+
+來源：PR #57　程式：[入口](ro-survivors-frontend-2026-12-02/standalone-candy-jar.js)、[規則](ro-survivors-frontend-2026-12-02/standalone-candy-jar-sim.js)、[畫面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-view.js)、[介面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-main.js)、[排行榜](ro-survivors-frontend-2026-12-02/standalone-candy-jar-board.js)　素材：[minigames/candy-jar](ro-survivors-frontend-2026-12-02/minigames/candy-jar)
 
 ## 挑戰與關卡
 

@@ -47,6 +47,7 @@ let translate = (es, en, zh) => zh;
 const t = (...args) => translate(...args);
 export const erdiName = () => t("Conejo Erdi", "Bunny Erdi", "兔二弟", "Coelho Erdi", "ウサギ二弟");
 export const erdiHellName = () => t("Prueba infernal", "Hell trial", "地獄試煉", "Prova infernal", "地獄の試練");
+export const candyJarName = () => t("Mi tarro de dulces", "Our Candy Jar", "朕的糖果罐", "Meu pote de doces", "朕のキャンディ瓶");
 export const erdiHellLine = () => t("¡Eres un BRO de verdad! Parece que necesitas más POWER, te presto esta arma divina.",
   "A true BRO! Looks like you need more POWER, so I'll lend you this divine weapon.",
   "不愧是BRO看來你需要更多的POWER就把這把神器借你用用吧",
@@ -580,7 +581,7 @@ function watchBack(npc, cameraYaw, win = globalThis) {
 // launch() leaves the plaza and starts the ERDI_STAGE battle; endBattle()
 // closes the battle and returns to the plaza; pets read/write the pet store.
 export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, translate: tr, launch, endBattle,
-  pets, pendingRun, dropRun, makeEnma, enmaName, cameraYaw, position = ERDI_NPC }) {
+  pets, pendingRun, dropRun, makeEnma, enmaName, cameraYaw, position = ERDI_NPC, audio = null, openCandyJar = null }) {
   if (tr) translate = tr;
   trialLaunching = false;
   removeHud();
@@ -620,9 +621,19 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
         "ソロ試練：{s}秒耐える。{n}回被弾で失敗。").replace("{s}", String(ERDI_TRIAL.seconds)).replace("{n}", String(ERDI_TRIAL.maxHits)) + "</p>" +
       title + hellNote(character) + "</div>", [
       { label: t("Cancelar", "Cancel", "取消", "Cancelar", "キャンセル") },
+      { label: "🍬 " + candyJarName(), run: launchCandyJar },
       { label: (erdiHellUnlocked(character) ? "🔥 " : "🔒 ") + erdiHellName(), run: () => hellAsk() },
       { label: t("Aceptar", "OK", "確定", "OK", "OK"), primary: true, run: () => begin(false) },
     ]);
+  }
+  // 朕的糖果罐 (standalone-candy-jar.js), fetched only when it is picked.
+  function launchCandyJar() {
+    if (destroyed) return;
+    stop();
+    const opts = { lobby, audio, translate: t, characterName: getCharacter?.()?.name ?? "" };
+    if (openCandyJar) return openCandyJar(opts);
+    return import("./standalone-candy-jar.js").then(mod => mod.openCandyJar(opts))
+      .catch(error => { console.error("[candy-jar]", error); });
   }
   function hellNote(character) {
     return '<p class="erdi-hell-note" data-erdi-hell="' + (erdiHellUnlocked(character) ? "open" : "locked") + '">' + (erdiHellUnlocked(character)
@@ -664,7 +675,7 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
     position.x, position.y, position.dir, open);
   const npc = lobby.npcs?.find(value => value.id === position.id) ?? null;
   const backView = watchBack(npc, cameraYaw);
-  return { npc, open, begin, hellAsk, backView, destroy() { destroyed = true; backView?.stop(); } };
+  return { npc, open, begin, hellAsk, launchCandyJar, backView, destroy() { destroyed = true; backView?.stop(); } };
 }
 
 // Loyal (忠誠, MAX intimacy) 二弟 bonuses, only while 二弟 is the active pet:
