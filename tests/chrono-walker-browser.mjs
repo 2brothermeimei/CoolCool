@@ -24,6 +24,9 @@ try {
   const context = await browser.newContext({ locale: "zh-TW", serviceWorkers: "block",
     viewport: { width: 1280, height: 900 } });
   const page = await context.newPage();
+  if(process.env.CHRONO_CAPTURE)await page.exposeFunction("captureChrono",async name=>{
+    await page.screenshot({path:process.env.CHRONO_CAPTURE+"/"+name+".png"});
+  });
   const errors = new Set(), failures = new Set();
   page.on("pageerror", error => errors.add(error.message));
   page.on("console", message => { if (message.text().startsWith("chrono:")) console.log(message.text()); });
@@ -70,7 +73,7 @@ try {
       await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
       for (const id of ["chrono_moon","chrono_sweep","chrono_guard"]) await page.locator(`[data-chrono-skill="${id}"]`).click();
       assert.ok(await page.locator('[data-chrono-skill="chrono_field"]').isDisabled(), "Fourth optional skill cannot fit");
-      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), 80000))])));
+      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), window.captureChrono?480000:80000))])));
     }
   } catch (error) {
     console.error("Browser errors:", [...errors], "HTTP failures:", [...failures].slice(0, 45));
@@ -189,15 +192,30 @@ async function smoke() {
   moon.timer=0;
   [player.facingX,player.facingY]=aim;
   const advance = frames => { for(let i=0;i<frames;i++) game.advance(1/60); };
+  async function capture(name){
+    if(!window.captureChrono)return;
+    W.renderWorld();
+    Es.render();
+    await window.captureChrono(name);
+  }
+  if(window.captureChrono){
+    moon.timer=30;
+    advance(2);
+    await capture("idle");
+    moon.timer=0;
+  }
   const health=front.hp, back=rear.hp;
   advance(21);
+  await capture("mark");
   check(front.hp === health && chronoSlowFactor(front,game.time) === .65, "First crescent slows with no damage");
   advance(25);
+  await capture("burst");
   check(front.hp < health && rear.hp === back && moon.casts === 1 && moon.timer > 0, "Second crescent hits front once and leaves rear untouched");
   advance(27);
   const afterMoon = front.hp;
   paw.timer=0;
   advance(18);
+  await capture("paw");
   check(front.hp < afterMoon && rear.hp === back && paw.casts === 1, "Actual native paw hit and no rear damage");
   W.renderWorld();
   Es.render();
@@ -219,6 +237,7 @@ async function smoke() {
   advance(23);
   mob(28);mob(40);mob(44);sweep.timer=guard.timer=0;
   advance(4);
+  await capture("sweep");
   check(sweep.casts===1 && guard.casts===1 && game.buffValue("chronoGuard")===.2,`Sweep and guard work in expedition: ${sweep.casts}/${guard.casts}/${game.buffValue("chronoGuard")}`);
   // Let all three attacks come due during the sweep. The ready paw gets
   // the first slot, then moon, then the older sweep ahead of a new paw.
@@ -258,10 +277,19 @@ async function smoke() {
   const wheel=second.weapons.find(w=>w.id==="chrono_wheel");
   const chime=second.weapons.find(w=>w.id==="chrono_chime");
   function nextFrames(n){for(let i=0;i<n;i++)second.advance(1/60);}
-  nextFrames(106);
+  let elapsed=0;
+  if(window.captureChrono){
+    while(!wheel.casts&&elapsed<85){nextFrames(1);elapsed++;}
+    check(wheel.casts,"Wheel launched before capture");
+    nextFrames(13);elapsed+=13;
+    await capture("wheel");
+  }
+  nextFrames(106-elapsed);
+  await capture("field");
   check(field.casts>=1 && chronoSlowFactor(gauge,second.time)<1,"Armed mark activates a native field and slows an enemy");
   check(wheel.casts>=1 && gauge.hp<gauge.maxHp,"Returning projectile damages actual enemies");
   nextFrames(67);
+  await capture("chime");
   check(chime.casts>=1,"Three-beat chime releases in the second run");
   second.renderWorld();Es.render();
   return {job:def.id,firstRun,secondRun:{slots:second.slots,field:field.casts,wheel:wheel.casts,chime:chime.casts},settlement:true};

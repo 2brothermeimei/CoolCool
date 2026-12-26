@@ -711,3 +711,26 @@ test("light and stride add to the same speed stat as a Chonchon card",()=>{
   runInNewContext(apply,{chronoBuild:chronoRanks(raw)})(stats);
   assert.ok(Math.abs(stats.speedMult-1.13)<1e-10);
 });
+
+test("bare and sword atlases share eight-way timing and keep every crop inside the image",()=>{
+  const bare=json("parts/body_chrono_walker_1_m.json");
+  const sword=json("parts/body_chrono_walker_1_sword_m.json");
+  for(const [action,sequence] of Object.entries(bare.actions)){
+    assert.deepEqual(sword.actions[action],sequence,action);
+  }
+  for(const atlas of [bare,sword]){
+    const png=readFileSync(new URL("parts/"+atlas.image,root));
+    const width=png.readUInt32BE(16),height=png.readUInt32BE(20);
+    for(const [x,y,w,h] of atlas.frames){
+      assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=width&&y+h<=height);
+    }
+    for(const [action,{dirs,delay}] of Object.entries(atlas.actions)){
+      assert.equal(dirs.length,8,action);
+      assert.ok(delay>0);
+      for(const dir of dirs){
+        assert.ok(dir.length>0&&dir.length===dirs[0].length,action);
+        for(const [frame] of dir)assert.ok(atlas.frames[frame],action);
+      }
+    }
+  }
+});
