@@ -481,8 +481,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-61c5b0a11a95468a.bin",
-        "sha256": "61c5b0a11a95468a787fd424ab0611cfc0b7bb41c1ee23d68ce8903e2dd2c9a6",
+        "file": "packs/entry-faces-4f1b1dac627a5b82.bin",
+        "sha256": "4f1b1dac627a5b82026343ba056355b1d5b57a587288b98e5c30785e16461743",
         "keys": [
           "injustice",
           "iron_fist",
@@ -1843,16 +1843,16 @@
     "entries": 423,
     "packs": [
       {
-        "file": "packs/startup-a86e7484928d874c.bin",
-        "sha256": "a86e7484928d874c53c387cbf3f41335cc87ee086e9a8c4b6fcf24c992cd3ceb"
+        "file": "packs/startup-c6bc54f7e21e1044.bin",
+        "sha256": "c6bc54f7e21e104486e0badee98d3376bc80eea2e808245cdda7037ad4ce75ab"
       },
       {
         "file": "packs/startup-863c6cbfda4740ad.bin",
         "sha256": "863c6cbfda4740ad78cd8567afa3ea5bcefa9a4c83caaea41d1273551d48b4d0"
       },
       {
-        "file": "packs/startup-7f34731ef9cdd227.bin",
-        "sha256": "7f34731ef9cdd22720cc52734ec11390040f6cf940e262035abac4205d506044"
+        "file": "packs/startup-1d57b7351c5afda7.bin",
+        "sha256": "1d57b7351c5afda790ac35773f3761dd9cb8396c80e2565240d7feb66d2e5669"
       },
       {
         "file": "packs/startup-ca142a8e3a8a0515.bin",

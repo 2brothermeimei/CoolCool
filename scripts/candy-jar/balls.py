@@ -264,13 +264,13 @@ def noah(D):                                         # 9
 def lili(D):                                         # 10
     p = base(D)
     e = plush_edge(p, 22, .016)
-    navy, light, deep = hx('2d3f86'), hx('46599f'), hx('1b2660')
+    navy, light, deep = hx('525aa9'), hx('6d75c0'), hx('3f4793')
     p.paint(navy, p.r <= e)
     f = fur(p, 21, length=3)
     p.tint(light, np.clip(f - .2, 0, 1) * .8 + .35 * smooth(1, .1, np.hypot(p.x, p.y + .6)))
     p.tint(deep, np.clip(-f - .3, 0, 1) * .7)
     p.tint(deep, .65 * smooth(.78, 1, p.r))
-    cream, shade = hx('f6f0e8'), hx('d3cbd3')
+    cream, shade = hx('f3dbd5'), hx('dfb8ae')
     # the husky mask: brow spots, cheeks, muzzle
     wob = .018 * np.cos(p.t * 34)
     mask = np.zeros_like(p.r, bool)
@@ -286,8 +286,8 @@ def lili(D):                                         # 10
     f2 = fur(p, 22, length=2.4)
     p.tint(shade, mask * np.clip(f2 - .35, 0, 1) * .7)
     p.tint(shade, mask * smooth(.70, .95, p.r) * .75 * (p.y > .1))
-    p.tint(hx('fffdf8'), mask * (ellipse(p.x, p.y, 0, .36, .30, .22) < 1) * .8)
-    p.tint(hx('141a47'), p.r > e - 1.2 * 2 / D)
+    p.tint(hx('fbeae5'), mask * (ellipse(p.x, p.y, 0, .36, .30, .22) < 1) * .8)
+    p.tint(hx('2b2963'), p.r > e - 1.2 * 2 / D)
     return p.image()
 
 

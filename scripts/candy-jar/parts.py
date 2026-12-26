@@ -148,17 +148,17 @@ def lili_face(kind):
     D = 98
     p = Pic(D)
     p.u, p.v = p.u * 88 / D, p.v * 88 / D          # drawn at 88, grown with the sweet
-    ink = hx('141a3c')
+    ink = hx('1d1c4b')
     for s in (-1, 1):
         p.paint(hx('ff9fb0'), (ellipse(p.u, p.v, s * 27, 13, 5, 3) < 1) * .5)
         cx, cy = s * 16, -2.5
         if kind in ('calm', 'shock'):
             r = 7.0 if kind == 'calm' else 7.6
             p.paint(ink, ellipse(p.u, p.v, cx, cy, r * .92, r) < 1)
-            p.paint(hx('38b2f2'), ellipse(p.u, p.v, cx, cy + .6, r * .74, r * .80) < 1)
-            p.paint(hx('8fe0ff'), ellipse(p.u, p.v, cx, cy + 3.2, r * .5, r * .32) < 1)
+            p.paint(hx('3a90d9'), ellipse(p.u, p.v, cx, cy + .6, r * .74, r * .80) < 1)
+            p.paint(hx('7cc4fb'), ellipse(p.u, p.v, cx, cy + 3.2, r * .5, r * .32) < 1)
             q = .5 if kind == 'calm' else .32
-            p.paint(hx('0b1030'), ellipse(p.u, p.v, cx - s * .7, cy - .1, r * q, r * q * 1.1) < 1)
+            p.paint(hx('1d1c4b'), ellipse(p.u, p.v, cx - s * .7, cy - .1, r * q, r * q * 1.1) < 1)
             p.paint(hx('ffffff'), ellipse(p.u, p.v, cx - 2.1, cy - 2.6, 1.75, 1.75) < 1)
             p.paint(hx('ffffff'), ellipse(p.u, p.v, cx + 2.3, cy + 2.2, .9, .9) < 1)
     if kind in ('happy', 'squeeze', 'blink'):
@@ -265,7 +265,7 @@ def noah_ear():
 
 
 def lili_ear():
-    return ear(35, 36, hx('2d3f86'), (hx('f3e7dd'), hx('cdb7bd')), hx('141a47'), hx('4d60a8'), hx('1b2660'), 'husky', 5, .56)
+    return ear(35, 36, hx('525aa9'), (hx('f3dbd5'), hx('dfb8ae')), hx('2b2963'), hx('6d75c0'), hx('3f4793'), 'husky', 5, .56)
 
 
 def erdi_ear():
