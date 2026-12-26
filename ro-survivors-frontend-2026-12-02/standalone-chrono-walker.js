@@ -33,6 +33,28 @@ function sectorTargets(game, point, angle, spec) {
       (!game.walk || game.walk.lineClear(point.x, point.y, enemy.x, enemy.y)));
 }
 
+function closest(origin, targets) {
+  let best, distance = Infinity;
+  for (const enemy of targets) {
+    const d = Math.hypot(enemy.x - origin.x, enemy.y - origin.y);
+    if (d < distance) { best = enemy; distance = d; }
+  }
+  return best;
+}
+
+// Only the original target can use the old sector. A dash must not turn
+// a short melee windup into a ranged attack. Base speed 150 × 0.2 s.
+const pawTravelLimit = 150 * PAW.windup;
+function resolvePaw(game, point, facing, area, start) {
+  const current = closest(point, sectorTargets(game, point, facing, area));
+  if (current) return current;
+  const { origin, target } = start;
+  if (Math.hypot(point.x - origin.x, point.y - origin.y) > pawTravelLimit + 1e-6) return;
+  if (!sectorTargets(game, origin, facing, area).includes(target)) return;
+  if (game.walk && !game.walk.lineClear(point.x, point.y, target.x, target.y)) return;
+  return target;
+}
+
 export function registerChronoSkills(registry, Weapon, adapters) {
   const {Graphics}=adapters,fx=chronoCombatFx(adapters);
   registerChronoOthers(registry,Weapon,fx);
@@ -69,10 +91,15 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         const origin = { x: game.player.x, y: game.player.y };
         const angle = Math.atan2(game.player.facingY ?? 1, game.player.facingX ?? 0);
         const area = geometry(game,this.mod(game));
-        return sectorTargets(game, origin, angle, area).length ? { kind: "self", r: area.radius } : null;
+        const targets = sectorTargets(game, origin, angle, area);
+        if (!targets.length) return null;
+        const aim = { kind: "self", r: area.radius };
+        if (id === CHRONO_PAW) aim.pawStart = { origin, target: closest(origin, targets) };
+        return aim;
       }
       fire(game) {
-        if (!this.aim(game)) return false;
+        const aim = this.aim(game);
+        if (!aim) return false;
         const facing = Math.atan2(game.player.facingY ?? 1, game.player.facingX ?? 0);
         const existing = game.player.chronoPose;
         if (existing && game.player.castLock > 0) return false;
@@ -101,8 +128,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
           }
           if (!lunar) {
             chronoLeaveMark(game,point,fx);
-            const [enemy] = sectorTargets(game, point, facing, area)
-              .sort((a, b) => Math.hypot(a.x - point.x, a.y - point.y) - Math.hypot(b.x - point.x, b.y - point.y));
+            const enemy = resolvePaw(game, point, facing, area, aim.pawStart);
             if (enemy) {
               const previous=enemy.hp;
               hit(point, enemy,chronoPawBonus(game,enemy,false));

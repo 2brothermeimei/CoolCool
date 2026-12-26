@@ -289,3 +289,64 @@ test("chime area stacks with expansion and keeps the three-beat magic cadence",(
   assert.equal(hits.length,1);
   assert.ok(Math.abs(hits[0].damage-39.6*1.06*1.2)<1e-8);
 });
+
+test("paw keeps one windup of movement tolerance without extending acquisition", () => {
+  for (const [x,y,count] of [[0,0,1],[30,0,1],[-30,0,1],[0,30,1],[-31,0,0]]) {
+    const {game,enemies,hits,paw,advance}=setup();
+    const target=enemy(45,0);
+    enemies.push(target,enemy(-45,0));
+    assert.ok(paw.fire(game));
+    Object.assign(game.player,{x,y,facingX:-1});
+    advance(.19);
+    assert.equal(hits.length,0);
+    advance(.21);
+    assert.equal(hits.length,count,"movement "+[x,y]);
+    if(count)assert.equal(hits[0].target,target);
+  }
+  const {enemies,paw,game}=setup();
+  enemies.push(enemy(61,0),enemy(-10,0));
+  assert.equal(paw.fire(game),false);
+});
+
+test("paw fallback follows neither a fleeing enemy nor a new target in the old sector",()=>{
+  for(const invalidate of [
+    (e)=>{e.x=61}, (e)=>{e.y=50}, (e)=>{e.dead=true}, (e)=>{e.removed=true},
+    (e)=>{e.hiddenUntil=1}, (_,g)=>{g.player.dead=true}, (_,g)=>{g.state="over"},
+    (_,g)=>{g.walk={lineClear:x=>x===0}}, (_,g)=>{g.walk={lineClear:x=>x!==0}},
+    (_,g,enemies)=>{enemies.shift()},
+  ]){
+    const {game,enemies,hits,paw,advance}=setup();
+    enemies.push(enemy(45,0),enemy(48,0));
+    assert.ok(paw.fire(game));
+    game.player.x=-30;
+    invalidate(enemies[0],game,enemies);
+    advance(.21);
+    assert.equal(hits.length,0,String(invalidate));
+  }
+});
+
+test("paw uses the nearest live impact target before considering the starting position",()=>{
+  const {game,enemies,hits,paw,advance}=setup();
+  enemies.push(enemy(45,0));
+  assert.ok(paw.fire(game));
+  game.player.x=-30;
+  enemies.push(enemy(-5,0),enemy(-20,0));
+  advance(.21);
+  assert.deepEqual(hits.map(h=>h.target),[enemies[2]]);
+});
+
+test("paw falls back with upgraded reach, keeps the mark at the player and applies bonuses once",()=>{
+  const {game,weapon,enemies,hits,advance}=full("검",{tip:3,mark:1});
+  const paw=weapon(CHRONO_PAW);
+  paw.mod=()=>({dmg:.2,reach:.12});
+  enemies.push(enemy(66,0));
+  assert.ok(paw.fire(game));
+  game.player.x=-30;
+  advance(.4);
+  assert.equal(hits.length,1);
+  assert.ok(Math.abs(hits[0].damage-36*1.2*1.12)<1e-8);
+  assert.equal(hits[0].effects.fromX,-30);
+  enemies.push(enemy(-30,0));
+  advance(.61);
+  assert.ok(weapon(CHRONO_FIELD).fire(game));
+});

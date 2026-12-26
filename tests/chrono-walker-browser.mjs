@@ -191,6 +191,19 @@ async function smoke() {
   const sweep=game.weapons.find(w=>w.id==="chrono_sweep");
   const guard=game.weapons.find(w=>w.id==="chrono_guard");
   advance(23);
+  // Freeze only the enemies, then move the caster outside ordinary reach
+  // between the native skill release and the delayed contact frame.
+  const origin={x:player.x,y:player.y};
+  const locked=mob(45), initial=locked.hp;
+  [player.facingX,player.facingY]=aim;
+  paw.timer=0;
+  advance(1);
+  check(paw.casts===2 && locked.hp===initial,"Paw started, damage still pending");
+  player.x=origin.x-30*dx;player.y=origin.y-30*dy;
+  advance(17);
+  check(locked.hp<initial && rear.hp===back && paw.casts===2,"Retreat preserves the original hit only");
+  Object.assign(player,origin);
+  advance(23);
   mob(28);mob(40);mob(44);sweep.timer=guard.timer=0;
   advance(4);
   check(sweep.casts===1 && guard.casts===1 && game.buffValue("chronoGuard")===.2,`Sweep and guard work in expedition: ${sweep.casts}/${guard.casts}/${game.buffValue("chronoGuard")}`);
