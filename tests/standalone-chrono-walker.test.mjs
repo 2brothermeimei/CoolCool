@@ -416,3 +416,77 @@ test("the first normal kill spends heavy but leaves hunt for the first elite",()
   assert.ok(Math.abs(strike()-43.2)<1e-8);
   assert.equal(strike(),36);
 });
+
+test("paw into moon on the unlock frame restores the sword before playing the crescent",()=>{
+  const {game,paw,moon,enemies}=setup();
+  const sprite=game.player.sprite;
+  const sword={body:"sword",chronoPawBody:"paw"};
+  sprite.sheets=sword;
+  sprite.setSheets=next=>{sprite.sheets=next;};
+  enemies.push(enemy(35,0));
+  assert.ok(paw.fire(game));
+  assert.equal(sprite.sheets.body,"paw");
+  assert.equal(moon.fire(game),false);
+  game.player.castLock=0; // Player.update subtracts dt before clearing the pose next tick.
+  assert.ok(moon.fire(game));
+  assert.equal(sprite.sheets,sword);
+  assert.equal(sprite.action,"chrono_moon_cast");
+});
+
+function actionFixture(){
+  class Weapon {
+    constructor(id){this.id=id;this.timer=0;this.casts=0;}
+    mod(){return {dmg:0};}
+    power(){return 1;}
+    step(dt,g){
+      this.timer-=dt;
+      if(this.timer>0)return;
+      if(g.disabledSkills.has(this.id)||!this.fire(g)){this.timer=.15;return;}
+      this.casts++;
+      this.timer=this.cooldown()+this.cdExtra;
+    }
+  }
+  const {game,enemies,hits,advance}=setup();
+  const registry={};
+  registerChronoSkills(registry,Weapon,{});
+  const [paw,moon,sweep]=game.weapons=[CHRONO_PAW,CHRONO_MOON,CHRONO_SWEEP].map(id=>registry[id].create());
+  game.disabledSkills=new Set();
+  enemies.push(enemy(35,0));
+  const tick=()=>{
+    advance(game.time+.01);
+    game.player.castLock=Math.max(0,(game.player.castLock??0)-10);
+    for(const weapon of game.weapons)weapon.step(.01,game);
+  };
+  return {game,enemies,hits,paw,moon,sweep,tick};
+}
+
+test("simultaneous attacks wait for the pose, not another idle interval or a second paw",()=>{
+  const {game,hits,paw,moon,sweep,tick}=actionFixture();
+  tick();
+  assert.deepEqual([paw.casts,moon.casts,sweep.casts],[1,0,0]);
+  assert.equal(moon.timer,0);
+  for(let i=0;i<49;i++)tick();
+  assert.equal(moon.casts,0);
+  tick();
+  assert.equal(moon.casts,1);
+  assert.equal(game.player.sprite.action,"chrono_moon_cast");
+  for(let i=0;i<99;i++)tick();
+  assert.deepEqual(hits.map(h=>h.effects.src),[CHRONO_PAW,CHRONO_MOON]);
+  tick();
+  assert.deepEqual([paw.casts,moon.casts,sweep.casts],[1,1,1]);
+  for(let i=0;i<35;i++)tick();
+  assert.equal(paw.casts,2);
+});
+
+test("waiting attacks reacquire targets and respect disabled skills",()=>{
+  const {game,enemies,moon,sweep,tick}=actionFixture();
+  tick();
+  enemies[0].dead=true;
+  for(let i=0;i<51;i++)tick();
+  assert.equal(moon.casts+sweep.casts,0);
+  game.disabledSkills.add(CHRONO_MOON);
+  enemies.push(enemy(35,0));
+  for(let i=0;i<17;i++)tick();
+  assert.equal(moon.casts,0);
+  assert.equal(sweep.casts,1);
+});

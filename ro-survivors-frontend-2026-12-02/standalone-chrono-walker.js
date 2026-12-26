@@ -97,6 +97,25 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         if (id === CHRONO_PAW) aim.pawStart = { origin, target: closest(origin, targets) };
         return aim;
       }
+      step(dt, game) {
+        // A busy animation isn't a failed aim. Leave the weapon ready without
+        // charging a cast, then let the native step recheck targets on release.
+        if (this.timer <= dt && !this.casting && !game.disabledSkills?.has(this.id)) {
+          const player = game.player;
+          const readyAt = this.poseReadyAt ?? game.time;
+          const busy = player.chronoPose && player.castLock > 0;
+          const older = !busy && game.weapons.some(w =>
+            w.poseReadyAt < readyAt && w.timer <= dt && !game.disabledSkills?.has(w.id));
+          if (busy || older) {
+            this.poseReadyAt = readyAt;
+            this.timer = 0;
+            this.waiting = true;
+            return;
+          }
+        }
+        this.poseReadyAt = undefined;
+        return super.step(dt, game);
+      }
       fire(game) {
         const aim = this.aim(game);
         if (!aim) return false;
@@ -105,7 +124,10 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         if (existing && game.player.castLock > 0) return false;
         const action = lunar ? "chrono_moon_cast" : "attack";
         const mod = this.mod(game), area = geometry(game,mod);
-        const sheets = game.player.sprite.sheets;
+        // The actor clears an expired pose on the next update. A same-tick
+        // hand-off must carry the original sword sheets across chained claws.
+        const sheets = existing?.restore ?? game.player.sprite.sheets;
+        if (lunar && existing?.restore) game.player.sprite.setSheets(sheets);
         const restore = !lunar && sheets?.chronoPawBody ? sheets : undefined;
         if (restore) game.player.sprite.setSheets({ ...sheets, body: sheets.chronoPawBody });
         game.player.sprite.play(action, false, true);

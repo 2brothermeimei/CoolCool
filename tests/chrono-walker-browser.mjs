@@ -207,6 +207,19 @@ async function smoke() {
   mob(28);mob(40);mob(44);sweep.timer=guard.timer=0;
   advance(4);
   check(sweep.casts===1 && guard.casts===1 && game.buffValue("chronoGuard")===.2,`Sweep and guard work in expedition: ${sweep.casts}/${guard.casts}/${game.buffValue("chronoGuard")}`);
+  // Let all three attacks come due during the sweep. The ready paw gets
+  // the first slot, then moon, then the older sweep ahead of a new paw.
+  const swordSheets=player.chronoPose.restore;
+  check(swordSheets?.chronoPawBody,"Sword sheets retained during sweep");
+  for(const skill of game.weapons)skill.timer=30;
+  paw.timer=moon.timer=sweep.timer=0;
+  advance(1);
+  check([paw,moon,sweep].every(w=>w.timer===0),"Animation wait does not use idle delay");
+  const until=(test,limit)=>{for(let i=0;i<limit&&!test();i++)advance(1);return test()};
+  check(until(()=>paw.casts===3,24),"Ready paw after sweep");
+  check(until(()=>moon.casts===2,32),"Moon releases immediately after paw");
+  check(player.sprite.sheets===swordSheets,"Sword restored for chained moon");
+  check(until(()=>sweep.casts===2,62)&&paw.casts===3,"Waiting sweep before the next paw");
   const firstRun={skills:[...game.slots], moon:moon.casts, paw:paw.casts, sweep:sweep.casts, guard:guard.casts};
   game.state="over";
   Pc(true);
