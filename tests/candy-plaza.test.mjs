@@ -139,3 +139,16 @@ test("the plaza has no RO models or textures and stays within the size of the ot
   const size = info.models.map(model => model.meshes.reduce((sum, mesh) => sum + mesh.count / 3, 0));
   assert.ok(info.instances.reduce((sum, item) => sum + size[item.m], 0) < 85000);
 });
+
+test("only the plaza plays its own theme; story scenes keep the Prontera track", async () => {
+  const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
+  const manifest = JSON.parse(await readFile(new URL("assets/manifest.json", game), "utf8"));
+  assert.equal(manifest.bgm.candy_plaza, "bgm/candy_plaza.mp3");
+  assert.equal(manifest.bgm.prontera, "bgm/prontera.mp3");
+  assert.ok((await readFile(new URL("assets/bgm/candy_plaza.mp3", game))).length > 1e6);
+  const html = await readFile(new URL("index.html", game), "utf8");
+  const main = await readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
+  // Entering the plaza, and the first tap after reloading straight into it.
+  assert.equal(main.split('.name===Hf?"candy_plaza":"prontera")').length - 1, 2);
+  assert.equal(main.split('H.music("prontera")').length - 1, 4);
+});
