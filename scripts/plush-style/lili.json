@@ -1,0 +1,36 @@
+{
+  "sheet": "npc_lili",
+  "oldRev": "5f6b8e920eac123586ddbced5bf72a481002d5ba",
+  "approved": "assets-src/lili/standing.png",
+  "poses": [0, 9, 6, 12],
+  "alpha": 100,
+  "outline": "2b2963",
+  "colors": 255,
+  "keep": ["2b2963", "1d1c4b"],
+  "locks": [
+    {
+      "frames": [1, 2, 3, 4, 5],
+      "ref": 0,
+      "rows": 50,
+      "x": [0, 64]
+    },
+    {
+      "frames": [7, 8],
+      "ref": 6,
+      "rows": 44,
+      "x": [0, 64]
+    },
+    {
+      "frames": [10, 11],
+      "ref": 9,
+      "rows": 50,
+      "x": [0, 57]
+    },
+    {
+      "frames": [13, 14],
+      "ref": 12,
+      "rows": 50,
+      "x": [23, 81]
+    }
+  ]
+}
