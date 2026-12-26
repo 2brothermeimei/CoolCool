@@ -11,6 +11,7 @@ border are flood-filled away so the dog's cream fur is kept.
 Note: this makes the first, near-black outlined look. The sheet now in the game is
 the plush style of assets-src/lili/standing.png (the four approved poses, one art
 pixel per pixel), so running this script again would bring the old look back.
+Use scripts/plush-style/plush.py instead, see docs/plush-art-style.md.
 """
 import json, sys
 from collections import deque
