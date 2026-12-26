@@ -162,5 +162,6 @@ for(const [label,count,cards] of profiles){
 }
 const wide={[chime]:{area:2}};
 assert.equal(run(builds.共鳴,[[120,0]],true,wide).casts[chime],53);
-assert.equal(run(builds.共鳴,[[121,0]],true,wide).casts[chime],0);
+assert.equal(run(builds.共鳴,[[121,0]],true,wide).casts[chime],53);
+assert.equal(run(builds.共鳴,[[125,0]],true,wide).casts[chime],0);
 assert.equal(run(builds.共鳴,[[120,0],[121,0]],false,wide).hits[chime],106);

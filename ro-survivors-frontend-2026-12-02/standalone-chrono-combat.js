@@ -288,14 +288,15 @@ export function registerChronoOthers(registry,Weapon,fx) {
         const s=get(g),b=s.beat??(s.beat={count:0,progress:0});
         if(!b.view)fx.beats(g,b);
         const p=pt(g.player), interval=1-.05*chronoRank(g,"pace");
-        if(around(g,p,120).length){
+        const mod=this.mod(g);
+        const radius=90*(1+.06*chronoRank(g,"chime_area"))*chronoSize(g,mod);
+        const sensed=around(g,p,Math.max(120,radius));
+        if(sensed.length){
           b.dropAt=undefined;
           b.progress+=dt;
           if(b.progress+1e-8>=interval&&b.count<3){b.count++;b.progress-=interval;}
           if(b.count===3){
-            const mod=this.mod(g);
-            const radius=90*(1+.06*chronoRank(g,"chime_area"))*chronoSize(g,mod);
-            const hits=around(g,p,radius);
+            const hits=radius>=120?sensed:sensed.filter(e=>dist(p,e)<=radius+1e-8);
             if(!hits.length)return;
             b.count=0;b.progress=0;this.casts=(this.casts??0)+1;g.onSkillCast?.(this);
             const power=this.power(g);

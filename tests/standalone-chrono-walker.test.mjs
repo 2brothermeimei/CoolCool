@@ -593,3 +593,25 @@ test("chime preserves partial beats during grace and loses them after the deadli
     if(!grace){tick(45);assert.equal(hits.length,1);}
   }
 });
+
+test("chime senses its full upgraded radius without multiplying socket or passive bonuses twice",()=>{
+  const {game,weapon,enemies,hits}=full("검",{pace:5,chime_area:2,focus:3});
+  const skill=weapon(CHRONO_CHIME);
+  // Baphomet (4147) plus one common area and one damage upgrade.
+  game.stats={areaMult:1.2,damageMult:1.1};
+  skill.power=g=>1+.02*g.loadout.chronoRanks.focus;
+  skill.mod=g=>({area:1.32/g.stats.areaMult-1,dmg:skill.power(g)*1.2-1});
+  const target=enemy(133.06,0);
+  enemies.push(target);
+  const tick=n=>{for(let i=0;i<n;i++){game.time+=1/60;skill.step(1/60,game);}};
+  tick(135);
+  target.x=133.05;
+  game.walk={lineClear:()=>false};
+  tick(135);
+  game.walk.lineClear=()=>true;
+  tick(134);
+  assert.equal(hits.length,0);
+  tick(1);
+  assert.equal(hits.length,1);
+  assert.ok(Math.abs(hits[0].damage-39.6*1.06*1.2)<1e-8);
+});
