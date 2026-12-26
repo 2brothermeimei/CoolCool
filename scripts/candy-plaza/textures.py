@@ -142,42 +142,53 @@ def foliage(name):
     return ref().crop(box).convert("RGBA")
 
 
-BLOOM = {"sakura": (252, 190, 232), "pink": (250, 178, 222), "purple": (200, 170, 250), "blue": (168, 178, 250),
-         "hedge": (128, 158, 122)}
+BLOOM = {"sakura": (255, 196, 232), "pink": (253, 184, 222), "purple": (206, 180, 252), "blue": (178, 190, 252),
+         "hedge": (134, 164, 124)}
+# lit crown, body and the lilac shade underneath, as in the street picture
+TONES = {"hi": 1.12, "mid": 1.0, "lo": .84}
 
 
-def tuft(name, size=96):
-    """A round cluster of small blossoms: shaded below, bright on top."""
-    r = rng(sum(map(ord, name)))
-    base = BLOOM[name]
+def tuft(name, tone="mid", small=False):
+    """A loose spray of five-petal blossoms (or leaves) with a petal-shaped edge."""
+    size = 48 if small else 96
+    r = rng(sum(map(ord, name + tone)) + small)
+    base = shade(BLOOM[name], TONES[tone])
     im = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     c = size / 2
-    rim = shade(base, .8)
+    leafy = name == "hedge"
+    fr = (4.2 if small else 7.4) * (.8 if leafy else 1)          # blossom radius
+    n = int((c * .8 / fr) ** 2 * 2.1)
     spots = []
-    for i in range(150):
-        q = c * .8 * np.sqrt((i + .5) / 150)
-        t = i * 2.39996
-        spots.append((c + q * np.cos(t) + r.uniform(-2, 2), c + q * np.sin(t) + r.uniform(-2, 2)))
+    for i in range(n):
+        q = (c - fr * 1.45) * np.sqrt((i + .5) / n)
+        t = i * 2.39996 + .4
+        spots.append((c + q * np.cos(t) + r.uniform(-1, 1), c + q * np.sin(t) + r.uniform(-1, 1)))
+    def flower(x, y, turn, rad, fill, petals=5):
+        for j in range(petals):
+            t = turn + 6.2832 * j / petals
+            u, v = x + rad * .62 * np.cos(t), y + rad * .62 * np.sin(t)
+            d.ellipse([u - rad * .56, v - rad * .56, u + rad * .56, v + rad * .56], fill=fill)
+    for x, y in spots:                                           # soft shaded backing
+        flower(x, y + 1, .3, fr * 1.24, shade(base, .8))
     for x, y in spots:
-        d.ellipse([x - 9, y - 9, x + 9, y + 9], fill=rim)
-    for x, y in spots:
-        d.ellipse([x - 8, y - 8, x + 8, y + 8], fill=shade(base, .86))
-    spots.sort(key=lambda p: -p[1] + r.uniform(-9, 9))
+        flower(x, y, .3, fr * 1.12, shade(base, .9))
+    spots.sort(key=lambda p: p[1] * -1 + r.uniform(-size / 5, size / 5))
     for i, (x, y) in enumerate(spots):
-        lit = (c - y) / c * .75 + (c - x) / c * .25
-        k = .97 + .17 * lit + r.uniform(-.03, .05)
-        petals = 4 if name in ("blue", "purple") else 5
+        lit = (c - y) / c
+        k = 1.0 + .13 * lit + r.uniform(-.05, .05)
         turn = r.uniform(0, 6.28)
-        pts = [(x + 3.4 * np.cos(turn + 6.283 * j / petals), y + 3.4 * np.sin(turn + 6.283 * j / petals)) for j in range(petals)]
-        for u, v in pts:
-            d.ellipse([u - 3.8, v - 2.9, u + 3.8, v + 4.4], fill=shade(base, k - .2))
-        for u, v in pts:
-            d.ellipse([u - 3.1, v - 3.1, u + 3.1, v + 3], fill=shade(base, k))
-        if lit > .1:
-            d.ellipse([x - 3, y - 4, x + 1, y - 1], fill=shade(base, k + .27))
-        if name != "hedge" and i % 9 == 4:
-            d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=(255, 224, 170))
+        petals = 4 if name in ("blue", "purple") else 5
+        flower(x + .5, y + 1.3, turn, fr, shade(base, k - .13), petals)
+        flower(x, y, turn, fr * .93, shade(base, k), petals)
+        flower(x - fr * .1, y - fr * .16, turn, fr * .56, shade(base, k + .2), petals)
+        if not leafy and i % 4 == 0:
+            g = .8 if small else 1.3
+            d.ellipse([x - g, y - g, x + g, y + g], fill=(255, 232, 196))
+    if leafy and not small:
+        for _ in range(3):
+            x, y = r.uniform(size * .3, size * .7, 2)
+            flower(x, y, r.uniform(0, 6), 6, (255, 246, 250)); d.ellipse([x - 1.6, y - 1.6, x + 1.6, y + 1.6], fill=(255, 214, 130))
     return im
 
 
@@ -206,34 +217,83 @@ def stone_wall(w, h, seed=1, base=CREAM, course=5.0):
     return im.convert("RGBA")
 
 
-def shingles(w, h, colour, seed=1, row=5.6, wide=7.0, fringe=True):
-    """Fat rounded tiles, lit from above; the last row ends in scallops."""
+def shingles(w, h, colour, seed=1, row=5.2, wide=6.6, fringe=True):
+    """Fat hand-made tiles: every tile has its own tint, a lit lip and a soft shadow."""
     W, H = round(w * SCALE), round(h * SCALE)
     base = ROOFS.get(colour, colour)
     im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     r = rng(seed)
-    ink = shade(base, .55)
-    rows = round(h / row)
-    n = round(w / wide)
+    ink = shade(base, .68)
+    rows = max(1, round(h / row))
+    n = max(2, round(w / wide))
+    cool, warm = np.array(base) + (-10, -6, 6), np.array(base) + (6, 6, 2)
     for j in range(rows - 1, -1, -1):
         y1 = round((j + 1) * H / rows) - 1
-        y0 = round((j - .75) * H / rows)
+        y0 = round((j - .8) * H / rows)
+        depth = 1.05 - .1 * j / max(1, rows - 1)                 # ridge catches more light
         for i in range(-1, n + 1):
             off = .5 * (j % 2)
+            jig = r.uniform(-1.5, 1.5) if 0 <= i < n - 1 else 0
             x0, x1 = (i + off) * W / n, (i + 1 + off) * W / n
-            s = r.random() * .1
-            rad = (x1 - x0) * .48
-            box = [x0, y0, x1, y1]
-            d.rounded_rectangle(box, rad, fill=ink)
-            d.rounded_rectangle([x0 + 1, y0, x1 - 1, y1 - 1], rad, fill=shade(base, .84 + s))
-            d.rounded_rectangle([x0 + 1, y0, x1 - 2, y1 - 4], rad, fill=shade(base, .95 + s))
-            d.rounded_rectangle([x0 + 3, y0, x1 - 7, y1 - 8], rad * .8, fill=shade(base, 1.08 + s))
-            d.line([x0 + 9, y1 - 6, x1 - 11, y1 - 6], fill=shade(base, 1.2))
-    if not fringe:
-        bg = Image.new("RGBA", (W, H), ink + (255,))
-        bg.alpha_composite(im)
-        return bg
+            y = y1 + (jig if j < rows - 1 else 0)
+            t = r.random()
+            col = tuple(np.clip(cool * (1 - t) + warm * t, 0, 255))
+            k = depth + r.uniform(-.05, .05)
+            rad = (x1 - x0) * .46
+            d.rounded_rectangle([x0, y0, x1, y], rad, fill=ink)
+            d.rounded_rectangle([x0 + 1, y0, x1 - 1, y - 1], rad, fill=shade(col, k - .1))
+            d.rounded_rectangle([x0 + 1, y0, x1 - 2, y - 4], rad, fill=shade(col, k))
+            d.rounded_rectangle([x0 + 3, y0, x1 - 9, y - 7], rad * .8, fill=shade(col, k + .09))
+            d.arc([x0 + 3, y - 2 * rad, x1 - 4, y - 4], 95, 170, fill=shade(col, k + .3), width=2)
+    # shade under each course, then a few fallen petals
+    if fringe:
+        a = np.asarray(im).copy()
+        for j in range(1, rows):
+            y = round(j * H / rows)
+            for q in range(5):
+                if y + q < H:
+                    a[y + q, :, :3] = (a[y + q, :, :3] * np.array([.93, .915, .96]) ** ((5 - q) / 3)).astype("u1")
+        im = Image.fromarray(a)
+        d = ImageDraw.Draw(im)
+        for _ in range(int(w * h / 90)):
+            x, y = r.uniform(6, W - 6), r.uniform(6, H * .85)
+            for t in range(5):
+                u, v = x + 3 * np.cos(t * 1.257), y + 3 * np.sin(t * 1.257)
+                d.ellipse([u - 2.2, v - 2.2, u + 2.2, v + 2.2], fill=(255, 238, 246) if t % 2 else (255, 226, 240))
+            d.rectangle([x - 1, y - 1, x + 1, y + 1], fill=(250, 210, 130))
+        return im
+    bg = Image.new("RGBA", (W, H), ink + (255,))
+    bg.alpha_composite(im)
+    return bg
+
+
+def dormer():
+    im = stone_wall(14, 14, 6)
+    d = ImageDraw.Draw(im)
+    win = cut((1283, 190, 1370, 283), arch(1283, 190, 1369, 300, 42), .68, 300)
+    x, y = (im.width - win.width) // 2, im.height - win.height - 7
+    d.ellipse([x - 5, y - 5, x + win.width + 4, y - 5 + win.width + 9], fill=shade(CREAM, .82))
+    d.rectangle([x - 5, y + win.width // 2, x + win.width + 4, y + win.height], fill=shade(CREAM, .82))
+    d.ellipse([x - 3, y - 3, x + win.width + 2, y - 3 + win.width + 5], fill=shade(CREAM, 1.4))
+    d.rectangle([x - 3, y + win.width // 2, x + win.width + 2, y + win.height], fill=shade(CREAM, 1.4))
+    im.alpha_composite(win, (x, y))
+    d.rectangle([2, y + win.height, im.width - 3, y + win.height + 5], fill=shade(WOOD, .7))
+    d.rectangle([3, y + win.height + 1, im.width - 4, y + win.height + 3], fill=shade(WOOD, 1.2))
+    return im
+
+
+def lace(w=96, h=42):
+    """Lavender stone with a cream lace edge hanging from the top."""
+    im = stone_wall(16, 7, 3, (212, 194, 240)).resize((w, h), Image.NEAREST)
+    d = ImageDraw.Draw(im)
+    edge, thread = shade(CREAM, .84), (255, 246, 248)
+    d.rectangle([0, 0, w, 9], fill=edge); d.rectangle([0, 0, w, 7], fill=thread)
+    for i in range(4):
+        x = i * 24
+        d.pieslice([x, -4, x + 23, 22], 0, 180, fill=edge); d.pieslice([x, -5, x + 23, 20], 0, 180, fill=thread)
+        heart(d, x + 11.5, 9, 5, (246, 178, 208))
+        d.ellipse([x + 2, 10, x + 5, 13], fill=(212, 194, 240)); d.ellipse([x + 18, 10, x + 21, 13], fill=(212, 194, 240))
     return im
 
 
@@ -299,25 +359,57 @@ def soft(c, w=48, h=48, lo=.86, hi=1.25):
 
 
 def water_top(n=192):
+    """Calm pool: pale rings close to the falling water, a few sparkles."""
     y, x = np.mgrid[:n, :n] - n / 2 + .5
     r = np.hypot(x, y) / (n / 2)
     a = np.arctan2(y, x)
-    v = r * 5 + .35 * np.sin(a * 7) + .25 * np.sin(a * 11 + 2)
-    p = np.array([[142, 186, 246], [150, 193, 249], [166, 206, 253], [214, 234, 255]])
-    idx = np.where(v % 1 > .9, 3, np.where(v % 1 > .72, 2, np.where(v % 1 > .3, 1, 0)))
-    return Image.fromarray(p[idx].astype("u1")).convert("RGBA")
+    w = .018 * np.sin(a * 9) + .012 * np.sin(a * 14 + 1)
+    out = np.zeros((n, n, 3)) + (158, 202, 250)
+    out[r + w > .72] = (146, 192, 247)
+    out[r + w > .9] = (134, 182, 243)
+    for c, t in ((.8, .014), (.93, .01)):
+        broken = np.sin(a * 6 + c * 40) > -.35
+        out[(np.abs(r + w - c) < t) & broken] = (206, 230, 255)
+    im = Image.fromarray(out.astype("u1")).convert("RGBA")
+    d = ImageDraw.Draw(im)
+    g = rng(8)
+    for _ in range(16):
+        t, q = g.uniform(0, 6.28), g.uniform(.68, .95) * n / 2
+        u, v = n / 2 + q * np.cos(t), n / 2 + q * np.sin(t)
+        d.line([u - 3, v, u + 3, v], fill=(246, 252, 255)); d.line([u, v - 3, u, v + 3], fill=(246, 252, 255))
+    return im
 
 
-def water_fall(w=96, h=48):
+def water_fall(w=96, h=60):
+    """Broad soft ribbons that thin out into drops, not hard stripes."""
     r = rng(5)
     a = np.zeros((h, w, 4), "u1")
-    for x in range(0, w, 3):
-        top = 0
-        end = int(h * r.uniform(.72, 1))
-        c = [(150, 196, 250), (190, 222, 255), (238, 248, 255)][r.integers(3)]
-        if r.random() < .84:
-            a[top:end, x:x + 3] = c + (255,)
+    u = np.arange(w) / w * 2 * np.pi
+    flow = np.sin(u * 5) + .6 * np.sin(u * 11 + 1) + .35 * np.sin(u * 19 + 2)
+    y = np.arange(h)[:, None] / h
+    v = flow[None] + .5 * np.sin(y * 3 + u[None] * 3) - .15
+    pal = np.array([(166, 206, 251), (190, 221, 254), (217, 236, 255), (246, 251, 255)])
+    a[..., :3] = pal[np.digitize(v, (-.7, .2, 1.05))]
+    a[..., 3] = 255
+    length = .74 + .22 * (np.sin(u * 8 + .5) * .5 + .5)
+    a[(y > length[None]) & (r.random((h, w)) < 2)] = 0
+    a[:4, :, :3] = (250, 253, 255)
+    for x in range(2, w, 5):
+        q = int(h * length[x]) + r.integers(1, 5)
+        a[q:q + 3, x:x + 2] = (228, 242, 255, 255)
     return Image.fromarray(a)
+
+
+def foam(w=96, h=16):
+    im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i in range(12):
+        q = 6 + (i * 5) % 4
+        d.ellipse([i * 8 - 1, h / 2 - q, i * 8 + 10, h / 2 + q], fill=(214, 233, 255))
+    for i in range(12):
+        q = 4 + (i * 5) % 4
+        d.ellipse([i * 8, h / 2 - q, i * 8 + 8, h / 2 + q - 1], fill=(250, 253, 255))
+    return im
 
 
 def cookie(n=56):
@@ -339,6 +431,17 @@ def heart(draw, cx, cy, s, fill):
     x = 16 * np.sin(t) ** 3
     y = 13 * np.cos(t) - 5 * np.cos(2 * t) - 2 * np.cos(3 * t) - np.cos(4 * t)
     draw.polygon([(cx + a * s / 16, cy - b * s / 16) for a, b in zip(x, y)], fill=fill)
+
+
+def carpet(rise):
+    w, h = 108, 10 if rise else 15
+    im = Image.new("RGBA", (w, h), (232, 150, 186) if rise else (246, 178, 208))
+    d = ImageDraw.Draw(im)
+    for x0, x1, c in ((0, 2, (206, 128, 168)), (3, 7, (255, 236, 214)), (10, 11, (255, 214, 230))):
+        for a, b in ((x0, x1), (w - 1 - x1, w - 1 - x0)):
+            d.rectangle([a, 0, b, h], fill=shade(c, .9) if rise else c)
+    if not rise: heart(d, w / 2, h / 2, 6, (255, 226, 238))
+    return im
 
 
 def castle_gate():
@@ -423,7 +526,7 @@ def side_wall(w, h, seed):
 
 
 # ---------------------------------------------------------------- ground ----
-def cobble(px, py, sites, base, seed, joint=.62):
+def cobble(px, py, sites, base, seed, joint=.5, gap=.8):
     """Colour every (px, py) by its nearest stone; joints follow cell borders."""
     r = rng(seed)
     t = cKDTree(sites)
@@ -433,11 +536,13 @@ def cobble(px, py, sites, base, seed, joint=.62):
     n = np.maximum(np.hypot(axis[..., 0], axis[..., 1]), 1e-6)
     edge = (dist[..., 1] ** 2 - dist[..., 0] ** 2) / (2 * n)
     edge = edge - np.clip(1.5 - (dist[..., 2] - dist[..., 0]), 0, 1.5) * .55      # rounded corners
-    tone = r.normal(0, .035, len(sites))[idx[..., 0]]
-    lit = ((px - a[..., 0]) * -.5 + (py - a[..., 1]) * -.85)
-    k = .97 + tone + np.where(lit > .9, .07, 0) + np.where(lit > 1.9, .07, 0) - np.where(lit < -1.3, .06, 0)
-    k = np.where(edge < joint + .45, k - .07, k)
-    k = np.where(edge < joint, .72, k)
+    tone = r.normal(0, .03, len(sites))[idx[..., 0]]
+    span = np.maximum(dist[..., 1], 1e-6)
+    lit = ((px - a[..., 0]) * -.45 + (py - a[..., 1]) * -.9) / span
+    k = 1.0 + tone + np.clip(lit, -.55, .6) * .13
+    k = np.where((lit > .36) & (edge > joint + .35), k + .06, k)
+    k = np.where(edge < joint + .4, k - .06, k)
+    k = np.where(edge < joint, gap, k)
     c = np.asarray(base, float) if np.ndim(base) == 1 else np.asarray(base, float)[idx[..., 0]]
     dark, light = np.array([84, 52, 110.]), np.array([255, 246, 250.])
     k = k[..., None]

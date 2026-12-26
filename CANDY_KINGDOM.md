@@ -235,6 +235,8 @@
 | 四周 | 八棟瓦頂小屋（都不能進入），每棟門口都有寬約 6 的餅乾踏石與石板小徑直連廣場鋪面或西側道路；籬笆只圍院子、遇門前小徑開口，繡球花沿籬笆內側、屋牆兩側與河岸成排種植 |
 
 - 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
+- 外觀重點：櫻花樹由亮、中、暗三層花簇組成；道路用暖奶油色小石塊，廣場用薰衣草、長春花藍、玫瑰紫三種圓石；噴泉環道有玫瑰與淡紫色環紋、蕾絲石圈；南側兩塊空地各有一朵可踩踏的櫻花地磚；屋頂有老虎窗；台階鋪玫瑰色地毯。
+- 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
 - 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
 - 遊戲把玩家限制在八角形範圍內（`main` 裡的 `inPlaza`），格局與自動檢查（[candy-plaza.test.mjs](tests/candy-plaza.test.mjs)）配合這個範圍設計：道路碰撞格全可走、出生點可達全部 17 位 NPC 與四方地標、10 盞路燈成對對稱且同側間距 ≥ 40、道具外緣距 NPC ≥ 10、總面數低於 85,000。
 - 修改格局：編輯 [build.py](scripts/candy-plaza/build.py) 的 `layout()`、`paint_ground()` 與 `walk_mask()`，再依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、scipy、opencv 和 Pillow。貼圖畫法在 [textures.py](scripts/candy-plaza/textures.py)。
