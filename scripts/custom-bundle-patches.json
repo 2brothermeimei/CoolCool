@@ -345,7 +345,7 @@
     {
       "id": "main-58",
       "find": "??null))}));{const l=ce;",
-      "replace": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw});{const l=ce;",
+      "replace": "??null))}));mountLili({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,audio:H});mountErdi({lobby:ce,showDialog:qe,getCharacter:()=>st(a),saveCharacter:io,translate:S,launch:()=>{const u=st(a);if(u)return Ws(),Zi(u,void 0,{...An},ERDI_STAGE)},endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww},pendingRun:()=>Ah(a),dropRun:()=>td(a),makeEnma:c=>makeEnmaItem(c,{uid:hC,roll:Sh,slots:ig}),enmaName,cameraYaw:()=>ut.yaw,audio:H});{const l=ce;",
       "marker": "endBattle:()=>(td(a),cl(),os(a)),pets:{read:Ln,write:ww}"
     },
     {

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<title>朕的糖果罐</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1b1949">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app" data-state="title">
+  <canvas id="stage" aria-label="朕的糖果罐：左右移動瞄準，放開丟下糖果"></canvas>
+
+  <header id="hud">
+    <div class="row">
+      <button id="b-pause" class="round" aria-label="暫停"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg></button>
+      <div class="purse"><span id="gem-i"></span><b id="gems">0</b></div>
+      <div class="score"><b id="score">0</b><small id="best"></small></div>
+      <div id="next" aria-label="下一顆"></div>
+    </div>
+    <div class="xp"><b id="lv">0 級</b><div class="bar"><i id="xp"></i></div></div>
+  </header>
+
+  <div id="tools">
+    <button id="b-blade" class="tool" aria-label="閻魔刀"><svg class="dial" viewBox="0 0 64 64"><circle cx="32" cy="32" r="28"/><circle id="dial" cx="32" cy="32" r="28" pathLength="100"/></svg><span id="blade-i"></span><em id="blade-t">閻魔刀</em></button>
+    <button id="b-toss" class="tool" aria-label="諾亞不喜歡這個：丟掉手上的糖"><span id="toss-i"></span><b id="toss-n">2</b><em>不要這顆</em></button>
+  </div>
+
+  <div id="say" role="status"><span></span></div>
+  <div id="toast" role="status"></div>
+  <div id="hint" role="status"></div>
+
+  <section id="s-title" class="screen">
+    <button id="b-plaza" class="chip plain" hidden>返回廣場</button>
+    <div class="sound top"><button id="b-music" class="chip" aria-pressed="true">音樂</button><button id="b-fx" class="chip" aria-pressed="true">音效</button></div>
+    <div class="menu">
+      <button id="b-play" class="btn big">開始</button>
+      <button id="b-resume" class="btn mint">繼續上一罐</button>
+      <div class="quad">
+        <button id="b-daily" class="btn lilac">每日一罐</button>
+        <button id="b-board" class="btn mint">排行榜</button>
+        <button id="b-shop" class="btn gold">糖果舖</button>
+        <button id="b-book" class="btn cream">收藏</button>
+      </div>
+      <p id="t-info"></p>
+    </div>
+  </section>
+
+  <section id="s-cards" class="screen veil" aria-label="選一張技能卡">
+    <h2 class="ribbon"><span id="cards-t">升級！挑一張</span></h2>
+    <div id="cards"></div>
+    <button id="b-reroll" class="btn cream small">重抽</button>
+  </section>
+
+  <section id="s-pause" class="screen veil">
+    <div class="panel">
+      <h2 class="ribbon"><span>暫停</span></h2>
+      <div class="scroll">
+        <div id="owned"></div>
+        <h3>任務</h3><div id="p-quests" class="quests"></div>
+      </div>
+      <div class="sound"><button id="p-music" class="chip" aria-pressed="true">音樂</button><button id="p-fx" class="chip" aria-pressed="true">音效</button></div>
+      <button id="p-go" class="btn big">繼續</button>
+      <div class="duo"><button id="p-again" class="btn cream small">重新開始</button><button id="p-home" class="btn cream small">回標題</button></div>
+    </div>
+  </section>
+
+  <section id="s-end" class="screen veil">
+    <div class="panel">
+      <h2 class="ribbon"><span id="e-title">罐子滿了</span></h2>
+      <div class="scroll">
+        <div class="final"><b id="e-score">0</b><small id="e-diff"></small></div>
+        <div id="e-board"></div>
+        <div class="rank"><span id="e-rank"></span><div class="bar"><i id="e-bar"></i></div><small id="e-next"></small></div>
+        <dl id="e-stats"></dl>
+        <div id="e-quests" class="quests"></div>
+        <div class="earn"><span id="e-gem-i"></span><b id="e-gems">+0</b><small id="e-total"></small></div>
+      </div>
+      <button id="e-again" class="btn big">再一罐</button>
+      <div class="duo"><button id="e-shop" class="btn gold small">糖果舖</button><button id="e-home" class="btn cream small">回標題</button></div>
+    </div>
+  </section>
+
+  <section id="s-shop" class="screen veil">
+    <div class="panel">
+      <h2 class="ribbon"><span>皇家糖果舖</span></h2>
+      <div class="wallet"><span id="shop-gem-i"></span><b id="shop-gems">0</b></div>
+      <div id="shop" class="scroll"></div>
+      <button id="shop-back" class="btn big">好了</button>
+    </div>
+  </section>
+
+  <section id="s-book" class="screen veil">
+    <div class="panel">
+      <h2 class="ribbon"><span>收藏</span></h2>
+      <div class="scroll">
+        <h3>任務</h3><div id="book-quests" class="quests"></div>
+        <h3>糖果圖鑑</h3><div id="book-sweets" class="grid sweets"></div>
+        <h3>技能卡</h3><div id="book-cards" class="grid"></div>
+      </div>
+      <button id="book-back" class="btn big">關上</button>
+    </div>
+  </section>
+
+  <section id="s-board" class="screen veil">
+    <div class="panel">
+      <h2 class="ribbon"><span>排行榜</span></h2>
+      <div class="scroll"><ol id="board" class="board"></ol></div>
+      <button id="board-back" class="btn big">關上</button>
+    </div>
+  </section>
+
+  <div id="wait"><b>朕的糖果罐</b><p>二弟正在開罐</p></div>
+</div>
+<script type="module">
+// Opened by standalone-candy-jar.js in a frame over the plaza; it also runs on its own.
+const at = f => new URL(f, import.meta.url).href;
+const get = async f => { const r = await fetch(at(f)); if (!r.ok) throw new Error(f + ": " + r.status); return r; };
+const image = async f => { const im = new Image(); im.src = at(f); await im.decode(); return im; };
+try {
+  const [{ boot }, atlas, scene, meta, shatter] = await Promise.all([
+    import("../../standalone-candy-jar-main.js"), image("atlas.webp"), image("scene.webp"),
+    get("atlas.json").then(r => r.json()), get("shatter.mp3").then(r => r.arrayBuffer()),
+    document.fonts.load('900 40px "Jar"', "朕糖0"), document.fonts.load('700 16px "Jar"', "朕糖0"),
+  ]);
+  await boot({ atlas, atlasUrl: atlas.src, scene, meta, shatter });
+} catch (error) {
+  console.error("[candy-jar]", error);
+  document.getElementById("wait").innerHTML = "<b>朕的糖果罐</b><p>" + (/webgl/i.test(error.message) ? "這個瀏覽器沒有開啟 WebGL，換一個瀏覽器就能玩。" : "開罐失敗，請回廣場再試一次。") + "</p>";
+}
+</script>
+</body>
+</html>
