@@ -350,3 +350,69 @@ test("paw falls back with upgraded reach, keeps the mark at the player and appli
   advance(.61);
   assert.ok(weapon(CHRONO_FIELD).fire(game));
 });
+
+function fieldFixture() {
+  const s=full("검",{mark:5,heavy:5,hunt:1});
+  const { game, enemies, weapon, advance }=s;
+  const boss=enemy(18,0,{hp:500,def:{boss:true}});
+  enemies.push(boss);
+  chronoLeaveMark(game,game.player);
+  advance(.4);
+  const field=weapon(CHRONO_FIELD);
+  const strike=(outcome="damage")=>{
+    const target=enemies[0];
+    let amount;
+    game.damageEnemy=(e,value)=>{
+      assert.equal(e,target);
+      amount=value;
+      if(outcome==="damage")e.hp-=value;
+      if(outcome==="kill"){e.hp=0;e.dead=true;e.removed=true;}
+    };
+    assert.ok(weapon(CHRONO_PAW).fire(game));
+    advance(game.time+.51);
+    game.player.castLock=0; // No sprite ticker in this isolated field test.
+    return amount;
+  };
+  return {...s,boss,field,strike};
+}
+
+test("a blocked mark stays armed and a lone boss can trigger it without being slowed",()=>{
+  const {game,boss,field}=fieldFixture();
+  game.walk={lineClear:()=>false};
+  assert.equal(field.aim(game),null);
+  assert.equal(field.fire(game),false);
+  game.walk.lineClear=()=>true;
+  assert.ok(field.fire(game));
+  assert.equal(chronoFieldSlow(boss,game.time),1);
+  assert.equal(field.fire(game),false);
+});
+
+test("a claw visible from the player but blocked from the field preserves both first hits",()=>{
+  const {game,field,strike}=fieldFixture();
+  assert.ok(field.fire(game));
+  game.player.x=10;
+  game.walk={lineClear:x=>x!==0};
+  assert.equal(strike(),36);
+  game.walk.lineClear=()=>true;
+  assert.equal(strike(),54);
+  assert.equal(strike(),36);
+});
+
+test("zero damage preserves both bonuses and a lethal hit spends both",()=>{
+  const {game,field,strike,enemies}=fieldFixture();
+  assert.ok(field.fire(game));
+  assert.equal(strike("immune"),54);
+  assert.equal(strike("kill"),54);
+  enemies[0]=enemy(16,0,{hp:500,elite:true});
+  assert.equal(strike(),36);
+});
+
+test("the first normal kill spends heavy but leaves hunt for the first elite",()=>{
+  const {game,field,strike,enemies,boss}=fieldFixture();
+  assert.ok(field.fire(game));
+  enemies[0]=enemy(12,0,{hp:1});
+  assert.ok(Math.abs(strike("kill")-46.8)<1e-8);
+  enemies[0]=boss;
+  assert.ok(Math.abs(strike()-43.2)<1e-8);
+  assert.equal(strike(),36);
+});

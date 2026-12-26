@@ -40,17 +40,26 @@ export function chronoLeaveMark(game,point,fx) {
   s.mark={...point,arm,until:arm+life};
   fx?.mark(game,s.mark);
 }
-export function chronoPawBonus(game,enemy,consume=true) {
+export function resolveChronoPawHit(game,enemy,deal) {
   let bonus=.04*chronoRank(game,"tip");
   const zone=get(game).zone;
-  if(!zone||zone.until<=game.time||dist(zone,enemy)>zone.radius||(!consume&&!valid(game,zone,enemy)))return bonus;
-  bonus+=.05*chronoRank(game,"edge");
-  if(!zone.first){if(consume)zone.first=true;bonus+=.06*chronoRank(game,"heavy");}
-  if(!zone.firstElite&&(enemy.elite||enemy.def?.boss)){
-    if(consume)zone.firstElite=true;
-    bonus+=.2*chronoRank(game,"hunt");
+  if(!zone||zone.until<=game.time||dist(zone,enemy)>zone.radius||!valid(game,zone,enemy)){
+    deal(bonus);
+    return;
   }
-  return bonus;
+
+  // Snapshot eligibility before damage can move, remove or kill the enemy.
+  const heavy=!zone.first;
+  const hunt=!zone.firstElite&&(enemy.elite||enemy.def?.boss);
+  bonus+=.05*chronoRank(game,"edge");
+  if(heavy)bonus+=.06*chronoRank(game,"heavy");
+  if(hunt)bonus+=.2*chronoRank(game,"hunt");
+  const previous=enemy.hp;
+  deal(bonus);
+  if(enemy.hp<previous||enemy.dead){
+    if(heavy)zone.first=true;
+    if(hunt)zone.firstElite=true;
+  }
 }
 export function chronoCombatFx({ Graphics, Sprite, atlas }) {
   const cache=new WeakMap();

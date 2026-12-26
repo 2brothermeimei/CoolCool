@@ -1,7 +1,7 @@
 /** First-job playable slice. This module owns the prototype's rule and FX
  * definitions; the adapters in the shipped bundles only join the registries. */
 import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, CHRONO_SWEEP, isChronoSword } from "./standalone-chrono-talents.js";
-import { chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, chronoPawBonus, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
+import { chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, resolveChronoPawHit, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
 export { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword };
 export const CHRONO_SWORD_BODY = "chrono_walker_1_sword";
 export const chronoBody = type => isChronoSword(type) ? CHRONO_SWORD_BODY : CHRONO_JOB;
@@ -130,9 +130,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
             chronoLeaveMark(game,point,fx);
             const enemy = resolvePaw(game, point, facing, area, aim.pawStart);
             if (enemy) {
-              const previous=enemy.hp;
-              hit(point, enemy,chronoPawBonus(game,enemy,false));
-              if (enemy.hp<previous || enemy.dead) chronoPawBonus(game,enemy,true);
+              resolveChronoPawHit(game,enemy,bonus=>hit(point,enemy,bonus));
               fx.claw(game,enemy);
               paint(game, Graphics, { x: enemy.x, y: enemy.y }, facing, PAW, "claw");
             }
