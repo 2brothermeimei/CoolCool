@@ -36,6 +36,7 @@ export const PET_NAMES_ZH = Object.freeze({
   dark_snake_lord: "墨蛇君",
   chung_e: "小青",
   maya: "蟻后",
+  phreeoni: "皮里恩",
   erdi: "兔二弟",
   alice: "愛麗絲女僕",
   aliza: "阿麗莎",
