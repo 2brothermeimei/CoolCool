@@ -1,7 +1,7 @@
 /** First-job playable slice. This module owns the prototype's rule and FX
  * definitions; the adapters in the shipped bundles only join the registries. */
 import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, CHRONO_SWEEP, isChronoSword } from "./standalone-chrono-talents.js";
-import { chronoCombatFx, chronoFieldSlow, chronoLeaveMark, chronoPawBonus, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
+import { chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, chronoPawBonus, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
 export { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword };
 export const CHRONO_SWORD_BODY = "chrono_walker_1_sword";
 export const chronoBody = type => isChronoSword(type) ? CHRONO_SWORD_BODY : CHRONO_JOB;
@@ -44,7 +44,11 @@ export function registerChronoSkills(registry, Weapon, adapters) {
     const lunar = spec === MOON, sweep = spec === SWEEP;
     const type = lunar || sweep ? "aoe" : "single";
     const tags = ["physical", "melee", lunar || sweep ? "area" : "single", "neutral"];
-    const geometry = game=>sweep?{...spec,halfAngle:spec.halfAngle+chronoRank(game,"sweep_arc")*Math.PI/72}:spec;
+    const geometry = (game,mod)=>({
+      ...spec,
+      radius:spec.radius*chronoSize(game,mod,type==="single"?"reach":"area"),
+      halfAngle:spec.halfAngle+(sweep?chronoRank(game,"sweep_arc")*Math.PI/72:0),
+    });
     class ChronoAttack extends Weapon {
       constructor() {
         super(id);
@@ -53,6 +57,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         this.noRepeat = true;
         this.cfg = { dmg: () => baseMelee * spec.damage };
       }
+      aspects() { return ["dmg","cd",type==="single"?"reach":"area"]; }
       cooldown() { return spec.cooldown; }
       // Generic extra-target buffs cannot alter the designed hit count.
       usesTargetCharge() { return false; }
@@ -63,7 +68,8 @@ export function registerChronoSkills(registry, Weapon, adapters) {
             (lunar && !isChronoSword(game.loadout.weapon?.wtype))) return null;
         const origin = { x: game.player.x, y: game.player.y };
         const angle = Math.atan2(game.player.facingY ?? 1, game.player.facingX ?? 0);
-        return sectorTargets(game, origin, angle, geometry(game)).length ? { kind: "self", r: spec.radius } : null;
+        const area = geometry(game,this.mod(game));
+        return sectorTargets(game, origin, angle, area).length ? { kind: "self", r: area.radius } : null;
       }
       fire(game) {
         if (!this.aim(game)) return false;
@@ -71,7 +77,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         const existing = game.player.chronoPose;
         if (existing && game.player.castLock > 0) return false;
         const action = lunar ? "chrono_moon_cast" : "attack";
-        const area = geometry(game);
+        const mod = this.mod(game), area = geometry(game,mod);
         const sheets = game.player.sprite.sheets;
         const restore = !lunar && sheets?.chronoPawBody ? sheets : undefined;
         if (restore) game.player.sprite.setSheets({ ...sheets, body: sheets.chronoPawBody });
@@ -80,9 +86,9 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         game.player.castLock = lunar ? 1000 : sweep ? 350 : 500;
         game.player.chronoPose = { x: Math.cos(facing), y: Math.sin(facing), restore };
         this.cdExtra = spec.windup; // interval measured from the first visible slash
-        const damage = this.cfg.dmg() * this.power(game) * (1 + this.mod(game).dmg);
+        const damage = this.cfg.dmg() * (1 + mod.dmg);
         const hit = (point, enemy, bonus=0) => game.damageEnemy(enemy, damage*(1+bonus), {
-          src: id, power: this.power(game), fromX: point.x, fromY: point.y,
+          ...mod.hit, src: id, power: this.power(game), fromX: point.x, fromY: point.y,
         });
         const active = () => !game.player.dead && game.state !== "over" && game.state !== "cutscene";
         const onFirst = () => {
@@ -95,7 +101,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
           }
           if (!lunar) {
             chronoLeaveMark(game,point,fx);
-            const [enemy] = sectorTargets(game, point, facing, spec)
+            const [enemy] = sectorTargets(game, point, facing, area)
               .sort((a, b) => Math.hypot(a.x - point.x, a.y - point.y) - Math.hypot(b.x - point.x, b.y - point.y));
             if (enemy) {
               const previous=enemy.hp;
@@ -106,14 +112,14 @@ export function registerChronoSkills(registry, Weapon, adapters) {
             }
             return;
           }
-          for (const enemy of sectorTargets(game, point, facing, spec)) {
+          for (const enemy of sectorTargets(game, point, facing, area)) {
             if (!enemy.def?.boss && !enemy.elite) enemy.chronoMoonSlowUntil = Math.max(enemy.chronoMoonSlowUntil ?? 0, game.time + spec.delay);
           }
-          paint(game, Graphics, point, facing, spec, "mark");
+          paint(game, Graphics, point, facing, area, "mark");
           game.schedule(spec.delay, () => {
             if (!active()) return;
-            for (const enemy of sectorTargets(game, point, facing, spec)) hit(point, enemy);
-            paint(game, Graphics, point, facing, spec, "burst");
+            for (const enemy of sectorTargets(game, point, facing, area)) hit(point, enemy);
+            paint(game, Graphics, point, facing, area, "burst");
           });
         };
         if(spec.windup)game.schedule(spec.windup,onFirst);else onFirst();

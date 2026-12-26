@@ -1,4 +1,10 @@
 import { CHRONO_JOB, CHRONO_FIELD, CHRONO_WHEEL, CHRONO_CHIME, CHRONO_GUARD } from "./standalone-chrono-talents.js";
+// Weapon.mod folds in skill upgrades, equipment effects and the native soft caps.
+// Global area/reach still use the same multipliers as other melee attacks.
+export function chronoSize(game, mod, key="area") {
+  return (game.stats?.[key+"Mult"] ?? 1) * (1 + (mod[key] ?? 0));
+}
+
 const state = new WeakMap();
 const withoutRanks = Object.freeze({});
 export const chronoRank = (g,key) => (g.loadout?.chronoRanks ?? withoutRanks)[key] ?? 0;
@@ -110,6 +116,7 @@ export function chronoCombatFx({ Graphics, Sprite, atlas }) {
       const view=first?new Sprite(first):Graphics?new Graphics():null;
       if(!view)return;
       if(first)view.anchor.set(.5);
+      view.scale.set(w.area);
       const redraw=()=>{
         view.position.set(w.x,w.y);
         if(first){
@@ -169,7 +176,7 @@ export function tickChronoCombat(game,dt) {
   const end={x:w.x+Math.cos(w.angle)*step,y:w.y+Math.sin(w.angle)*step};
   const blocked=game.walk&&!game.walk.lineClear(begin.x,begin.y,end.x,end.y);
   if(!blocked){
-    const width=w.back?22*(1+.10*chronoRank(game,"wheel_width"))*(chronoRank(game,"wheel_crescent")?1.20:1):16;
+    const width=w.area*(w.back?22*(1+.10*chronoRank(game,"wheel_width"))*(chronoRank(game,"wheel_crescent")?1.20:1):16);
     const limit=w.back?4+chronoRank(game,"wheel_pierce"):3;
     const targets=unique(game.enemiesInRadius(begin.x,begin.y,step+width/2+1)).filter(e=>valid(game,begin,e))
       .map(e=>[e,segmentDistance(e,begin,end)]).filter(([,pos])=>pos.distance<=width/2)
@@ -179,7 +186,7 @@ export function tickChronoCombat(game,dt) {
       if(w.hits.has(enemy))continue;
       const ratio=(w.back?1+.06*chronoRank(game,"wheel_damage"):.5)*(w.back&&w.hits.size===0&&chronoRank(game,"wheel_first")?1.25:1);
       w.hits.add(enemy);
-      game.damageEnemy(enemy,w.damage*ratio,{src:CHRONO_WHEEL,power:w.power,fromX:begin.x,fromY:begin.y});
+      game.damageEnemy(enemy,w.damage*ratio,{...w.hit,src:CHRONO_WHEEL,power:w.power,fromX:begin.x,fromY:begin.y});
     }
     Object.assign(w,end);
   }
@@ -209,7 +216,12 @@ export function registerChronoOthers(registry,Weapon,fx) {
       cooldown(){return cd;}
       usesTargetCharge(){return false;}
       fireBoosted(){}
-      aspects(){return id===CHRONO_CHIME?["dmg"]:id===CHRONO_WHEEL?["dmg","cd"]:["cd"];}
+      aspects(){
+        if(id===CHRONO_GUARD)return ["cd","duration"];
+        if(id===CHRONO_FIELD)return ["cd","area"];
+        if(id===CHRONO_CHIME)return ["dmg","area"]; // Uses beats, not a cooldown.
+        return ["dmg","cd","area"]; // Widen both legs without adding another blade.
+      }
       finalCooldown(g){
         // Reuse native haste, including its existing caps and card scaling,
         // but start from the talent-adjusted base interval.
@@ -238,18 +250,18 @@ export function registerChronoOthers(registry,Weapon,fx) {
         if(!aim)return false;
         const s=get(g),p=g.player;
         if(id===CHRONO_FIELD){
-          const radius=52*(1+.08*chronoRank(g,"field_area"));
+          const radius=52*(1+.08*chronoRank(g,"field_area"))*chronoSize(g,this.mod(g));
           const zone={game:g,...pt(s.mark),radius,start:g.time,until:g.time+1.5+.2*chronoRank(g,"field_life"),linger:chronoRank(g,"linger")>0};
           s.mark=null;s.zone=zone;
           for(const enemy of around(g,zone,radius))markOwners.set(enemy,zone);
           fx.field(g,zone);
         }else if(id===CHRONO_GUARD){
-          const duration=1+.1*chronoRank(g,"guard_time");
+          const duration=(1+.1*chronoRank(g,"guard_time"))*(1+(this.mod(g).duration??0));
           g.addBuff("chronoGuard",.20,duration,id);fx.guard(g,duration);
         }else if(id===CHRONO_WHEEL){
-          const power=this.power(g);
+          const mod=this.mod(g),power=this.power(g);
           const wheel={...pt(p),angle:Math.atan2(aim.e.y-p.y,aim.e.x-p.x),left:150*(1+.05*chronoRank(g,"reach")),
-            hits:new Set(),back:false,damage:36*power*(1+this.mod(g).dmg),power,fx};
+            hits:new Set(),back:false,area:chronoSize(g,mod),damage:36*(1+mod.dmg),hit:mod.hit,power,fx};
           s.wheel=wheel;fx.wheel(g,wheel);
         }else return false;
         return true;
@@ -265,7 +277,8 @@ export function registerChronoOthers(registry,Weapon,fx) {
           b.progress+=dt;
           if(b.progress+1e-8>=interval&&b.count<3){b.count++;b.progress-=interval;}
           if(b.count===3){
-            const radius=90*(1+.06*chronoRank(g,"chime_area"));
+            const mod=this.mod(g);
+            const radius=90*(1+.06*chronoRank(g,"chime_area"))*chronoSize(g,mod);
             const hits=around(g,p,radius);
             if(!hits.length)return;
             b.count=0;b.progress=0;this.casts=(this.casts??0)+1;g.onSkillCast?.(this);
@@ -276,7 +289,7 @@ export function registerChronoOthers(registry,Weapon,fx) {
               if(ordinary(enemy)&&chronoRank(g,"undertone")) weakened.set(enemy,{
                 until:g.time+1.5+.2*chronoRank(g,"chime_debuff"),value:.03*chronoRank(g,"undertone"),
               });
-              g.damageEnemy(enemy,36*ratio*solo*power*(1+this.mod(g).dmg),{src:id,power,fromX:p.x,fromY:p.y});
+              g.damageEnemy(enemy,36*ratio*solo*(1+mod.dmg),{...mod.hit,src:id,power,fromX:p.x,fromY:p.y});
             }
             if(chronoRank(g,"chime_guard"))g.addBuff("chronoToneGuard",.1,1,id);
             fx.chime(g,p,radius);

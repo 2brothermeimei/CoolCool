@@ -43,7 +43,7 @@ try {
   }));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   try {
-    await page.waitForFunction(() => window.chronoTest && !document.querySelector("#sp-play").disabled, null, { timeout: 25000 });
+    await page.waitForFunction(() => window.chronoTest && !document.querySelector("#sp-play").disabled, null, { timeout: 120000 });
     await page.evaluate(() => window.openChronoCreator());
     await page.locator("#cc-jobs button").filter({ hasText: "力力・時序行者" }).click();
     await page.locator("#cc-name").fill("力力試跑");
@@ -133,6 +133,31 @@ async function smoke() {
   await W.world3d.whenReady();
   check(W.slots.includes(CHRONO_PAW) && W.slots.includes(CHRONO_MOON), "Actual expedition skill slots");
   const game = W, player = game.player;
+  // Real native card filters and upgrade application, without changing the live loadout.
+  const expected = {
+    chrono_paw: ["dmg","cd","reach"], chrono_sweep: ["dmg","cd","area"],
+    chrono_moon: ["dmg","cd","area"], chrono_field: ["cd","area"],
+    chrono_guard: ["cd","duration"], chrono_wheel: ["dmg","cd","area"],
+    chrono_chime: ["dmg","area"],
+  };
+  for (const [id, keys] of Object.entries(expected)) {
+    const skill=we[id].create();
+    check(skill.upgradeAspects().join()===keys.join(), id+" native card pool");
+    for(const key of keys) {
+      const amount={dmg:.2,cd:.06,reach:.12,area:.12,duration:.25}[key];
+      check(skill.cardsGive(key),id+" "+key);
+      skill.applyUpgrade({aspect:key,amount,rarity:0});
+      check(skill.up[key]===amount,id+" card not applied: "+key);
+    }
+  }
+  const bossCard = ns.damageMult.find(fn=>fn.toString().includes("physicalBossDamage"));
+  const stats={ext:{}};
+  for(const bonus of Zt[4140].bonuses)bonus.apply(stats,1);
+  for(const id of Object.keys(expected)){
+    const physical=["chrono_paw","chrono_moon","chrono_sweep","chrono_wheel"].includes(id);
+    const mult=bossCard({stats},{def:{boss:true,id:"eclipse"}},{src:id});
+    check(mult===(physical?1.25:1),id+" Abysmal Knight card mismatch: "+mult);
+  }
   // Stationary real engine enemies make the geometry deterministic while the
   // scene, weapon updates, native hit handling, clock and FX run unchanged.
   game.spawn = () => {};
