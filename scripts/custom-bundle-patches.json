@@ -92,9 +92,9 @@
     },
     {
       "id": "main-16",
-      "find": " hormigas\");const e=We.f",
-      "replace": " hormigas\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");const e=We.f",
-      "marker": " hormigas\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");const e=We.f"
+      "find": "Desafío de Ms008\");if(huntPlaces[a])return d(huntPlaces[a]);const e=We.f",
+      "replace": "Desafío de Ms008\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");if(huntPlaces[a])return d(huntPlaces[a]);const e=We.f",
+      "marker": "Desafío de Ms008\");if(a===ERDI_STAGE)return S(\"Prueba de Erdi\",\"Erdi's trial\",\"二弟的試煉\",\"Prova do Erdi\",\"二弟の試練\");if(huntPlaces[a])return d(huntPlaces[a]);const e=We.f"
     },
     {
       "id": "main-17",
@@ -158,9 +158,9 @@
     },
     {
       "id": "main-27",
-      "find": "repel\"],d7={silence:{color:123601",
-      "replace": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,silence:{color:123601",
-      "marker": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,silence:{color:123601"
+      "find": "repel\"],d7={weaponBreak:",
+      "replace": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,weaponBreak:",
+      "marker": "repel\"],d7={erdiRoar:erdiRoarBuffInfo,weaponBreak:"
     },
     {
       "id": "main-28",
@@ -230,9 +230,9 @@
     },
     {
       "id": "main-39",
-      "find": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),this.endless.onKill(e)}",
-      "replace": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}",
-      "marker": "t&&H.play(t,.3,3),e.def.boss&&(this.bossKills++,this.rareBossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}"
+      "find": "t&&H.play(t,.3,3),e.def.boss&&(this.bossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),this.endless.onKill(e)}",
+      "replace": "t&&H.play(t,.3,3),e.def.boss&&(this.bossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}",
+      "marker": "t&&H.play(t,.3,3),e.def.boss&&(this.bossDown(e),this.bosses=this.bosses.filter(n=>n!==e),this.events.onBosses(this.bosses),e.def.boss===\"mvp\"&&!this.bosses.some(n=>n.def.boss===\"mvp\")&&H.music(this.script.bgm)),(e.def.boss===\"boss\"||e.def.boss===\"mvp\"||e.def.boss===\"mini\")&&this.vacuum(),this.endless.onKill(e)}"
     },
     {
       "id": "main-40",
@@ -440,9 +440,9 @@
     },
     {
       "id": "main-74",
-      "find": "import { uiText } from \"../standalone-pt-br.js\";",
-      "replace": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";",
-      "marker": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText } from \"../standalone-pt-br.js\";"
+      "find": "import { uiText, uiLabel, loadUiText } from \"../standalone-ui-text.js\";",
+      "replace": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText, uiLabel, loadUiText } from \"../standalone-ui-text.js\";",
+      "marker": "import { MOONCAKE_STAGE, MOONCAKE_NAME, registerMooncakeStage, mooncakeTick, mooncakeKill, settleMooncakeClear, collectCardPool, collectGearPool, resolveMaxEquipmentTier, resolveMaxItemLevel } from \"../standalone-mooncake-stage.js\";\nimport { mooncakeSkills } from \"../extensions/mooncake/king.js\";\nimport { uiText, uiLabel, loadUiText } from \"../standalone-ui-text.js\";"
     },
     {
       "id": "main-75",
@@ -500,9 +500,9 @@
     },
     {
       "id": "main-84",
-      "find": "l&&Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2)",
-      "replace": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2))",
-      "marker": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/120),h.width/2,h.height-30,2))"
+      "find": "l&&Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2)",
+      "replace": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2))",
+      "marker": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2))"
     },
     {
       "id": "main-85",
@@ -622,15 +622,15 @@
     },
     {
       "id": "soul_linker-11",
-      "find": "e),a,o,s,0);for(const d ",
-      "replace": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);for(const d ",
-      "marker": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);for(const d "
+      "find": "e),a,o,s,0);const smooth=t.imageSmoothingEnabled;for(const d ",
+      "replace": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);const smooth=t.imageSmoothingEnabled;for(const d ",
+      "marker": "e),a,o,s,0);if(e.formless)drawSakuraCanvas(t,\"back\",n,r,i);const smooth=t.imageSmoothingEnabled;for(const d "
     },
     {
       "id": "soul_linker-12",
-      "find": ".w*i,c.h*i)}return l}con",
-      "replace": ".w*i,c.h*i)}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con",
-      "marker": ".w*i,c.h*i)}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con"
+      "find": "c.h*i);t.restore()}return l}con",
+      "replace": "c.h*i);t.restore()}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con",
+      "marker": "c.h*i);t.restore()}if(e.formless)drawSakuraCanvas(t,\"front\",n,r,i);return l}con"
     },
     {
       "id": "soul_linker-13",

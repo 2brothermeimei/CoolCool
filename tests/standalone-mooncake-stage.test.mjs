@@ -556,7 +556,7 @@ test("max equipment tier is resolved dynamically from the game's tier table and 
   assert.equal(expected, 4, "current game tops out at Tier 4");
   const topLevel = Math.max(...stages.filter(s => s.tier === expected).map(s => Number(s.levels.match(/\d+/g).pop())));
   assert.equal(resolveMaxItemLevel(stages, expected), topLevel);
-  assert.equal(topLevel, 84);
+  assert.equal(topLevel, 90); // 上游 2.10.0 烏龜島 T4 Lv 84–90
 });
 
 test("max equipment tier follows future higher tiers (Tier 5 / Tier 6)", async () => {
@@ -579,7 +579,7 @@ test("normal, poison and king mooncake drops and 力力的禮物 gear use the dy
   assert.ok(bundle.includes('itemTier(){return this.stageId===MOONCAKE_STAGE?resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We):xn(this.stageId)}'));
   assert.ok(bundle.includes('itemLevel(){return this.stageId===MOONCAKE_STAGE?resolveMaxItemLevel(We,resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We)):Ch(this.stageId)}'));
   assert.ok(bundle.includes("bq as EQUIPMENT_TIER_TABLE"));
-  assert.ok(bundle.includes("case\"loot\":{checkpointImportantRun(this);const worldLoot=e.src===\"maya\"&&!!this.script?.worldRun,n=Math.max(0,e.quality),o=worldLoot?MAYA_WORLD_LOOT_LEVEL:this.itemLevel(),i=worldLoot?MAYA_WORLD_LOOT_TIER:this.itemTier()"));
+  assert.ok(bundle.includes("case\"loot\":{checkpointImportantRun(this);const worldLoot=!!BOSSES[e.src]&&!!this.script?.worldRun,n=Math.max(0,e.quality),o=worldLoot?WORLD_BOSS_LOOT_LEVEL:this.itemLevel(),i=worldLoot?WORLD_BOSS_LOOT_TIER:this.itemTier()"));
   // 力力的禮物開箱裝備
   assert.ok(bundle.includes("tier:resolveMaxEquipmentTier(EQUIPMENT_TIER_TABLE,We),isNew:!0"));
   assert.ok(!bundle.includes("MOONCAKE_ITEM_TIER") && !bundle.includes("MOONCAKE_ITEM_LEVEL"));

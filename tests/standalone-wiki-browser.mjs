@@ -59,6 +59,8 @@ try {
   const back = () => page.click("#wk-back");
   const chapter = id => page.click(`#wk-nav [data-sec="${id}"]`);
   const ids = await page.locator("#wk-nav [data-sec]").evaluateAll(nodes=>nodes.map(el=>el.dataset.sec));
+  // The librarian's page comes from a MOD and has its own test.
+  assert.deepEqual(ids.splice(1,1),["guide"]);
   assert.equal(new Set(ids).size,34);
   assert.ok(!ids.includes("knights"));
   assert.equal(await page.locator('#wk-select option[value="knights"]').count(),0);
@@ -100,7 +102,7 @@ try {
     }
     if (id==="more") assert.ok(await detail.locator(".wk-ach").count() >= 158);
     if (id==="stages") {
-      assert.equal(await detail.locator(".wk-map").count(),23);
+      assert.equal(await detail.locator(".wk-map").count(),24);
       const hall = detail.locator('[data-wk-key="gl_knt01"]');
       assert.equal(await hall.count(),1);
       assert.match(await hall.innerText(),/闇●獵人.*GS 580/);
@@ -119,6 +121,11 @@ try {
       assert.match(await sphinx.innerText(),/艾斯恩魔女.*GS 650/);
       assert.equal(await sphinx.getAttribute("data-party"),"true");
       assert.equal(await sphinx.getAttribute("data-quick"),"true");
+      const turtle = detail.locator('[data-wk-key="tur_dun01"]');
+      assert.match(await turtle.innerText(),/法老王.*GS 690/);
+      assert.deepEqual(await turtle.locator(".wk-spawn time").allTextContents(),["3:00","6:00","9:00"]);
+      assert.equal(await turtle.getAttribute("data-party"),"true");
+      assert.equal(await turtle.getAttribute("data-quick"),"true");
       assert.match(await detail.locator('[data-wk-key="clock_tower"]').innerText(),/GS 520/);
       assert.equal(await detail.locator('[data-wk-key="sewer"]').getAttribute("data-party"),"true");
       assert.equal(await detail.locator('[data-wk-key="sewer"]').getAttribute("data-quick"),"false");
@@ -242,6 +249,13 @@ try {
   assert.match(await hallCard.innerText(),/Dark Hunter/);
   await hallCard.locator('[data-target="alice-guide"]').click();
   assert.match(await detail.locator(".wk-found").innerText(),/Alice and Aliza/i);
+  // Every quality in the discovery chart has a line, a colour and an odd below it. Relics are gear only.
+  await chapter("curves");
+  await detail.locator('[data-curve="disc"]').click();
+  assert.deepEqual(await detail.locator("#wk-curve .wk-legend span").allTextContents(), ["Rare", "Epic", "Legendary"]);
+  assert.equal(await detail.locator("#wk-curve polyline").count(), 3);
+  assert.equal(await detail.locator('#wk-curve [stroke="undefined"]').count(), 0);
+  if (process.env.CHART_SHOT) await detail.locator("#wk-curve").screenshot({ path: process.env.CHART_SHOT });
   await chapter("run");
   assert.equal(await detail.getByText("Difficulty settings",{exact:true}).count(),1);
   await search.fill("timeholder");
