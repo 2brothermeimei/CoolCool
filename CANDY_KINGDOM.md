@@ -28,8 +28,9 @@
 所有糖果王國的新素材都以**月糖森林**和**諾亞**為標準。畫新東西前，先打開這兩份素材對照。
 
 - 月糖森林：[mooncake_scene.webp](assets-src/mooncake/mooncake_scene.webp)
-- **製作方法**：改畫風、套用到整份圖集、給繪圖 AI 的指令範本，都在[絨毛畫風教學](docs/plush-art-style.md)。
 - 諾亞：[body_noah_bag_m.png](ro-survivors-frontend-2026-12-02/assets/parts/body_noah_bag_m.png)（要搭配同名的 `.pal.png` 調色盤看）、[職業圖示](ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png)
+
+**製作方法**：改畫風、套用到整份圖集、給繪圖 AI 的指令範本，都在[絨毛畫風教學](docs/plush-art-style.md)。
 
 從這兩份素材整理出的重點：
 
