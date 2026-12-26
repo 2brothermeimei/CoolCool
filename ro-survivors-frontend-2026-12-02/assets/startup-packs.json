@@ -77,15 +77,15 @@
     "maps": {
       "prontera_plaza": [
         {
-          "file": "packs/entry-prontera_plaza-39d8a3d06440c4c5.bin",
-          "sha256": "39d8a3d06440c4c5de3c040a838d0cd38b0ab0edfb4bcf13229a58592edf968e",
+          "file": "packs/entry-prontera_plaza-9d590b62752d59d3.bin",
+          "sha256": "9d590b62752d59d3f7a9d3b5584290d8c9c70207b72fe14b2a21127c06ee6cdf",
           "keys": [
             "atlas.png"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-890ac81097c9b1a0.bin",
-          "sha256": "890ac81097c9b1a08059e0cc6ad14bfc90eac10d949545e9d9fd236cda3ec801",
+          "file": "packs/entry-prontera_plaza-bd398f79edc2aaca.bin",
+          "sha256": "bd398f79edc2aacaecee21334cab10b9c2e35be1dda397f9d18c3b6dd118fd5a",
           "keys": [
             "light.png",
             "shadow.png",
@@ -103,13 +103,7 @@
             "models/t11.png",
             "models/t12.png",
             "models/t13.png",
-            "models/t14.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-1b53e766fd06c34e.bin",
-          "sha256": "1b53e766fd06c34e808836b83e71b4f94632fe28a8bd4ec8f857896da67263f4",
-          "keys": [
+            "models/t14.png",
             "models/t15.png",
             "models/t16.png",
             "models/t17.png",
@@ -121,13 +115,7 @@
             "models/t23.png",
             "models/t24.png",
             "models/t25.png",
-            "models/t26.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-b2f6c39aa74235af.bin",
-          "sha256": "b2f6c39aa74235af4be7a2309b81b19af4fc0bbf6d6f9896b3ea634ed2833459",
-          "keys": [
+            "models/t26.png",
             "models/t27.png",
             "models/t28.png",
             "models/t29.png",
@@ -140,13 +128,7 @@
             "models/t36.png",
             "models/t37.png",
             "models/t38.png",
-            "models/t39.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-85b22f1ec3190c51.bin",
-          "sha256": "85b22f1ec3190c51865c1d4dc470741118c08c14df96000f9472e7472b5226f9",
-          "keys": [
+            "models/t39.png",
             "models/t40.png",
             "models/t41.png",
             "models/t42.png",
@@ -157,13 +139,7 @@
             "models/t47.png",
             "models/t48.png",
             "models/t49.png",
-            "models/t50.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-7f135cb04fdeb445.bin",
-          "sha256": "7f135cb04fdeb445b4d4e4b761ed1be52d3a10fecb6f6a45362fcd2f8e31dcbc",
-          "keys": [
+            "models/t50.png",
             "models/t51.png",
             "models/t52.png",
             "models/t53.png",
@@ -172,13 +148,7 @@
             "models/t56.png",
             "models/t57.png",
             "models/t58.png",
-            "models/t59.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-60e4635f406e574c.bin",
-          "sha256": "60e4635f406e574c50fb94ab5bc14bb724e1713055d3435bfabaef3113bc03c5",
-          "keys": [
+            "models/t59.png",
             "models/t60.png",
             "models/t61.png",
             "models/t62.png",
@@ -191,43 +161,6 @@
             "models/t69.png",
             "models/t70.png",
             "models/t71.png",
-            "models/t72.png",
-            "models/t73.png",
-            "models/t74.png",
-            "models/t75.png",
-            "models/t76.png",
-            "models/t77.png",
-            "models/t78.png",
-            "models/t79.png",
-            "models/t80.png",
-            "models/t81.png",
-            "models/t82.png",
-            "models/t83.png",
-            "models/t84.png",
-            "models/t85.png"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-1be20b85d1ec8b7f.bin",
-          "sha256": "1be20b85d1ec8b7f639c96d1f652996b378c367612ebb1613c08edc119902323",
-          "keys": [
-            "models/t86.png",
-            "models/t87.png",
-            "models/t88.png",
-            "models/t89.png",
-            "models/t90.png",
-            "models/t91.png",
-            "models/t92.png",
-            "models/t93.png",
-            "models/t94.png",
-            "models/t95.png",
-            "models/t96.png",
-            "models/t97.png",
-            "models/t98.png",
-            "models/t99.png",
-            "models/t100.png",
-            "models/t101.png",
-            "models/t102.png",
             "water/w0.jpg",
             "water/w1.jpg",
             "water/w2.jpg",
@@ -237,8 +170,8 @@
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-0e33d2fa39a870aa.bin",
-          "sha256": "0e33d2fa39a870aa8b4430b9d918e2a151702b8dc9fc933b7ac340f554223198",
+          "file": "packs/entry-prontera_plaza-a923d8244b952cdc.bin",
+          "sha256": "a923d8244b952cdc2ce8970bad85a4054a3d89cfd9a622484a2d20ca1dd75492",
           "keys": [
             "water/w6.jpg",
             "water/w7.jpg",
@@ -249,29 +182,7 @@
             "water/w12.jpg",
             "water/w13.jpg",
             "water/w14.jpg",
-            "water/w15.jpg",
-            "water/w16.jpg",
-            "water/w17.jpg",
-            "water/w18.jpg",
-            "water/w19.jpg",
-            "water/w20.jpg",
-            "water/w21.jpg",
-            "water/w22.jpg"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-6a23c8ab805b3dfb.bin",
-          "sha256": "6a23c8ab805b3dfbbf7243bea3d3dcc83e9e4da05fe100e77107bf7b4ed5eb63",
-          "keys": [
-            "water/w23.jpg",
-            "water/w24.jpg",
-            "water/w25.jpg",
-            "water/w26.jpg",
-            "water/w27.jpg",
-            "water/w28.jpg",
-            "water/w29.jpg",
-            "water/w30.jpg",
-            "water/w31.jpg"
+            "water/w15.jpg"
           ]
         }
       ],

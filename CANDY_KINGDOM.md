@@ -21,7 +21,7 @@
 | 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」、朕的糖果罐 |
 | 只在小遊戲中出現 | 刁民糖（朕的糖果罐） |
 | 挑戰與關卡 | 二弟的試煉、地獄試煉、消滅月餅怪大作戰 |
-| 地圖 | 月糖森林（`mooncake_grove`） |
+| 地圖 | 主城廣場（`prontera_plaza`）、月糖森林（`mooncake_grove`） |
 
 ## 畫風（重要）
 
@@ -44,7 +44,7 @@
 
 ### 街道與城鎮的畫風
 
-甜蜜之地的街道以下面六張圖為準，主城、建築和城鎮小物件都照這個風格畫。這些是**參照圖**，還沒有做進遊戲。
+甜蜜之地的街道以下面六張圖為準，主城、建築和城鎮小物件都照這個風格畫。[主城廣場](#主城廣場)是第一個照這個風格做的地圖。
 
 六張圖是同一條街、同一個角度，只有天空、光線和燈光不同。色碼是從圖上取樣的中位數，對色調用，不必逐點照抄。
 
@@ -219,6 +219,25 @@
 所有圖片收在 [atlas.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/atlas.webp) 和 [scene.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/scene.webp)，用 [build-candy-jar.py](scripts/build-candy-jar.py) 可以重新產生。
 
 來源：PR #57　程式：[入口](ro-survivors-frontend-2026-12-02/standalone-candy-jar.js)、[規則](ro-survivors-frontend-2026-12-02/standalone-candy-jar-sim.js)、[畫面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-view.js)、[介面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-main.js)、[排行榜](ro-survivors-frontend-2026-12-02/standalone-candy-jar-board.js)　素材：[minigames/candy-jar](ro-survivors-frontend-2026-12-02/minigames/candy-jar)
+
+## 主城廣場
+
+玩家進入遊戲後的噴泉廣場，地圖代號沿用 `prontera_plaza`。地形、建築、貼圖、碰撞和小地圖全部重做，不含 RO 場景素材。NPC 的外觀和位置沒有改。
+
+| 方位 | 內容 |
+|---|---|
+| 道路系統 | 淺色小石板鋪設的南北大道（`|x|≤13`）、東西大道（`|z|≤12`）與噴泉環道（半徑 `31～57`），兩側帶連續路緣石、交會處相通，道路全段淨空不放擺設，和紫色廣場鋪面清楚區隔 |
+| 中央 | 三層噴泉，頂端是戴皇冠的粉紅兔玩偶；外圈環道淨空，北側對稱設 2 座半徑 15 的圓形櫻花樹島（矮石圈配繡球花）與背靠樹島、面向噴泉的 2 張長椅 |
+| 北 | 大台階前對稱 1 對路燈，通往城堡前庭（兩側各 1 張面向中央的長椅與 1 棵柏樹），南北大道直抵愛心大門（目前不能進入） |
+| 西 | 東西大道經 1 對路燈、小河拱橋與跨路玫瑰拱門通往對岸；河岸內側有 1 張面向河流的長椅，對岸兩棟小屋以餅乾踏石小徑連到西側道路 |
+| 東 | 東西大道經 1 對路燈通往東側跨路玫瑰拱門；藍色茶館前方偏北處有 1 組半徑 14 以內的陽傘茶座，不伸進東西大道 |
+| 南 | 南半部保留給 NPC 活動與留白；南北大道上設可踩踏的愛心地磚，兩側分設 2 對對稱路燈，盡頭為跨路玫瑰拱門 |
+| 四周 | 八棟瓦頂小屋（都不能進入），每棟門口都有寬約 6 的餅乾踏石與石板小徑直連廣場鋪面或西側道路；籬笆只圍院子、遇門前小徑開口，繡球花沿籬笆內側、屋牆兩側與河岸成排種植 |
+
+- 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
+- 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
+- 遊戲把玩家限制在八角形範圍內（`main` 裡的 `inPlaza`），格局與自動檢查（[candy-plaza.test.mjs](tests/candy-plaza.test.mjs)）配合這個範圍設計：道路碰撞格全可走、出生點可達全部 17 位 NPC 與四方地標、10 盞路燈成對對稱且同側間距 ≥ 40、道具外緣距 NPC ≥ 10、總面數低於 85,000。
+- 修改格局：編輯 [build.py](scripts/candy-plaza/build.py) 的 `layout()`、`paint_ground()` 與 `walk_mask()`，再依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、scipy、opencv 和 Pillow。貼圖畫法在 [textures.py](scripts/candy-plaza/textures.py)。
 
 ## 挑戰與關卡
 
