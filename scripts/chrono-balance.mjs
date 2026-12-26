@@ -91,7 +91,7 @@ for(const [scene,args] of Object.entries(scenarios)){
   for(const [name,build] of Object.entries(builds)){
     const r=run(build,...args);
     assert.equal(r.casts[chime],Math.floor(seconds/2.25));
-    assert.equal(r.casts[field]>0,scene==='貼身頭目'||scene==='直線八怪');
+    assert.equal(r.casts[field]>0,args[1]===true||scene==='直線八怪');
     if(args[1])assert.equal(r.slowed,0);
     console.log('| '+[scene,name,r.dps.toFixed(2),...[paw,wheel,chime].map(id=>(r.totals[id]/seconds).toFixed(2)),r.casts[field]].join(' | ')+' |');
   }
@@ -112,9 +112,9 @@ for(const [name,b] of Object.entries({...builds,...alt})){
 
 console.log('\n| 距離 | 開圈次數 | 出爪命中 | 鳴刻釋放 | 刻痕總 DPS |');
 console.log('|---:|---:|---:|---:|---:|');
-for(const distance of [22,23,60,61,100,101,120,121]){
+for(const distance of [22,23,45,46,60,61,100,101,120,121]){
   const r=run(builds.刻痕,[[distance,0]],true);
-  assert.equal(r.casts[field]>0,distance<=22);
+  assert.equal(r.casts[field]>0,distance<=45);
   assert.equal(r.hits[paw]>0,distance<=60);
   assert.equal(r.casts[chime]>0,distance<=90*1.12);
   console.log('| '+[distance,r.casts[field],r.hits[paw],r.casts[chime],r.dps.toFixed(2)].join(' | ')+' |');

@@ -15,6 +15,13 @@ const dist = (a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const unique = list=>[...new Set(list)];
 const valid = (g,from,e)=>!e.dead && !e.removed && !(e.hiddenUntil>g.time) &&
   (!g.walk || g.walk.lineClear(from.x,from.y,e.x,e.y));
+// Preserve the original mark for normal mobs. Large bosses can touch it
+// at melee contact (body radius + 16), capped at unmodified paw reach.
+const markRange = e => e.def?.boss
+  ? Math.min(60, Math.max(45, (e.def.radius ?? 0) + 16))
+  : e.elite ? 35 : 22;
+const touchesMark = (game,mark) => game.enemiesInRadius(mark.x,mark.y,60)
+  .some(e=>dist(mark,e)<=markRange(e) && valid(game,mark,e));
 const ordinary = e=>!e.def?.boss && !e.elite;
 const around = (g,p,r)=>unique(g.enemiesInRadius(p.x,p.y,r)).filter(e=>dist(p,e)<=r+1e-8 && valid(g,p,e));
 const get = game=>{let s=state.get(game);if(!s){s={};state.set(game,s)}return s;};
@@ -43,7 +50,7 @@ export function chronoLeaveMark(game,point,fx) {
 export function resolveChronoPawHit(game,enemy,deal) {
   let bonus=.04*chronoRank(game,"tip");
   const zone=get(game).zone;
-  if(!zone||zone.until<=game.time||dist(zone,enemy)>zone.radius||!valid(game,zone,enemy)){
+  if(!zone||zone.until<=game.time||dist(zone,enemy)>Math.max(zone.radius,markRange(enemy))||!valid(game,zone,enemy)){
     deal(bonus);
     return;
   }
@@ -53,7 +60,7 @@ export function resolveChronoPawHit(game,enemy,deal) {
   const hunt=!zone.firstElite&&(enemy.elite||enemy.def?.boss);
   bonus+=.05*chronoRank(game,"edge");
   if(heavy)bonus+=.06*chronoRank(game,"heavy");
-  if(hunt)bonus+=.2*chronoRank(game,"hunt");
+  if(hunt)bonus+=.3*chronoRank(game,"hunt");
   const previous=enemy.hp;
   deal(bonus);
   if(enemy.hp<previous||enemy.dead){
@@ -211,7 +218,7 @@ export function clearChronoCombat(game) { state.delete(game); }
 
 export function registerChronoOthers(registry,Weapon,fx) {
   const definitions = [
-    [CHRONO_FIELD,"定刻","印記觸發時形成固定緩速圈。", "control",["area","ground"],4],
+    [CHRONO_FIELD,"定刻","普通怪 22、菁英 35、頭目 45～60 內觸發，形成 2 秒緩速圈。", "control",["area","ground"],4],
     [CHRONO_GUARD,"護時步","附近至少三敵時短暫減傷。","buff",[],8],
     [CHRONO_WHEEL,"擺針","去程較弱，回程追向你並打得更痛。","projectile",["physical","melee","projectile","pierce","return","neutral"],3.2],
     [CHRONO_CHIME,"鳴刻","集滿三拍後，在當前位置釋放一圈時波。","aoe",["magic","area","neutral"],0],
@@ -243,7 +250,7 @@ export function registerChronoOthers(registry,Weapon,fx) {
         const p=g.player,s=get(g);
         if(id===CHRONO_FIELD){
           const m=s.mark;
-          if(!m||m.arm>g.time||m.until<=g.time||s.zone?.until>g.time||!around(g,m,22).length)return null;
+          if(!m||m.arm>g.time||m.until<=g.time||s.zone?.until>g.time||!touchesMark(g,m))return null;
         }else if(id===CHRONO_GUARD){
           if(around(g,p,70).length<3)return null;
         }else if(id===CHRONO_WHEEL){
@@ -260,7 +267,7 @@ export function registerChronoOthers(registry,Weapon,fx) {
         const s=get(g),p=g.player;
         if(id===CHRONO_FIELD){
           const radius=52*(1+.08*chronoRank(g,"field_area"))*chronoSize(g,this.mod(g));
-          const zone={game:g,...pt(s.mark),radius,start:g.time,until:g.time+1.5+.2*chronoRank(g,"field_life"),linger:chronoRank(g,"linger")>0};
+          const zone={game:g,...pt(s.mark),radius,start:g.time,until:g.time+2+.2*chronoRank(g,"field_life"),linger:chronoRank(g,"linger")>0};
           s.mark=null;s.zone=zone;
           for(const enemy of around(g,zone,radius))markOwners.set(enemy,zone);
           fx.field(g,zone);

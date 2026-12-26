@@ -394,15 +394,15 @@ test("a claw visible from the player but blocked from the field preserves both f
   game.walk={lineClear:x=>x!==0};
   assert.equal(strike(),36);
   game.walk.lineClear=()=>true;
-  assert.equal(strike(),54);
+  assert.ok(Math.abs(strike()-57.6)<1e-8);
   assert.equal(strike(),36);
 });
 
 test("zero damage preserves both bonuses and a lethal hit spends both",()=>{
   const {game,field,strike,enemies}=fieldFixture();
   assert.ok(field.fire(game));
-  assert.equal(strike("immune"),54);
-  assert.equal(strike("kill"),54);
+  assert.ok(Math.abs(strike("immune")-57.6)<1e-8);
+  assert.ok(Math.abs(strike("kill")-57.6)<1e-8);
   enemies[0]=enemy(16,0,{hp:500,elite:true});
   assert.equal(strike(),36);
 });
@@ -413,7 +413,7 @@ test("the first normal kill spends heavy but leaves hunt for the first elite",()
   enemies[0]=enemy(12,0,{hp:1});
   assert.ok(Math.abs(strike("kill")-46.8)<1e-8);
   enemies[0]=boss;
-  assert.ok(Math.abs(strike()-43.2)<1e-8);
+  assert.ok(Math.abs(strike()-46.8)<1e-8);
   assert.equal(strike(),36);
 });
 
@@ -489,4 +489,107 @@ test("waiting attacks reacquire targets and respect disabled skills",()=>{
   for(let i=0;i<17;i++)tick();
   assert.equal(moon.casts,0);
   assert.equal(sweep.casts,1);
+});
+
+test("field contact uses enemy class, boss size and the original line of sight",()=>{
+  for(const [extra,limit] of [
+    [{def:{radius:41}},22], [{elite:true},35],
+    [{def:{boss:"mini",radius:20}},45],
+    [{def:{boss:"mvp",radius:41},elite:true},57],
+    [{def:{boss:"mvp",radius:90}},60],
+  ]){
+    const {game,weapon,enemies,advance}=full("검",{mark:1,field_area:4});
+    const field=weapon(CHRONO_FIELD);
+    const target=enemy(limit+.01,0,extra);
+    enemies.push(target);
+    chronoLeaveMark(game,game.player);
+    advance(.41);
+    assert.equal(field.fire(game),false);
+    target.x=limit;
+    game.walk={lineClear:()=>false};
+    assert.equal(field.fire(game),false);
+    game.walk.lineClear=()=>true;
+    assert.ok(field.fire(game));
+    assert.equal(chronoFieldSlow(target,1),extra.def?.boss?1:.8);
+  }
+});
+
+test("a large moving boss entering the mark can receive hunt without a radius talent",()=>{
+  const {game,weapon,enemies,advance,hits}=full("검",{mark:5,heavy:5,hunt:1});
+  const boss=enemy(64,0,{hp:500,def:{boss:"mvp",radius:41}});
+  enemies.push(boss);
+  chronoLeaveMark(game,game.player);
+  advance(.4);
+  const field=weapon(CHRONO_FIELD);
+  assert.equal(field.fire(game),false);
+  boss.x=57;
+  assert.ok(field.fire(game));
+  assert.ok(weapon(CHRONO_PAW).fire(game));
+  advance(.61);
+  assert.ok(Math.abs(hits[0].damage-57.6)<1e-8);
+  assert.equal(chronoFieldSlow(boss,.61),1);
+});
+
+test("field duration stacks with field life without extending the opening slow",()=>{
+  for(const rank of [0,3]){
+    const {game,weapon,enemies,advance}=full("검",{mark:5,field_life:rank,linger:1});
+    enemies.push(enemy(22,0));
+    chronoLeaveMark(game,game.player);
+    advance(.4);
+    assert.ok(weapon(CHRONO_FIELD).fire(game));
+    const until=.4+2+rank*.2;
+    assert.equal(chronoFieldSlow(enemies[0],.89),.65);
+    assert.equal(chronoFieldSlow(enemies[0],.91),.8);
+    assert.equal(chronoFieldSlow(enemies[0],until-.001),.8);
+    assert.equal(chronoFieldSlow(enemies[0],until),1);
+  }
+});
+
+test("wheel returns to a moving caster, each target at most once per leg",()=>{
+  for(const speed of [150,240,300]){
+    for(const turn of [0,5]){
+      const {game,weapon,enemies,hits}=full("검",{reach:5,wheel_turn:turn});
+      const blade=weapon(CHRONO_WHEEL);
+      enemies.push(enemy(70,0));
+      assert.ok(blade.fire(game));
+      const probe=enemy(0,0);
+      let frame=0;
+      do {
+        game.time=++frame/60;
+        game.player.y=speed*game.time;
+        if(frame===33)enemies.push(probe); // Only after the outbound flight.
+        probe.y=game.player.y;
+        tickChronoCombat(game,1/60);
+      } while(frame<33 || (!blade.aim(game)&&frame<130));
+      assert.ok(frame<115,"returned before the 1.4 s return timeout");
+      assert.deepEqual(hits.map(h=>h.target),speed===300?[enemies[0]]:[enemies[0],probe]);
+    }
+  }
+});
+
+test("wheel folds back at walls and cannot damage targets behind them",()=>{
+  const {game,weapon,enemies,hits}=full("검",{reach:5});
+  const blade=weapon(CHRONO_WHEEL);
+  game.walk={lineClear:(_x,_y,x)=>x<100};
+  enemies.push(enemy(65,0),enemy(110,0));
+  assert.ok(blade.fire(game));
+  for(let i=0;i<36;i++){game.time+=1/60;tickChronoCombat(game,1/60);}
+  assert.ok(blade.aim(game));
+  assert.deepEqual(hits.map(h=>h.target),[enemies[0],enemies[0]]);
+});
+
+test("chime preserves partial beats during grace and loses them after the deadline",()=>{
+  for(const grace of [0,5]){
+    const {game,weapon,enemies,hits}=full("검",{pace:5,chime_grace:grace});
+    const chime=weapon(CHRONO_CHIME);
+    enemies.push(enemy(60,0));
+    const tick=n=>{for(let i=0;i<n;i++){game.time+=1/60;chime.step(1/60,game);}};
+    tick(90);
+    enemies[0].x=130;
+    tick(91);
+    enemies[0].x=60;
+    tick(45);
+    assert.equal(hits.length,grace?1:0);
+    if(!grace){tick(45);assert.equal(hits.length,1);}
+  }
 });
