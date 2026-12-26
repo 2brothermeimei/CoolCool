@@ -69,8 +69,10 @@ test("all optional media match the shipped index, use independent keys and reduc
 
 test("requests start lazily, reuse one chunk, and keep identical images owned by different scenes separate", async () => {
   const calls = [];
-  const media = createEntryMedia(index.media,base,async url=>{calls.push(url);return new Response(await body(url))});
-  const one = media.textures("prontera_plaza"), two = media.textures("prt_fild08");
+  // No two shipped scenes share a picture any more, so give a second scene the plaza's packs.
+  const shared = {...index.media, maps: {...index.media.maps, plaza_copy: index.media.maps.prontera_plaza}};
+  const media = createEntryMedia(shared,base,async url=>{calls.push(url);return new Response(await body(url))});
+  const one = media.textures("prontera_plaza"), two = media.textures("plaza_copy");
   assert.equal(media.textures("unknown"), null);
   assert.equal(await media.portrait("mod_only"), null);
   assert.equal(await one("not-packed.png"),null);
@@ -78,7 +80,7 @@ test("requests start lazily, reuse one chunk, and keep identical images owned by
   const results = await Promise.all(["eddga","mastering","dark_lord"].map(key=>media.portrait(key)));
   assert.ok(results.every(r=>r.startsWith("data:image/webp;base64,")));
   assert.equal(calls.length,1);
-  const [a,b] = await Promise.all([one("models/t32.png"),two("models/t14.png")]);
+  const [a,b] = await Promise.all([one("models/t32.png"),two("models/t32.png")]);
   assert.notEqual(a,b);
   assert.equal(a.split("#")[0],b.split("#")[0]);
   await one("models/t32.png");
