@@ -13,7 +13,7 @@ function setup(type = "검") {
   class Weapon {
     constructor(id) { this.id = id; }
     power() { return 2; }
-    mod() { return { dmg: 0 }; }
+    mod() { return { dmg: this.power() - 1 }; } // Native mod already includes power.
   }
   registerChronoSkills(registry, Weapon, {});
   const hits = [], queue = [], enemies = [];
@@ -218,4 +218,74 @@ test("three-beat chime holds full charge; an isolated target gets one hit and te
   assert.deepEqual(buff.chronoToneGuard,{val:.1,time:1});
   assert.equal(chronoOutgoing(enemy1,game.time),.09);
   assert.equal(chronoOutgoing(enemy1,game.time+2),0);
+});
+
+test("paw reach, normal damage card and passive bonuses are each applied once",()=>{
+  const {game,weapon,enemies,hits,advance}=full("검",{tip:3,paw_might:5});
+  const paw=weapon(CHRONO_PAW);
+  enemies.push(enemy(71,0));
+  game.stats={reachMult:1.1};
+  assert.equal(paw.aim(game),null);
+  // Native modifiers already contain the melee power from paw_might.
+  paw.power=()=>1.1;
+  paw.mod=()=>({dmg:1.2*paw.power()-1,reach:.12,hit:{critBonus:.05}});
+  assert.ok(paw.fire(game));
+  advance(.2);
+  assert.equal(hits.length,1);
+  assert.ok(Math.abs(hits[0].damage-36*1.1*1.2*1.12)<1e-8);
+  assert.equal(hits[0].effects.critBonus,.05);
+});
+
+test("moon and sweep use upgraded sectors without expanding their rear angles",()=>{
+  for(const [id,radius] of [[CHRONO_MOON,220],[CHRONO_SWEEP,68]]){
+    const {game,weapon,enemies,hits,advance}=full();
+    const skill=weapon(id);
+    enemies.push(enemy(radius*1.1,0),enemy(radius*1.13,0),enemy(-10,0));
+    assert.equal(skill.aim(game),null);
+    skill.mod=()=>({area:.12,dmg:.2});
+    assert.ok(skill.fire(game));
+    advance(.61);
+    assert.deepEqual(hits.map(x=>x.target),[enemies[0]]);
+    assert.ok(Math.abs(hits[0].damage-36*(id===CHRONO_MOON?1.35:.85)*1.2)<1e-8);
+  }
+});
+
+test("field and guard stack size or duration with talents, never mitigation",()=>{
+  const {game,weapon,enemies,buff}=full("검",{mark:1,field_area:4,guard_time:4});
+  const field=weapon(CHRONO_FIELD),guard=weapon(CHRONO_GUARD);
+  field.mod=()=>({area:.12});
+  guard.mod=()=>({duration:.25});
+  enemies.push(enemy(10,0),enemy(30,0),enemy(50,0),enemy(76,0),enemy(78,0));
+  chronoLeaveMark(game,game.player);
+  game.time=.41;
+  assert.ok(field.fire(game));
+  assert.equal(chronoFieldSlow(enemies[3],.5),.8);
+  assert.equal(chronoFieldSlow(enemies[4],.5),1);
+  assert.ok(guard.fire(game));
+  assert.deepEqual(buff.chronoGuard,{val:.2,time:1.75});
+});
+
+test("wheel area widens the hit band and native power is not squared",()=>{
+  const {game,weapon,enemies,hits}=full();
+  const wheel=weapon(CHRONO_WHEEL);
+  wheel.power=()=>2;
+  wheel.mod=()=>({area:.12,dmg:1});
+  enemies.push(enemy(25,0),enemy(70,8.8),enemy(70,9.1));
+  assert.ok(wheel.fire(game));
+  for(let i=0;i<20;i++)tickChronoCombat(game,1/60);
+  assert.deepEqual(hits.map(h=>h.target),enemies.slice(0,2));
+  assert.deepEqual(hits.map(h=>h.damage),[36,36]);
+});
+
+test("chime area stacks with expansion and keeps the three-beat magic cadence",()=>{
+  const {game,weapon,enemies,hits}=full("검",{focus:3,chime_area:4,pace:5});
+  const chime=weapon(CHRONO_CHIME);
+  chime.power=()=>1.06;
+  chime.mod=()=>({area:.12,dmg:1.06*1.2-1});
+  enemies.push(enemy(119,0),enemy(126,0));
+  for(let i=0;i<134;i++)chime.step(1/60,game);
+  assert.equal(hits.length,0);
+  chime.step(1/60,game);
+  assert.equal(hits.length,1);
+  assert.ok(Math.abs(hits[0].damage-39.6*1.06*1.2)<1e-8);
 });
