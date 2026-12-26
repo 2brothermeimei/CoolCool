@@ -42,14 +42,34 @@ function closest(origin, targets) {
   return best;
 }
 
-// Only the original target can use the old sector. A dash must not turn
-// a short melee windup into a ranged attack. Base speed 150 × 0.2 s.
-const pawTravelLimit = 150 * PAW.windup;
+// Mirror the native nominal movement speed in the world update (including
+// pm=1.3). The parity test guards this against changes to the bundled engine.
+// Use the old tolerance when running without a complete native speed stat.
+// A small timing allowance covers the discrete windup callback.
+export function chronoPawTravelLimit(game) {
+  const minimum = 150 * PAW.windup;
+  const maxTravel = 65;
+  const classSpeed = game.classDef?.speed;
+  if (!Number.isFinite(classSpeed)) return minimum;
+  const buff = key => game.buffValue?.(key) ?? 0;
+  const speed = classSpeed * 1.3 * (game.stats?.speedMult ?? 1)
+    * (1 + buff("speed"))
+    * (game.punkUntil > game.time ? 1 + (game.stats?.ext?.punkSpeed ?? 0) : 1)
+    * (1 - buff("slow"))
+    * (game.hiddenUntil > game.time && buff("advancedChase") <= 0 ? 1.3 : 1);
+  return Number.isFinite(speed)
+    ? Math.min(maxTravel, Math.max(minimum, speed * PAW.windup * 1.15))
+    : minimum;
+}
 function resolvePaw(game, point, facing, area, start) {
   const current = closest(point, sectorTargets(game, point, facing, area));
   if (current) return current;
-  const { origin, target } = start;
-  if (Math.hypot(point.x - origin.x, point.y - origin.y) > pawTravelLimit + 1e-6) return;
+  const { origin, target, travelLimit } = start;
+  // Preserve the start allowance if a buff expires during the windup;
+  // also allow normal movement when a speed buff begins before impact.
+  // This only applies to the original live target in the original sector.
+  const limit = Math.max(travelLimit, chronoPawTravelLimit(game));
+  if (Math.hypot(point.x - origin.x, point.y - origin.y) > limit + 1e-6) return;
   if (!sectorTargets(game, origin, facing, area).includes(target)) return;
   if (game.walk && !game.walk.lineClear(point.x, point.y, target.x, target.y)) return;
   return target;
@@ -94,7 +114,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         const targets = sectorTargets(game, origin, angle, area);
         if (!targets.length) return null;
         const aim = { kind: "self", r: area.radius };
-        if (id === CHRONO_PAW) aim.pawStart = { origin, target: closest(origin, targets) };
+        if (id === CHRONO_PAW) aim.pawStart = { origin, target: closest(origin, targets), travelLimit: chronoPawTravelLimit(game) };
         return aim;
       }
       step(dt, game) {

@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   CHRONO_JOB, CHRONO_MOON, CHRONO_PAW, CHRONO_SWORD_BODY, MOON,
-  chronoBody, chronoSlowFactor, inChronoSector, registerChronoSkills,
+  chronoBody, chronoSlowFactor, chronoPawTravelLimit, inChronoSector, registerChronoSkills,
 } from "../ro-survivors-frontend-2026-12-02/standalone-chrono-walker.js";
 const root = new URL("../ro-survivors-frontend-2026-12-02/assets/", import.meta.url);
 const json = file => JSON.parse(readFileSync(new URL(file, root)));
@@ -732,5 +732,62 @@ test("bare and sword atlases share eight-way timing and keep every crop inside t
         for(const [frame] of dir)assert.ok(atlas.frames[frame],action);
       }
     }
+  }
+});
+
+
+test("paw movement allowance matches native nominal movement and clamps extreme speed",()=>{
+  const main=readFileSync(new URL("../build/main-B5fPZH1M.js",root),"utf8");
+  const native=readFileSync(new URL("../build/soul_linker-JI7_ZzFw.js",root),"utf8");
+  const multiplier=main.match(/([\w$]+) as pm,/)[1];
+  const symbol=native.match(new RegExp("([\\w$]+) as "+multiplier+","))[1];
+  const worldScale=Number(native.match(new RegExp("(?<![\\w$])"+symbol+"=([0-9.]+),"))[1]);
+  const expression=main.match(/const g=(this\.classDef\.speed\*pm[^;]+?),y=this\.player,moveDistance=/)[1];
+  const nominal=runInNewContext("(function(){return "+expression+"})",{pm:worldScale});
+  for(const [mult,values,punk,hidden] of [
+    [1,{},false,false],[1.08,{},false,false],[1.13,{speed:.2},false,false],
+    [1.08,{slow:.25},false,false],[1,{speed:.1},true,false],
+    [1,{},false,true],[1,{advancedChase:1},false,true],[2,{},false,false],
+  ]){
+    const game={classDef:{speed:150},stats:{speedMult:mult,ext:{punkSpeed:.15}},time:0,
+      buffValue:key=>values[key]??0,punkUntil:punk?1:0,hiddenUntil:hidden?1:0};
+    const expected=Math.min(65,Math.max(30,nominal.call(game)*.2*1.15));
+    assert.ok(Math.abs(chronoPawTravelLimit(game)-expected)<1e-8);
+  }
+  assert.equal(chronoPawTravelLimit({classDef:{},stats:{}}),30);
+});
+
+test("paw retains original target through normal high-speed retreat but not a long displacement",()=>{
+  const cases=[
+    {speedMult:1,retreat:39,hit:true},
+    {speedMult:1.08,retreat:32.4,hit:true},
+    {speedMult:1.08,retreat:42.12,hit:true},
+    {speedMult:1.13,retreat:44.07,hit:true},
+    {speedMult:1.5,retreat:58.5,hit:true},
+    {speedMult:2,retreat:65,hit:true},
+    {speedMult:2,retreat:65.01,hit:false},
+    {speedMult:1.08,retreat:55,hit:false},
+    {speedMult:1.08,retreat:42.12,blocked:true,hit:false},
+    {speedMult:1.08,retreat:42.12,fled:true,hit:false},
+    {speedMult:1.08,retreat:42.12,dead:true,hit:false},
+    {speedMult:1,retreat:50,buffStart:.3,buffEnd:0,hit:true},
+    {speedMult:1,retreat:50,buffStart:0,buffEnd:.3,hit:true},
+  ];
+  for(const c of cases){
+    const {game,enemies,hits,paw,advance}=setup();
+    game.classDef.speed=150;
+    game.stats={speedMult:c.speedMult};
+    let speed=c.buffStart??0;
+    game.buffValue=key=>key==="speed"?speed:0;
+    const target=enemy(59,0);
+    enemies.push(target,enemy(60,0));
+    assert.ok(paw.fire(game));
+    game.player.x=-c.retreat;
+    if(c.buffEnd!==undefined)speed=c.buffEnd;
+    if(c.blocked)game.walk={lineClear:x=>x===0};
+    if(c.fled)target.x=61;
+    if(c.dead)target.dead=true;
+    advance(.21);
+    assert.deepEqual(hits.map(h=>h.target),c.hit?[target]:[],JSON.stringify(c));
   }
 });
