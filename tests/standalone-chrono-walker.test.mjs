@@ -657,3 +657,57 @@ test("sword crescent applies socket area once and forwards hit effects only at b
     assert.ok(Math.abs(hits[0].damage-48.6*1.04*1.2)<1e-8);
   }
 });
+
+import {buffKey,effectiveBuff} from "../ro-survivors-frontend-2026-12-02/standalone-stealth.js";
+import {runInNewContext} from "node:vm";
+
+test("native defense resolves gear, guard overlap, expiry and the ordinary cap",()=>{
+  const read=name=>readFileSync(new URL("../build/"+name,root),"utf8");
+  const main=read("main-B5fPZH1M.js"),native=read("soul_linker-JI7_ZzFw.js");
+  assert.ok(native.includes('de(4066,"orc_warrior","shield",2,[na(.08)])'));
+  assert.ok(native.includes('na=Ka((t,e)=>t.damageReduction+=e'));
+  const {game,weapon,enemies}=full("검",{guard_time:4,chime_guard:1,pace:5});
+  enemies.push(enemy(30,0),enemy(40,0),enemy(50,0));
+  game.stats={ext:{},armor:10,def:80,damageReduction:.08};
+  game.buffs=new Map();
+  game.buffValue=k=>effectiveBuff(game,k)?.value??0;
+  game.monsterCardResistance=()=>0;
+  // Run the bundled buff writer and mitigation closure with deterministic inputs.
+  const add=main.match(/addBuff\(e,t,s,n,o\)\{[^]*?\}(?=addChargeBuff\()/)[0];
+  game.addBuff=runInNewContext('({'+add+'}).addBuff',{buffKey});
+  const defense=native.match(/vU=80;function xJ\(t\)\{[^}]+\}/)[0];
+  const block=main.match(/let reduction, cap;\s*const r=\(\)=>\{[^]*?(?=let l=r\(\);)/)[0];
+  const damage=runInNewContext('const '+defense+';const Jr=xJ;(function(e,t={},s=false,fire=false,magic=false){'+block+'return r()})');
+  const hit=()=>damage.call(game,210);
+  assert.equal(hit(),92);
+  const guard=weapon(CHRONO_GUARD),chime=weapon(CHRONO_CHIME);
+  guard.mod=()=>({duration:.25});
+  assert.equal(guard.finalCooldown(game),8);
+  for(let frame=1;frame<=135;frame++){
+    game.time=frame/60;
+    if(frame===60)assert.ok(guard.fire(game));
+    chime.step(1/60,game);
+  }
+  assert.equal(game.buffValue("chronoToneGuard"),.1);
+  assert.equal(hit(),72);
+  game.stats.damageReduction=.65;
+  assert.equal(hit(),25);
+  game.stats.damageReduction=.08;
+  game.time=2.75;
+  assert.equal(hit(),82);
+  game.time=3.25;
+  assert.equal(hit(),92);
+});
+
+test("light and stride add to the same speed stat as a Chonchon card",()=>{
+  const main=readFileSync(new URL("../build/main-B5fPZH1M.js",root),"utf8");
+  const native=readFileSync(new URL("../build/soul_linker-JI7_ZzFw.js",root),"utf8");
+  assert.ok(native.includes('de(4009,"chonchon","garment",1,[va(.05)])'));
+  const card=runInNewContext(native.match(/va=Ka\(([^,]+,e\)=>t.speedMult\+=e),/)[1]);
+  const stats={speedMult:1,powerMagic:1,powerMelee:1};
+  card(stats,.05);
+  const raw=Object.fromEntries(CHRONO_KEYS.filter(n=>["light","stride"].includes(n.key)).map(n=>[n.id,n.cap]));
+  const apply=main.match(/o\.push\((stats=>\{stats.powerMelee\+=\.02\*chronoBuild[^}]+\})\)/)[1];
+  runInNewContext(apply,{chronoBuild:chronoRanks(raw)})(stats);
+  assert.ok(Math.abs(stats.speedMult-1.13)<1e-10);
+});
