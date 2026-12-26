@@ -36,11 +36,20 @@ function load(ranks){
 }
 const dt=1/60, seconds=120;
 // Supply only the native scheduling and normalized power needed by the actual skills.
+// Native li() with diminishing returns enabled and neutral equipment.
+function cap(value,start,limit){
+  const excess=value-start;
+  return excess<=0?value:start+excess/(1+excess/(limit-start));
+}
 class Weapon {
   constructor(id){this.id=id;this.timer=0;this.casts=0;}
   power(g){return this.id===chime?1+.02*g.loadout.chronoRanks.focus:1+.02*g.loadout.chronoRanks.paw_might;}
-  mod(g){return {dmg:this.power(g)-1};}
-  finalCooldown(){return this.cdBase??this.cooldown();}
+  mod(g){
+    const {dmg=0,cd=0,area=0,reach=0}=g.cards[this.id]??{};
+    return {dmg:this.power(g)*(1+cap(.2*dmg,2,4))-1,
+      cd:cap(.06*cd,.5,1.2),area:cap(.12*area,.7,2),reach:.12*reach};
+  }
+  finalCooldown(g){return (this.cdBase??this.cooldown())/(1+this.mod(g).cd);}
   step(delta,g){
     this.timer-=delta;
     if(this.timer>1e-9)return;
@@ -53,12 +62,12 @@ const registry={};
 registerChronoSkills(registry,Weapon,{});
 const line=Array.from({length:8},(_,i)=>[15+i*14,0]);
 const ring=Array.from({length:8},(_,i)=>[55*Math.cos(i*Math.PI/4),55*Math.sin(i*Math.PI/4)]);
-function run(build,points,boss=false){
+function run(build,points,boss=false,cards={}){
   const targets=points.map(([x,y])=>({x,y,hp:1e8,def:{boss}}));
   const queue=[],totals={[paw]:0,[wheel]:0,[chime]:0},hits={...totals};
   const player={x:0,y:0,facingX:1,facingY:0,castLock:0,sprite:{play(){}}};
   const game={
-    player,classDef:{id:CHRONO_JOB},time:0,state:'playing',
+    cards,player,classDef:{id:CHRONO_JOB},time:0,state:'playing',
     loadout:{chronoRanks:load(build),weapon:{wtype:'검'}},
     weapons:[paw,field,wheel,chime].map(id=>registry[id].create()),
     fxRoom:()=>false,enemiesInRadius:()=>targets,
@@ -66,6 +75,10 @@ function run(build,points,boss=false){
     damageEnemy(e,value,{src}){e.hp-=value;totals[src]+=value;hits[src]++;},
     addBuff(){},
   };
+  for(const [id,choices] of Object.entries(cards)){
+    const skill=game.weapons.find(w=>w.id===id);
+    for(const key of Object.keys(choices))assert.ok(skill.aspects().includes(key),id+key);
+  }
   let slowed=0,weak=0;
   for(let frame=0;frame<seconds*60;frame++){
     game.time=frame/60;
@@ -119,3 +132,35 @@ for(const distance of [22,23,45,46,60,61,100,101,120,121]){
   assert.equal(r.casts[chime]>0,distance<=90*1.12);
   console.log('| '+[distance,r.casts[field],r.hits[paw],r.casts[chime],r.dps.toFixed(2)].join(' | ')+' |');
 }
+
+// Equal numbers of common upgrade components, not a random card draw.
+function spread(n){
+  return {[paw]:{dmg:n,cd:n,reach:n},[wheel]:{dmg:n,cd:n,area:n},
+    [field]:{cd:n,area:n},[chime]:{dmg:n,area:n}};
+}
+const profiles=[
+  ['基準',0,{}],['平均',10,spread(1)],['平均',30,spread(3)],
+  ['集中出爪',12,{[paw]:{dmg:12}}],['集中擺針',12,{[wheel]:{dmg:12}}],
+  ['集中鳴刻',12,{[chime]:{dmg:12}}],['出爪冷卻',12,{[paw]:{cd:12}}],
+];
+console.log('\n| 強化 | 普通強化份數 | 目標 | 均衡 | 刻痕 | 飛輪 | 共鳴 | 穿弧 |');
+console.log('|---|---:|---|---:|---:|---:|---:|---:|');
+for(const [label,count,cards] of profiles){
+  assert.equal(sum(Object.values(cards).flatMap(Object.values)),count);
+  for(const [target,points,boss] of [['頭目',[[45,0]],true],['直線八怪',line,false]]){
+    const values=[...Object.values(builds),alt.穿弧路線].map(build=>{
+      const r=run(build,points,boss,cards);
+      assert.equal(r.casts[chime],53);
+      if(count===12&&cards[chime]){
+        const ref=run(build,points,boss);
+        assert.ok(Math.abs(r.totals[chime]/ref.totals[chime]-10/3)<1e-8);
+      }
+      return r.dps.toFixed(2);
+    });
+    console.log('| '+[label,count,target,...values].join(' | ')+' |');
+  }
+}
+const wide={[chime]:{area:2}};
+assert.equal(run(builds.共鳴,[[120,0]],true,wide).casts[chime],53);
+assert.equal(run(builds.共鳴,[[121,0]],true,wide).casts[chime],0);
+assert.equal(run(builds.共鳴,[[120,0],[121,0]],false,wide).hits[chime],106);
