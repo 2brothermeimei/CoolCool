@@ -36,7 +36,7 @@ try {
     return route.continue();
   });
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
-    contentType: "text/javascript", body: main + "\nwindow.chronoTest = " + smoke.toString() +
+    contentType: "text/javascript", body: main + "\nwindow.chronoLife = " + lifecycle.toString() + "\nwindow.chronoTest = " + smoke.toString() +
       "\nwindow.openChronoCreator = () => { Gt.hide(); aG(0,c=>{if(c){io(c);window.chronoCreated=c.id}}); };"+
       "\nwindow.openChronoTalents = () => LG(window.chronoCreated,{onBack(){}});"+
       "\nwindow.seedChronoTalents = () => { const c=st(window.chronoCreated); c.jobLevel=50;c.talents={...c.talents,[CHRONO_JOB+'.3.paw_might']:5,[CHRONO_JOB+'.3.sweep']:1,[CHRONO_JOB+'.3.light']:5,[CHRONO_JOB+'.3.guard']:1,[CHRONO_JOB+'.0.mark']:5,[CHRONO_JOB+'.0.field']:1,[CHRONO_JOB+'.1.reach']:5,[CHRONO_JOB+'.1.wheel']:1,[CHRONO_JOB+'.2.pace']:5,[CHRONO_JOB+'.2.chime']:1};io(c); };",
@@ -53,12 +53,25 @@ try {
     await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
     const bottomTab=page.locator('#cp-trees [data-b="3"]'); if(await bottomTab.isVisible())await bottomTab.click();
     await page.locator('#cp-trees [data-t="chrono_walker_1.3.moon"]').click();
-    await page.evaluate(() => window.seedChronoTalents());
-    await page.evaluate(() => window.openChronoTalents());
-    await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
-    for (const id of ["chrono_moon","chrono_sweep","chrono_guard"]) await page.locator(`[data-chrono-skill="${id}"]`).click();
-    assert.ok(await page.locator('[data-chrono-skill="chrono_field"]').isDisabled(), "Fourth optional skill cannot fit");
-    console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), 80000))])));
+    if(process.env.CHRONO_LIFECYCLE==="1"){
+      await page.locator('[data-chrono-skill="chrono_moon"]').click();
+      const id=await page.evaluate(()=>window.chronoCreated);
+      const first=await page.evaluate(id=>window.chronoLife(id,true),id);
+      assert.equal(first.jobLevel,1);
+      await page.locator("#gameover").waitFor({state:"visible"});
+      await page.reload({waitUntil:"domcontentloaded"});
+      await page.waitForFunction(()=>window.chronoLife&&!document.querySelector("#sp-play").disabled,null,{timeout:120000});
+      const second=await page.evaluate(id=>window.chronoLife(id,false),id);
+      assert.deepEqual(second,first);
+      console.log("Guest death, reload and re-entry verified",second);
+    }else{
+      await page.evaluate(() => window.seedChronoTalents());
+      await page.evaluate(() => window.openChronoTalents());
+      await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
+      for (const id of ["chrono_moon","chrono_sweep","chrono_guard"]) await page.locator(`[data-chrono-skill="${id}"]`).click();
+      assert.ok(await page.locator('[data-chrono-skill="chrono_field"]').isDisabled(), "Fourth optional skill cannot fit");
+      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), 80000))])));
+    }
   } catch (error) {
     console.error("Browser errors:", [...errors], "HTTP failures:", [...failures].slice(0, 45));
     console.error((await page.locator("body").innerText()).slice(-1800));
@@ -253,4 +266,25 @@ async function smoke() {
   second.renderWorld();Es.render();
   return {job:def.id,firstRun,secondRun:{slots:second.slots,field:field.casts,wheel:wheel.casts,chime:chime.casts},settlement:true};
 
+}
+
+async function lifecycle(id,first){
+  const c=st(id);
+  if(c?.job!==CHRONO_JOB||c.talents[CHRONO_JOB+".3.moon"]!==1)throw Error("Missing guest or moon talent");
+  const saved=structuredClone({id:c.id,jobLevel:c.jobLevel,stats:c.stats,talents:c.talents,slots:c.chronoSlots,weapon:c.equipped.weapon});
+  if(first)ve("charpanel");else Gt.hide();
+  Es.ticker.stop();
+  await Zi(c,undefined,{...An,pace:1},"prontera");
+  await W.world3d.whenReady();
+  const g=W;
+  console.log("chrono: guest "+JSON.stringify([g.state,g.slots,g.hp,g.stats.maxHp]));
+  if(g.slots.join()!==[CHRONO_PAW,CHRONO_MOON].join()||g.player.dead||g.hp!==g.stats.maxHp)throw Error("Invalid starting state");
+  if(first){
+    if(g.state!=="playing")throw Error("Expedition not running");
+    g.hurtPlayer(g.stats.maxHp*10,undefined,true);
+    if(!g.player.dead)throw Error("Lethal damage did not cause death");
+    for(let i=0;i<100&&g.state!=="over";i++)g.advance(1/60);
+    if(g.state!=="over")throw Error("Death timer did not settle");
+  }
+  return saved;
 }

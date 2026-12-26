@@ -174,6 +174,16 @@ python3 serve_local.py --no-browser --port 8765
 
 創角後「角色 → 職業」，先花 1 點學月半月半斬，在上方裝配它，保留開局單手劍。回噴泉廣場，走到遠征隊長並交談 → 普隆德拉原野 → 出發 → 難度視窗按「前往野外」，用方向鍵走位，遊戲會自動出招。用獨立瀏覽器 profile、新訪客或存檔副本，勿測正式帳號；可在瀏覽器封鎖音訊和外部連線。初進關卡時可能需要等待場景資產，難度視窗還在並不等於入場。更換分支後如果看到舊畫面，先用新 context 或清除該 localhost origin 的快取和 Service Worker，不要清正式站資料。
 
+**新訪客死亡與重載驗收**
+
+遊戲基準 `9180818` 已通過。兩場起始 HP 均為 133／133，Job 1，六項素質均為 1，未分配起始素質點。
+
+```sh
+CHRONO_LIFECYCLE=1 node tests/chrono-walker-browser.mjs
+```
+
+在獨立 Chromium 訪客環境以介面創角、點選月半月半斬並裝配，不注入等級或額外天賦。測試掛鉤直接開啟創角、天賦面板與普隆德拉遠征。首次進場以原生 hurtPlayer 給予致命傷，推進死亡倒數並等待結算畫面。重載網頁後從存檔讀取同一角色再次進場，比對角色 ID、Job 等級、素質、天賦、選用欄位及武器識別碼，兩場都須滿血起步且只有出爪和月斬。未涵蓋城鎮步行、自然戰死、戰利品入庫或完整頭目戰。
+
 **已重跑並通過（以遊戲基準 df73f27 為準）：**
 ```sh
 node --test tests/standalone-chrono-walker.test.mjs tests/custom-bundle-patches.test.mjs \
