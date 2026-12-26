@@ -26,7 +26,7 @@ DEST = Path(sys.argv[1]) if len(sys.argv) > 1 else GAME / "assets/maps/prontera_
 N = 64                       # ground tiles per side
 HALF = N * 5
 FIRST, LAST = 9, 55          # tiles with their own picture; the rest is in the edge fog
-PX = 48                      # ground texture pixels per tile
+PX = 56                      # ground texture pixels per tile
 WATER = -3.6
 TERRACE = 14.0
 NPCS = dict(vendor=(475, 584), armory=(362, 720), smith=(652, 408), jeweler=(560, 496), captain=(141, 378),
@@ -203,21 +203,26 @@ def plush(name, c): return tex("plush_" + name, lambda: T.soft(c, 24, 48, .8, 1.
 def leaf(name): return tex("leaf_" + name, lambda: T.foliage(name))
 
 
-def puff(m, name, c, r, count=12, sy=.86, low=-.35, size=1.25):
-    """Blossom clusters laid over a small dark core like petals on a ball."""
-    core = tex("core_" + name, lambda: T.flat(T.shade(T.BLOOM[name], .8)))
-    t = tex("tuft_" + name, lambda: T.tuft(name))
+def puff(m, name, c, r, count=12, sy=.86, low=-.35, size=1.25, shade=0.0):
+    """Blossom sprays laid over a small core: bright on top, lilac underneath."""
+    core = tex("core_" + name, lambda: T.flat(T.shade(T.BLOOM[name], .84)))
+    small = r < 7
     c = np.asarray(c, float)
-    m.ball(core, c, r * .86, 7, 4, 1, 1, sy)
+    m.ball(core, c, r * .8, 6, 4, 1, 1, sy)
     for i in range(count):
         y = 1 - (1 - low) * (i + .3) / count
         a = i * 2.39996 + r
         q = math.sqrt(max(0, 1 - y * y))
         d = np.array([q * sin(a), y, q * cos(a)])
-        side = np.cross((0, 1, 0), d); side /= max(np.linalg.norm(side), 1e-6)
-        up = np.cross(d, side)
+        lit = y + shade
+        tone = "hi" if lit > .5 else "mid" if lit > -.08 else "lo"
+        t = tex(f"tuft_{name}_{tone}_{int(small)}", lambda: T.tuft(name, tone, small))
+        n = d + (0, .35, 0); n /= np.linalg.norm(n)              # lean the sprays towards the sky
+        side = np.cross((0, 1, 0), n)
+        side = np.array([1.0, 0, 0]) if np.linalg.norm(side) < 1e-3 else side / np.linalg.norm(side)
+        up = np.cross(n, side)
         p = c + d * r * (1, sy, 1)
-        h = r * size * (.5 + .08 * (i % 3))
+        h = r * size * (.52 + .07 * (i % 3))
         m.quad(t, p - side * h + up * h, p + side * h + up * h, p + side * h - up * h, p - side * h - up * h)
 
 
@@ -286,7 +291,8 @@ def cottage(name, colour, seed, w=58, d=40, h=27, g=31, extra=()):
     m.quad(side, (w / 2, h, d / 2), (w / 2, h, -d / 2), (w / 2, 0, -d / 2), (w / 2, 0, d / 2))
     curved_roof(m, colour, w, h + 2, H + 3, -d / 2 - 5, d / 2 + 5, seed)
     # steps and the little tiled roof above the door
-    m.box(lav(), -11, 11, 0, 1.6, d / 2, d / 2 + 8)
+    for r_, y_ in ((8.4, 1), (6.4, 2)):                    # two rounded cream steps
+        m.lathe(tex("tread", lambda: T.stone_wall(16, 3, 16, (246, 230, 238))), [(0, y_), (r_ - .6, y_), (r_, y_ - .5), (r_, 0)], 0, d / 2, 10, 2, a0=-pi / 2, a1=pi / 2)
     hood = tex("hood_" + colour, lambda: T.shingles(24, 11, colour, seed + 7, 5.5, 6))
     v = tex("verge_" + colour, lambda: T.verge(colour))
     if "awning" not in extra:
@@ -295,7 +301,19 @@ def cottage(name, colour, seed, w=58, d=40, h=27, g=31, extra=()):
             (xa, ya), (xb, yb) = arc[i], arc[i + 1]
             m.quad(hood, (xa, ya + 1.5, d / 2), (xb, yb + 1.5, d / 2), (xb, yb, d / 2 + 7.5), (xa, ya, d / 2 + 7.5), i / 6, .3, (i + 1) / 6, .92)
         m.tube(v, [(x, y, d / 2 + 7.5) for x, y in arc], 1.7, 6)
-    chimney(m, w * .25, -d * .18, h + 6, H + 5)
+    chimney(m, w * .25, -d * .36, h + 6, H + 5)
+    # a dormer window on each slope, so the roofs have a face from above
+    dw = tex("dormer", T.dormer)
+    ds = tex("dormerside", lambda: T.stone_wall(12, 13, 6, (244, 216, 222)))
+    dr = tex("dormerroof_" + colour, lambda: T.shingles(23, 12, tuple(min(255, c + 12) for c in T.ROOFS[colour]), seed + 11, 4.6, 5.4))
+    for s in (1, -1):
+        xf, xb, y0, y1, yr, zc = s * 28, s * 8, h + 6, h + 20, h + 27, 4
+        m.quad(dw, (xf, y1, zc + s * 7), (xf, y1, zc - s * 7), (xf, y0, zc - s * 7), (xf, y0, zc + s * 7))
+        m.tri(ds, [(xf, y1, zc + 7), (xf, y1, zc - 7), (xf, yr, zc)], [(0, .5), (1, .5), (.5, 0)])
+        for q in (1, -1):
+            m.quad(ds, (xf, y1, zc + q * 7), (xb, y1, zc + q * 7), (xb, y0, zc + q * 7), (xf, y0, zc + q * 7))
+            m.quad(dr, (xf + s * 2.5, yr + 1, zc), (xb - s * 3, yr + 1, zc), (xb - s * 3, y1 - 1.6, zc + q * 9.6), (xf + s * 2.5, y1 - 1.6, zc + q * 9.6))
+            m.tube(cream(), [(xf + s * 2.5, yr + 1 - (yr - y1 + 2.6) * k, zc + q * 9.6 * k) for k in np.linspace(0, 1, 5)], 1.35, 5)
     if "awning" in extra:
         t = tex("awning", lambda: T.stripes((244, 164, 214), (255, 242, 248)))
         for x in (-w * .335, w * .335):
@@ -324,10 +342,14 @@ def tree(colour, k=1.0, seed=0):
     m.tube(bark, [(0, -1, 0), (.6, 8, 0), (-.6, 17, .4), (0, 27, 0)], [4.6 * k, 3.1 * k, 2.6 * k, 2.2 * k], 7)
     for a in (0.6, 2.7, 4.6):
         m.tube(bark, [(0, 14, 0), (6 * sin(a), 21, 6 * cos(a)), (11 * sin(a), 28, 11 * cos(a))], [2, 1.5, 1], 5)
-    puff(m, colour, (0, 41, 0), 14.5 * k, 20, .85, -.2, 1.0)
-    for i in range(6):
-        a = i * pi / 3 + r.uniform(-.2, .2)
-        puff(m, colour, (13.5 * k * sin(a), 31 + r.uniform(-1.5, 4), 13.5 * k * cos(a)), r.uniform(9, 11) * k, 13, .85, -.5, 1.05)
+    # a wide cloud of separate sprays: shaded skirt, full middle, bright crown
+    for i in range(7):
+        a = i * 2 * pi / 7 + r.uniform(-.2, .2)
+        puff(m, colour, (15 * k * sin(a), 29 + r.uniform(-1.5, 2), 15 * k * cos(a)), r.uniform(7.6, 9.4) * k, 11, .8, -.6, 1.3, -.25)
+    for i in range(5):
+        a = i * 2 * pi / 5 + .5 + r.uniform(-.2, .2)
+        puff(m, colour, (9.5 * k * sin(a), 38 + r.uniform(-1, 2.4), 9.5 * k * cos(a)), r.uniform(8, 9.4) * k, 11, .82, -.3, 1.3, .05)
+    puff(m, colour, (0, 46, 0), 9 * k, 12, .82, -.2, 1.3, .3)
     return m
 
 
@@ -336,7 +358,7 @@ def bush(colour, big=False):
     if big:
         puff(m, "hedge", (0, 2, 0), 8.6, 12, .7, .05, 1.2)
         for x, y, z, r in ((-5, 6, 3, 4.4), (4.6, 6.6, 3.6, 4.8), (0, 8.2, -2.6, 4.8), (-6.8, 4.6, -3.2, 3.6), (6.8, 4.4, -3, 3.8)):
-            puff(m, colour, (x, y, z), r, 8, .86, -.1, 1.45)
+            puff(m, colour, (x, y, z), r, 7, .86, 0, 1.55)
     else:
         puff(m, "hedge", (0, 1, 0), 4.8, 8, .7, .05, 1.3)
         puff(m, colour, (0, 4.6, 0), 4.6, 9, .86, -.15, 1.45)
@@ -345,26 +367,36 @@ def bush(colour, big=False):
 
 def cypress():
     m = Model("cypress")
-    m.lathe(leaf("hedge"), [(0, 27), (3, 22), (5.4, 15), (7, 8), (6.8, 3), (5, 0)], n=10, fold=2, vs=[0, .5, 1, .5, 0, .5])
-    for y, a in ((20, 1), (13, 3), (9, 5), (15, 5.4), (7, 1.6)):
-        r = 4.4 + (20 - y) * .2
-        m.ball(leaf("pink"), (r * sin(a), y, r * cos(a)), 1.4, 6, 4, 1)
+    for y, r in ((5, 6.6), (11, 5.8), (17, 4.8), (22, 3.5), (26, 2.2)):
+        puff(m, "hedge", (0, y, 0), r, 8, .9, -.3, 1.25)
+    for i in range(9):
+        y = 4 + i * 2.3; a = i * 2.4; r = 6.6 - y * .17
+        puff(m, "pink", (r * sin(a), y, r * cos(a)), 1.1, 5, .9, -.2, 1.7)
     return m
 
 
 def lamp():
+    """Slim rose-wood lamp: curved arm, bunny banner and a posy at the foot."""
     m = Model("lamp")
-    w = tex("lampwood", lambda: T.wood(8, 8, (182, 132, 122)))
-    m.lathe(w, [(0, 11), (2.2, 11), (2.6, 9.6), (3, 8), (3.4, 2), (4.4, 1.4), (4.4, 0)], n=8, fold=2)
-    m.lathe(w, [(1.2, 44), (1.2, 32), (2.3, 31), (2.3, 29.6), (1.3, 28.8), (1.5, 11)], n=8, fold=2)
-    m.tube(w, [(0, 43, 0), (.4, 47, 0), (3, 50, 0), (6.5, 50.4, 0), (9, 48.4, 0), (9.4, 46.4, 0)], 1.0, 6)
-    glass = tex("lampglass", lambda: T.soft((222, 232, 252), 24, 24, .95, 1.4))
-    m.lathe(w, [(0, 47), (1.4, 46), (4.8, 43), (4.6, 42.2), (3.6, 42.2)], 9.4, 0, 8, 2)
-    m.lathe(glass, [(3.7, 42.2), (2.7, 36)], 9.4, 0, 8, 2)
-    m.lathe(w, [(3, 36.2), (3, 35.2), (1.2, 34.2), (0, 32.6)], 9.4, 0, 8, 2)
-    m.tube(w, [(-8, 31, 0), (2, 31, 0)], .7, 5)
+    w = tex("lampwood", lambda: T.wood(8, 8, (206, 158, 150)))
+    g = gold()
+    m.lathe(cream(), [(0, 3), (3.4, 3), (4.2, 2), (4.4, 0)], n=10)
+    m.lathe(w, [(.95, 37), (1.05, 14), (1.9, 12.6), (1.9, 11.4), (1.3, 10.4), (2, 5), (2.8, 3)], n=8, fold=2)
+    for y in (13.2, 30): m.lathe(g, [(1.2, y + .9), (1.9, y), (1.2, y - .9)], n=8, fold=1)
+    m.tube(w, [(0, 36, 0), (.2, 40, 0), (2, 43.4, 0), (5, 44.4, 0), (7.8, 43, 0), (8.6, 40.6, 0)], [.95, .9, .85, .8, .75, .6], 6)
+    m.tube(w, [(.6, 34, 0), (3.6, 35.4, 0), (5, 38, 0), (3.6, 39.6, 0), (2.7, 38.4, 0)], .5, 5)
+    glass = tex("lampglass", lambda: T.soft((232, 238, 254), 24, 24, .96, 1.5))
+    x = 8.6
+    m.ball(g, (x, 41.4, 0), .8, 6, 4, 1)
+    m.lathe(w, [(0, 41), (1, 40.2), (3.7, 37.6), (3.7, 36.9), (2.9, 36.9)], x, 0, 8, 2)
+    m.lathe(glass, [(2.8, 36.9), (2.1, 32)], x, 0, 8, 2)
+    m.lathe(w, [(2.4, 32.1), (2.3, 31.3), (0, 29.8)], x, 0, 8, 2)
+    m.tube(w, [(-7.6, 29, 0), (1, 29, 0)], .55, 5); m.ball(g, (-7.9, 29, 0), .9, 6, 4, 1)
     b = tex("sign", T.banner)
-    m.quad(b, (-8.6, 31.6, .1), (-.6, 31.6, .1), (-.6, 18.8, .1), (-8.6, 18.8, .1))
+    m.quad(b, (-7.4, 29.2, .1), (-1, 29.2, .1), (-1, 18.8, .1), (-7.4, 18.8, .1))
+    t = tex("bow", T.bow)
+    for z in (1.6, -1.6): m.quad(t, (-2.3, 15.6, z), (2.3, 15.6, z), (2.3, 8.4, z), (-2.3, 8.4, z))
+    for i in range(6): puff(m, ("pink", "purple", "blue")[i % 3], (3 * sin(i * pi / 3), 3.4, 3 * cos(i * pi / 3)), 1.7, 6, .85, .1, 1.6)
     return m
 
 
@@ -373,7 +405,7 @@ def fence(bows=True):
     m = Model("fence")
     c = cream()
     m.box(c, -1.6, 1.6, 0, 8.4, -1.6, 1.6, sides="fblr")
-    m.ball(c, (0, 9.8, 0), 2.5, 8, 5, 1, 1, .85)
+    m.ball(c, (0, 9.8, 0), 2.5, 7, 4, 1, 1, .85)
     for y in (2.6, 6):
         m.box(c, 1.6, 10.4, y, y + 1.9, -.6, .6, sides="fbt")
     m.box(c, 5.1, 6.9, .5, 8.6, -.75, .75, sides="fblrt")
@@ -387,7 +419,7 @@ def fence(bows=True):
 def post():
     m = Model("post")
     m.box(cream(), -1.6, 1.6, 0, 8.4, -1.6, 1.6, sides="fblr")
-    m.ball(cream(), (0, 9.8, 0), 2.5, 8, 5, 1, 1, .85)
+    m.ball(cream(), (0, 9.8, 0), 2.5, 7, 4, 1, 1, .85)
     return m
 
 
@@ -398,13 +430,18 @@ def fountain():
     for i in range(16):
         a, b = 2 * pi * i / 16, 2 * pi * (i + 1) / 16
         P = lambda r, y, t: (r * sin(t), y, r * cos(t))
-        m.quad(s, P(28, 6.5, a), P(28, 6.5, b), P(28.6, 0, b), P(28.6, 0, a))
+        m.quad(tex("lace", T.lace), P(28.2, 6.8, a), P(28.2, 6.8, b), P(28.8, 0, b), P(28.8, 0, a))
         m.quad(c, P(24.6, 7.6, a), P(24.6, 7.6, b), P(29, 7.6, b), P(29, 7.6, a), 0, 0, 1, .5)
         m.quad(c, P(29, 7.6, a), P(29, 7.6, b), P(29, 5.8, b), P(29, 5.8, a), 0, .5, 1, 1)
         m.quad(c, P(24.6, 7.6, a), P(24.6, 7.6, b), P(24.6, 4, b), P(24.6, 4, a), 0, .4, 1, 1)
         if i % 2 == 0:
-            m.ball(c, P(26.8, 9.2, a), 2.2, 8, 5, 1, 1, .85)
+            m.ball(c, P(26.8, 9, a), 1.9, 8, 5, 1, 1, .85)
+        else:
+            puff(m, ("pink", "purple")[i // 2 % 2], P(26.8, 7.9, a), 1.9, 7, .8, .05, 1.5)
     m.disc(w, 24.8, 5.2, n=20)
+    fm = tex("foam", T.foam)
+    for r_, y_ in ((18.4, 5.5), (11.2, 20.9)):                # froth where the water lands
+        m.lathe(fm, [(r_ - 1.6, y_ + .1), (r_ + 1.4, y_ + .1)], n=20, fold=5)
     m.lathe(c, [(3.4, 21), (3, 14), (5.5, 7), (7.4, 4)], n=12)
     m.lathe(c, [(14.6, 21.4), (15, 20.2), (12.4, 17.6), (5, 15.4), (3.4, 14.8)], n=16)
     m.disc(w, 14.2, 20.6, n=16)
@@ -592,13 +629,16 @@ def terrace():
         x = 60 * sgn
         m.tiled(s, (x, h, -120), (x, h, -260), (x, 0, -120), 16, 15)
         m.box(cap, x - 1.5, x + 1.5, h, h + 7, -260, -122, tw=12, th=7)
-    step = tex("step", lambda: T.stone_wall(16, 2, 15, (218, 200, 240)))
-    tread = tex("tread", lambda: T.stone_wall(16, 3, 16, (226, 210, 244)))
+    step = tex("step", lambda: T.stone_wall(16, 2, 15, (228, 208, 234)))
+    tread = tex("tread", lambda: T.stone_wall(16, 3, 16, (246, 230, 238)))
     n = 8
     for i in range(n):
         z, y = -100 - i * 20 / n, h * (i + 1) / n
         m.tiled(step, (-20, y, z), (20, y, z), (-20, y - h / n - .2, z), 16, 3)
         m.tiled(tread, (-20, y, z - 20 / n), (20, y, z - 20 / n), (-20, y, z), 16, 4)
+        rug, rise = tex("rug", lambda: T.carpet(False)), tex("rugrise", lambda: T.carpet(True))
+        m.quad(rug, (-9, y + .15, z - 20 / n), (9, y + .15, z - 20 / n), (9, y + .15, z + .2), (-9, y + .15, z + .2))
+        m.quad(rise, (-9, y + .15, z + .2), (9, y + .15, z + .2), (9, y - h / n, z + .2), (-9, y - h / n, z + .2))
     for x in (-21.5, 21.5):
         a, b = x - 1.8, x + 1.8
         for q in (a, b): m.quad(s, (q, 6, -98), (q, h + 6, -120), (q, 0, -120), (q, 0, -98))
@@ -627,8 +667,8 @@ def flower_bed(a0, a1, r0=40, r1=56):
 
 def stepping():
     m = Model("cookie")
-    m.disc(tex("cookie", T.cookie), 4.4, 1.0, n=14)
-    m.lathe(tex("cookieside", lambda: T.soft((206, 156, 132), 16, 8, .8, 1.1)), [(4.4, 1), (4.4, 0)], n=14)
+    m.disc(tex("cookie", T.cookie), 3.5, .7, n=14)
+    m.lathe(tex("cookieside", lambda: T.soft((206, 156, 132), 16, 8, .8, 1.1)), [(3.5, .7), (3.5, 0)], n=14)
     return m
 
 
@@ -662,6 +702,8 @@ def layout():
     place(castle(), 0, -190, TERRACE)
     blocks.append(("box", 0, -205, 130, 46, 0))
     blocks += [("box", x, -120, 40, 7, 0) for x in (-40, 40)] + [("box", x, -108, 5, 28, 0) for x in (-21.5, 21.5)]
+    for i, x in enumerate((-37, -31, -25, 25, 31, 37)):
+        place(bush(("pink", "purple", "blue")[i % 3]), x, -185.5, TERRACE, s=1.1)
     # West river arch bridge
     place(bridge(), -140, 0, 0)
     # 8 cottages (positions and orientations preserved)
@@ -700,7 +742,7 @@ def layout():
         (-19, 156, 0.0), (19, 156, pi),                # South outer pair (facing N-S avenue)
     ]
     for x, z, a in lamps:
-        place(l, x, z, a=a, s=.84); solid(x, z, 4)
+        place(l, x, z, a=a, s=.7); solid(x, z, 4)
     # 5 benches: 2 behind tree islands facing fountain, 1 facing west river, 2 in castle forecourt facing center
     b = bench()
     benches = [
@@ -808,12 +850,11 @@ def paint_ground():
     c = (np.arange(n) + .5) * 10 / PX + FIRST * 10 - HALF
     X, Z = np.meshgrid(c, c)
     noise = lambda s, k: cv2.resize(np.random.default_rng(s).random((k, k)).astype("f4"), (n, n), interpolation=cv2.INTER_CUBIC)
-    # lawn: soft sage with lilac light, short pixel blades
-    a = noise(1, 24) * .6 + noise(2, 70) * .4
-    fine = np.random.default_rng(3).random((n // 2, n // 2)).repeat(2, 0).repeat(2, 1)
-    k = np.clip(a * 1.5 - .25 + (fine - .5) * .28, 0, .999)
-    pal = np.array([[122, 146, 128], [134, 158, 136], [146, 169, 144], [157, 179, 154], [170, 190, 170]], float)
-    out = pal[(k * 5).astype(int)]
+    # lawn: two quiet greens; blades, clover and flowers are drawn on top later
+    a = np.clip(noise(1, 9) * .7 + noise(2, 26) * .3, 0, 1)[..., None]
+    grid = ((np.arange(n)[:, None] // 3 + np.arange(n)[None] // 3) % 2)[..., None]
+    step = np.where(a + grid * .035 > .5, 1.0, 0.0)
+    out = np.array([150, 178, 148]) * (1 - step) + np.array([160, 187, 156]) * step
     rnd = np.random.default_rng(4)
     ang, rad = np.arctan2(X, Z), np.hypot(X, Z)
     W = (noise(7, 40) - .5) * 4
@@ -839,37 +880,72 @@ def paint_ground():
     door_path = np.full_like(X, 99.0)
     for (x0, z0), (x1, z1) in DOOR_PATHS:
         door_path = np.minimum(door_path, _seg_dist(X, Z, x0, z0, x1, z1) - 3.0)
-    # Purple plaza cobbles (distinctly darker lilac than the light-stone avenues)
-    pts = [(x + rnd.uniform(-1.4, 1.4), z + rnd.uniform(-.8, .8)) for j, z in enumerate(np.arange(-232, 232, 5.6)) for x in np.arange(-232, 232, 8.2) + (j % 2) * 4.1]
-    purple_cobble = T.cobble(X, Z, np.array(pts), (192, 172, 224), 5)
-    # Light cream/lavender small blocks for the avenues, fountain ring road and door paths
-    pts_s = [(x, z) for j, z in enumerate(np.arange(-232, 232, 4.4)) for x in np.arange(-232, 232, 6.5) + (j % 2) * 3.25]
-    light_road = T.cobble(X, Z, np.array(pts_s), (234, 222, 238), 8, .4)
-    out = np.where((door_path < 0)[..., None], light_road, out)
-    out = np.where((pave < 0)[..., None], purple_cobble, out)
-    out = np.where((road < 0)[..., None], light_road, out)
+    # Plaza: small rounded stones in lavender, periwinkle and rose-lilac
+    def stones(dx, dz, jx, jz):
+        return np.array([(x + rnd.uniform(-jx, jx), z + rnd.uniform(-jz, jz)) for j, z in enumerate(np.arange(-232, 232, dz)) for x in np.arange(-232, 232, dx) + (j % 2) * dx / 2])
+    pts = stones(6.2, 4.5, .9, .5)
+    mix = np.array([(204, 184, 236), (212, 190, 236), (196, 184, 238), (218, 192, 232), (202, 178, 230)])
+    plaza = T.cobble(X, Z, pts, mix[rnd.integers(0, 5, len(pts))], 5)
+    # Avenues: warm cream blocks with a few blush ones
+    pts = stones(5.2, 3.7, .35, .2)
+    warm = np.array([(248, 230, 230), (244, 224, 230), (250, 234, 226), (242, 216, 228)])
+    avenue = T.cobble(X, Z, pts, warm[rnd.choice(4, len(pts), p=(.4, .28, .22, .1))], 8, .36, .86)
+    # Fountain ring: stones follow the circle, with a rose band and a lilac band
+    ring, tone = [], []
+    bands = [(250, 234, 230), (244, 190, 214), (250, 234, 230), (246, 226, 232), (212, 194, 240), (250, 234, 230), (244, 190, 214)]
+    for i, r in enumerate(np.arange(31.5, 58, 4.0)):
+        c_ = round(2 * pi * r / 5.6)
+        for j in range(c_):
+            t = 2 * pi * (j + .5 * (i % 2)) / c_
+            ring.append((r * sin(t), r * cos(t))); tone.append(bands[min(i, 6)])
+    circle = T.cobble(X, Z, np.array(ring), np.array(tone), 6, .36, .86)
+    # Each quarter of the plaza gets an inlaid border and its own rosette
+    inside = np.maximum(pave, -road)
+    out = np.where((door_path < 0)[..., None], avenue, out)
+    out = np.where((pave < 0)[..., None], plaza, out)
+    def band(m, colour):
+        nonlocal out
+        out = np.where(m[..., None], out * .25 + np.array(colour, float) * .75, out)
+    paved = (pave < 0) & (road > 0)
+    band(paved & (np.abs(inside + 7.2) < 1.5), (238, 200, 226))
+    band(paved & (np.abs(np.abs(inside + 7.2) - 1.7) < .3), (176, 146, 206))
+    for cx, cz, r0 in ((-68, 62, 17), (68, 62, 17), (-64, -64, 21), (64, -64, 21)):
+        dx, dz = X - cx, Z - cz
+        q, t = np.hypot(dx, dz), np.arctan2(dx, -dz)
+        petal = r0 * (.62 + .3 * np.abs(np.cos(t * 2.5)) ** .8 - .1 * (np.abs(np.cos(t * 2.5)) > .985))
+        band(paved & (q < r0 + 3), (222, 204, 242))
+        band(paved & (np.abs(q - r0 - 3) < 1.1), (252, 236, 240))
+        band(paved & (np.abs(np.abs(q - r0 - 3) - 1.3) < .3), (176, 146, 206))
+        if r0 < 20:                                              # sakura mosaic in the open southern squares
+            band(paved & (q < petal + .7), (196, 128, 172))
+            band(paved & (q < petal), (248, 196, 222))
+            band(paved & (q < petal * .72), (254, 218, 234))
+            band(paved & (q < petal) & (np.abs(np.sin(t * 2.5)) > .996) & (q > 5), (222, 150, 190))
+            band(paved & (q < 4.2), (222, 160, 120)); band(paved & (q < 3.6), (255, 226, 160))
+    out = np.where((road < 0)[..., None], avenue, out)
+    out = np.where((ring_road < 0)[..., None] | (rad < 32)[..., None], circle, out)
     # Continuous curbs: outer plaza edge + unified road curb (breaks automatically at ring/avenue junctions)
     def curb(dist, w, colour, seg, mask=True):
         nonlocal out
         m = (np.abs(dist) < w) & (D > 21) & mask
         along = np.where((rad < 62) & (rad > 28), ang * 57, (X - Z) * .7 + (X + Z) * .7)
         joint = (along % seg) < .5
-        col = np.where(joint[..., None], np.array(T.shade(colour, .72)), np.where((dist < -w * .2)[..., None], np.array(T.shade(colour, 1.18)), np.array(colour)))
-        col = np.where((np.abs(dist) > w - .45)[..., None], np.array(T.shade(colour, .62)), col)
+        col = np.where(joint[..., None], np.array(T.shade(colour, .8)), np.where((dist < -w * .2)[..., None], np.array(T.shade(colour, 1.18)), np.array(colour)))
+        col = np.where((np.abs(dist) > w - .45)[..., None], np.array(T.shade(colour, .74)), col)
         out = np.where(m[..., None], col, out)
-    curb(np.where(pave < 40, pave, 99), 1.6, (224, 206, 238), 7, mask=(road > 1.2) & (door_path > 1.0))
+    curb(np.where(pave < 40, pave, 99), 1.6, (246, 230, 238), 7, mask=(road > 1.2) & (door_path > 1.0))
     on_stairs = (np.abs(X) < 22) & (Z < -98) & (Z > -122)
-    curb(np.where(np.abs(road) < 8, road, 99), 1.3, (218, 186, 222), 6, mask=(rad > 32.5) & ~on_stairs)
+    curb(np.where(np.abs(road) < 8, road, 99), 1.25, (236, 190, 218), 6, mask=(rad > 32.5) & ~on_stairs)
     # sandy river banks
     bank = np.clip((23 - D) / 9, 0, 1)
     under = np.array([198, 184, 214]) * (1 - bank[..., None] * .35) + np.array([110, 150, 214]) * bank[..., None] * .35
-    out = np.where((D < 23 + W * .4)[..., None], under + ((fine - .5) * 16)[..., None], out)
+    out = np.where((D < 23 + W * .4)[..., None], under + (np.sin(X * 1.7 + noise(12, 60) * 9) * .8)[..., None], out)
     im = Image.fromarray(np.clip(out, 0, 255).astype("u1"))
     d = ImageDraw.Draw(im)
     P = lambda x, z: ((x + HALF - FIRST * 10) * PX / 10, (z + HALF - FIRST * 10) * PX / 10)
     # heart mosaic on the south avenue at (0, 104) (ground pattern, walkable)
     cx, cy = P(0, 104)
-    for s, c in ((92, T.INK), (88, (246, 226, 232)), (74, (206, 128, 170)), (71, (244, 178, 208)), (44, (250, 206, 224))):
+    for s, c in ((92, (206, 132, 176)), (88, (252, 236, 240)), (74, (206, 128, 170)), (71, (244, 178, 208)), (44, (250, 206, 224))):
         T.heart(d, cx, cy, s, c)
     tile = np.asarray(im).copy()
     jx, jy = np.meshgrid(np.arange(-96, 96), np.arange(-90, 100))
@@ -878,6 +954,14 @@ def paint_ground():
         if tuple(tile[y, x]) in ((244, 178, 208), (250, 206, 224)) and (u % 17 == 0 or (v + (u // 17 % 2) * 8) % 16 == 0):
             tile[y, x] = (228, 158, 194)
     im = Image.fromarray(tile); d = ImageDraw.Draw(im)
+    # meadow: little grass blades, clover and daisies on the lawns only
+    keep = (np.minimum(np.minimum(pave, road), door_path) > 2) & (D > 26)
+    for i in range(9000):
+        u, v = rnd.integers(6, n - 6, 2)
+        if not keep[v, u]: continue
+        dark = rnd.random() < .5
+        c = (130, 160, 132) if dark else (182, 206, 172)
+        d.line([u, v, u - 2, v - 5], fill=c); d.line([u + 1, v, u + 1, v - 7], fill=c); d.line([u + 2, v, u + 5, v - 4], fill=c)
     # scattered blossoms, five petals and a warm centre
     for _ in range(520):
         x, z = rnd.uniform(-215, 215, 2)
@@ -908,7 +992,7 @@ def world_triangles():
     return out
 
 
-LIGHT = dict(longitude=40, latitude=66, diffuse=[.34, .31, .27], ambient=[.75, .73, .78])
+LIGHT = dict(longitude=40, latitude=66, diffuse=[.26, .23, .19], ambient=[.82, .80, .84])
 
 
 def shadow_map(tris, heights, size=1024):
@@ -925,7 +1009,7 @@ def shadow_map(tris, heights, size=1024):
             y = np.maximum(q[:, :, 1] - level, 0)
             f = np.stack([q[:, :, 0] - L[0] / L[1] * y, q[:, :, 2] - L[2] / L[1] * y], -1)
             for poly in np.round((f + HALF) * k * 16).astype(np.int32): cv2.fillConvexPoly(im, poly, 255, cv2.LINE_8, 4)
-        s = 1 - cv2.GaussianBlur(im, (0, 0), 1.6).astype("f4") / 255 * .26
+        s = 1 - cv2.GaussianBlur(im, (0, 0), 1.6).astype("f4") / 255 * .24
         c = (np.arange(size) + .5) / k - HALF
         X, Z = np.meshgrid(c, c)
         top = (np.abs(X) < 60) & (Z < -120)
@@ -1013,7 +1097,8 @@ def main():
     water_frames(DEST / "water")
     tris = world_triangles()
     shadow_map(tris, heights).save(DEST / "shadow.png")
-    Image.new("RGB", (64, 64)).save(DEST / "light.png")
+    dark = 255 - np.asarray(Image.open(DEST / "shadow.png")).astype(float)     # lilac light inside the shade
+    save_png(Image.fromarray(np.stack([dark * .32, dark * .12, dark * .8], -1).clip(0, 255).astype("u1")), DEST / "light.png")
     save_png(minimap(ground_im, tris), DEST / "minimap.png", 256)
     text("ambient.json", ambient)
     text("map.json", dict(name="prontera_plaza", source="scripts/candy-plaza/build.py", models="models.json", ambient="ambient.json",
