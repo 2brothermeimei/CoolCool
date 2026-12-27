@@ -20,7 +20,7 @@ const errors = {
   level_required:"公會達到 Lv.2 後，會長才能上傳自訂會徽。",
 };
 const tabs = {info:"情報", members:"成員", roles:"職位", notice:"公告", research:"研發"};
-const places = {select:"角色選擇", menu:"主選單", town:"普隆德拉南門", plaza:"噴泉廣場",
+const places = {select:"角色選擇", menu:"主選單", town:"糖果王國南門", plaza:"噴泉廣場",
   battle:"單人遠征", party:"組隊戰鬥", pvp:"對戰中"};
 const lastOnlineFormat = () => new Intl.DateTimeFormat(uiText("zh-TW"), {
   timeZone:"Asia/Taipei", year:"numeric", month:"2-digit", day:"2-digit",
@@ -571,7 +571,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     metal.classList.add("guild-metal");
     content.append(metal);
     if (!data.metal) {
-      content.append(el("p",uiText("在普隆德拉南門開啟「公會」，完成創會教學即可領取一枚。加入別人的公會不需要材料。")));
+      content.append(el("p",uiText("在糖果王國南門開啟「公會」，完成創會教學即可領取一枚。加入別人的公會不需要材料。")));
       if (town) metal.append(button(uiText("創會教學"), () => confirmAction(
         uiText("全帳號的角色共用一席。創會消耗一枚華麗金屬，會長離會前須先移交職位。僅剩會長時才能解散公會。"),
         uiText("完成並領取"), () => act("claim",{contact:town?.contact()},uiText("已領取華麗金屬。"),()=>{createFirst=true;})),true));
@@ -727,7 +727,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
       if(g.war_merit)actions.append(meritInfo(g.war_merit));
       const entry=button(uiText("公會戰"),openWar,true);
       entry.id="guild-war-open";
-      entry.title=uiText("公會戰 · 普隆德拉");
+      entry.title=uiText("公會戰 · 糖果王國");
       actions.append(entry);
       heading.append(actions);
     }

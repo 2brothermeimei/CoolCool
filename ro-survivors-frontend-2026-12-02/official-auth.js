@@ -460,7 +460,7 @@ function review(port, {site, canRemember, finish}, byCode = false) {
 function prepare() {
   document.documentElement.lang = pageLanguage;
   for (const [id, label] of Object.entries(permission)) byId(id).textContent = label;
-  document.title = "RO Survivors · " + permission.title;
+  document.title = "Candy Kingdom Survivors · " + permission.title;
   main.hidden = false;
 }
 

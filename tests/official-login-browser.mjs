@@ -52,7 +52,7 @@ async function verifyHomeScreen(context, usePassword) {
     window.open = () => { throw new Error("No popup in a Home Screen app"); };
   });
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  const start = page.getByRole("button",{name:usePassword ? "使用 RO Survivors 官方帳號登入" : "使用 Email 驗證碼登入"});
+  const start = page.getByRole("button",{name:usePassword ? "使用糖果王國倖存者官方帳號登入" : "使用 Email 驗證碼登入"});
   const modal = page.locator("#official-whispers");
   const frame = page.frameLocator("#official-whispers iframe");
   const next = frame.locator("#next");
@@ -77,7 +77,7 @@ async function verifyHomeScreen(context, usePassword) {
     await page.route(officialAPI+"/ro-login/v1/start",route=>route.fulfill({
       status:503,headers:{"access-control-allow-origin":officialSite},json:{},
     }));
-    await page.getByRole("button",{name:"使用 RO Survivors 官方帳號登入"}).click();
+    await page.getByRole("button",{name:"使用糖果王國倖存者官方帳號登入"}).click();
     await frame.getByText(/暫時無法開啟官方登入頁/).waitFor();
     assert.equal(await frame.locator('input[type="password"]').count(),0);
     await activate(frame.locator("#cancel"));
@@ -386,7 +386,7 @@ async function run() {
   let page = await context.newPage();
   page.setDefaultTimeout(12000);
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  const loginButton = () => page.getByRole("button",{name:"使用 RO Survivors 官方帳號登入"});
+  const loginButton = () => page.getByRole("button",{name:"使用糖果王國倖存者官方帳號登入"});
   let login = loginButton();
   await login.waitFor();
   assert.equal(await page.locator("#sp-login-panel input").count(),0);

@@ -87,7 +87,7 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
   if(!def)throw Error("job");
   const root=text("dialog",null,"ro-window");
   root.id="guild-war";root.setAttribute("aria-label",uiText("公會戰"));
-  root.innerHTML=`<div class="ro-title"><strong>${uiText("公會戰 · 普隆德拉")}</strong><button type="button" class="ro-btn small">${uiText("返回公會")}</button></div><div class="war-sheet"><div class="war-round"></div><div class="war-availability" aria-label="${uiText("開戰狀態")}"><div class="war-current" aria-live="polite" aria-atomic="true"><b></b><span></span></div><div class="war-upcoming" hidden></div></div><div class="war-phase" role="timer" hidden></div><nav></nav><section></section><div class="war-bottom"><span role="status"></span></div></div>`;
+  root.innerHTML=`<div class="ro-title"><strong>${uiText("公會戰 · 糖果王國")}</strong><button type="button" class="ro-btn small">${uiText("返回公會")}</button></div><div class="war-sheet"><div class="war-round"></div><div class="war-availability" aria-label="${uiText("開戰狀態")}"><div class="war-current" aria-live="polite" aria-atomic="true"><b></b><span></span></div><div class="war-upcoming" hidden></div></div><div class="war-phase" role="timer" hidden></div><nav></nav><section></section><div class="war-bottom"><span role="status"></span></div></div>`;
   const get=key=>root.querySelector(key), content=get("section"), status=get('[role="status"]');
   const tools=get(".war-bottom"),head=get(".war-round"),nav=get("nav");
   const availability=get(".war-availability"),upcoming=get(".war-upcoming");
@@ -1022,7 +1022,7 @@ export function openGuildWar({profile,guild,member,native,current,emblem,ticket,
       if(frame)arena.receive(frame);
     }).catch(error=>{
       console.warn("[guild war] Could not enter castle",error);
-      if(!returning)fail(uiText("無法載入普隆德拉王座廳，請重新進場。"));
+      if(!returning)fail(uiText("無法載入糖果王國王座廳，請重新進場。"));
     });
   }
   function restarted(packet){

@@ -402,7 +402,7 @@ export function createMooncakeDialogs({ showDialog, getCharacter, saveCharacter,
     const character = getCharacter?.();
     const free = mooncakeFreeAvailable(character);
     const kafra = Math.max(0, Math.round(Number(getKafra?.() ?? 0)));
-    const fee = free ? "本角色本次免費（每個角色第一次免費）" : `需花費 ${fmt(MOONCAKE_ENTRY_COST)} 卡普拉幣（目前持有 ${fmt(kafra)}）`;
+    const fee = free ? "本角色本次免費（每個角色第一次免費）" : `需花費 <span class="candy-crystal-icon" aria-hidden="true"></span>${fmt(MOONCAKE_ENTRY_COST)} 水晶（目前持有 <span class="candy-crystal-icon" aria-hidden="true"></span>${fmt(kafra)}）`;
     showDialog(lili,
       '<div class="lili-mooncake" data-mooncake-step="ask">' +
       "<p><b>我不喜歡吃月餅，因為他們超派！！幫我解決他們！！！</b></p>" +
@@ -422,8 +422,8 @@ export function createMooncakeDialogs({ showDialog, getCharacter, saveCharacter,
       return result;
     }
     if (!result.ok) {
-      showDialog(lili, '<div class="lili-mooncake" data-mooncake-step="kafra"><p><b>卡普拉幣不足！</b></p>' +
-        `<p>進入${MOONCAKE_NAME}需要 ${fmt(MOONCAKE_ENTRY_COST)} 卡普拉幣，目前持有 ${fmt(result.have ?? 0)}。</p></div>`, [backToMenu(), leave()]);
+      showDialog(lili, '<div class="lili-mooncake" data-mooncake-step="kafra"><p><b>水晶不足！</b></p>' +
+        `<p>進入${MOONCAKE_NAME}需要 <span class="candy-crystal-icon" aria-hidden="true"></span>${fmt(MOONCAKE_ENTRY_COST)} 水晶，目前持有 <span class="candy-crystal-icon" aria-hidden="true"></span>${fmt(result.have ?? 0)}。</p></div>`, [backToMenu(), leave()]);
       return result;
     }
     stop?.();

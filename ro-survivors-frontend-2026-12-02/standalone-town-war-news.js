@@ -16,7 +16,7 @@ function describeNotice(notice) {
   const { kind, guild, kills } = notice;
   if (kind === "cancel" && guild === null) return {title:uiText("公會戰取消"),detail:uiText("本場取消，不計分，城主維持不變。")};
   if (kind === "result" && guild === null) {
-    return { title: uiText("公會戰結算"), detail: uiText("本場結束，普隆德拉仍無城主。") };
+    return { title: uiText("公會戰結算"), detail: uiText("本場結束，糖果王國仍無城主。") };
   }
   const { captures, openingOwner } = warStanding(notice);
   if (typeof guild !== "string" || !guild.trim() || guild.length > 64 || !guildEmblemArt(notice.emblem) ||
@@ -35,7 +35,7 @@ function describeNotice(notice) {
       }
     }
     if(count(notice.winnerMerit)&&notice.winnerMerit)summary+=uiText(" · 城主戰功 +{0}",notice.winnerMerit);
-    return { title: uiText("{0} 佔領普隆德拉",name), detail:summary };
+    return { title: uiText("{0} 佔領糖果王國",name), detail:summary };
   }
   return null;
 }

@@ -77,7 +77,7 @@
 
 ### 諾亞
 
-粉紅色的兔子，全能型可玩職業。花 30,000 卡普拉幣解鎖，整個帳號永久有效。
+粉紅色的兔子，全能型可玩職業。花 30,000 水晶解鎖，整個帳號永久有效。
 
 | 階段 | 名稱 | 外觀特色 |
 |---|---|---|
@@ -295,7 +295,7 @@
 
 月餅怪一族設定為**中秋限定**敵人，不是糖果王國的常駐敵人。目前程式沒有日期限制，關卡全年都能進入。
 
-- **入場**：JOB 40 以上。每個角色目前有 1 次免費，之後每次 100,000 卡普拉幣。
+- **入場**：JOB 40 以上。每個角色目前有 1 次免費，之後每次 100,000 水晶。
 - **地圖**：月糖森林。藍紫色草地，有粉紫小徑、紫色樹叢、蘑菇、溪流和棒棒糖。
 - **經驗**：BASE 0.1 倍，JOB 10 倍。
 - **流程**：第 1～9 分鐘，每分鐘來一波月餅怪物潮，另有 10% 機率出現中毒特殊月餅。第 10 分鐘月餅大王登場，打倒他就通關。
@@ -345,3 +345,45 @@
 - **開箱**：在力力的選單開啟。1% 機率得到隨機卡片，99% 得到一件最高 Tier 的裝備。
 
 來源：PR #37、#39　程式：[standalone-mooncake-stage.js](ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js)
+
+## 介面名稱對照表（階段 7，暫定）
+
+為了方便日後調整暫定名稱，以下列出遊戲名、主城與相關地點、貨幣的五語對照與本次改動檔案。所有程式內部代號（`prontera`、`prontera_plaza`、`prontera_field`、`kafra`、`ro-survivors.*`）與西班牙文翻譯查詢鍵皆維持原樣，僅變更畫面顯示文字。
+
+### 遊戲名稱
+
+| 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|
+| 糖果王國倖存者 | Candy Kingdom Survivors | キャンディ王国サバイバーズ | Candy Kingdom Survivors | Candy Kingdom Survivors |
+
+### 主城與相關地點
+
+進入主城載入畫面採「小字副標＋大字主標」兩行顯示；按鈕、提示、對話與地圖名一律使用短名。**噴泉廣場**不改。
+
+| 項目 | 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|---|
+| 主城載入小字 | 甜蜜之地西部首都 | Western Capital of the Sweet Land | 甘美の地・西の都 | Capital occidental de la Tierra Dulce | Capital ocidental da Terra Doce |
+| 主城短名 | 糖果王國 | Candy Kingdom | キャンディ王国 | Reino de los Dulces | Reino dos Doces |
+| 南門 | 糖果王國南門 | Candy Kingdom South Gate | キャンディ王国南門 | Puerta Sur del Reino de los Dulces | Portão Sul do Reino dos Doces |
+| 廣場 | 糖果王國廣場 | Candy Kingdom Plaza | キャンディ王国広場 | Plaza del Reino de los Dulces | Praça do Reino dos Doces |
+| 原野 | 糖果王國原野 | Candy Kingdom Fields | キャンディ王国原野 | Campos del Reino de los Dulces | Campos do Reino dos Doces |
+| 城堡 | 糖果王國城堡 | Candy Kingdom Castle | キャンディ王国城 | Castillo del Reino de los Dulces | Castelo do Reino dos Doces |
+| 王座廳 | 糖果王國王座廳 | Candy Kingdom Throne Room | キャンディ王国玉座の間 | Sala del Trono del Reino de los Dulces | Salão do Trono do Reino dos Doces |
+| 地下水道 | 糖果王國地下水道 | Candy Kingdom Culverts | キャンディ王国地下水路 | Alcantarillas del Reino de los Dulces | Esgotos do Reino dos Doces |
+| 公會戰 | 糖果王國公會戰 | Candy Kingdom Siege | キャンディ王国攻城戦 | Asedio del Reino de los Dulces | Cerco do Reino dos Doces |
+| 城主 | 糖果王國城主 | Candy Kingdom castle owner | キャンディ王国城主 | Dueño del Reino de los Dulces | Dono do Reino dos Doces |
+
+### 貨幣
+
+程式欄位仍為 `kafra`，畫面統一改名並於餘額旁加上固定水晶圖示（`.candy-crystal-icon`）。人物與公司（預設組合卡普拉、卡普拉職員、卡普拉公司）及其他系統名詞（水晶生命／強化／回復、黃水晶、水晶碎片、糖晶）皆不改。
+
+| 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|
+| 水晶 | Crystals | クリスタル | Cristales | Cristais |
+
+### 階段 7 修改檔案清單
+
+- 核心翻譯與主程式：`ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js`、`ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js`、`ro-survivors-frontend-2026-12-02/build/talents-C3qgea03.js`、`ro-survivors-frontend-2026-12-02/candy-ui.css`
+- 獨立模組與多語表：`standalone-ui-en.js`、`standalone-ui-es.js`、`standalone-ui-ja.js`、`standalone-ui-pt-br.js`、`standalone-town.js`、`standalone-town-banners.js`、`standalone-town-war-news.js`、`standalone-guilds.js`、`standalone-guild-war.js`、`standalone-friends.js`、`standalone-mystery-challenge.js`、`standalone-party-ui.js`、`standalone-content.js`、`standalone-mooncake-stage.js`、`standalone-battle-controls.js`、`standalone-support-mail.js`、`standalone-wiki-library.js`
+- 登入、轉移與網頁：`cloud-save.js`、`save-transfer.js`、`official-inbox.js`、`official-login.js`、`official-auth.js`、`official-challenge.html`、`authorize.html`、`talents.html`
+- 補丁與測試同步：`scripts/custom-bundle-patches.json`、`tests/standalone-mooncake-stage.test.mjs`、`tests/standalone-content.test.mjs`、`tests/standalone-revive-perk.test.mjs`、`tests/revive-perk-browser.mjs`、`tests/guild-war.test.mjs`、`tests/guild-war-browser-steps.mjs`、`tests/game-friends-browser.mjs`、`tests/guild-browser-steps.mjs`、`tests/standalone-wiki-browser.mjs`、`tests/official-login-browser.mjs`

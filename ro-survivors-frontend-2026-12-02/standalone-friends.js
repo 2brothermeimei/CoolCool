@@ -28,7 +28,7 @@ const copy = {
   unknown: ["Sin datos", "Unavailable", "狀態未知", "Indisponível", "状態不明"],
   select: ["Selección de personaje", "Character selection", "角色選擇", "Seleção de personagem", "キャラクター選択"],
   plaza: ["Plaza de la fuente", "Fountain Plaza", "噴泉廣場", "Praça da Fonte", "噴水広場"],
-  town: ["Puerta sur", "South Gate", "普隆德拉南門", "Portão Sul", "南門"],
+  town: ["Puerta Sur", "South Gate", "糖果王國南門", "Portão Sul", "南門"],
   menu: ["Menú", "Main menu", "主選單", "Menu", "メニュー"],
   battle: ["Expedición", "Solo expedition", "單人遠征", "Expedição solo", "ソロ遠征"],
   party: ["En grupo", "Party battle", "組隊戰鬥", "Em grupo", "パーティ戦闘中"],

@@ -718,7 +718,7 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     } catch (error) {
       console.error("Read save", error);
       if (isSelecting()) {
-        showMessage(importTitle(), translate("Elige un archivo JSON de RO Survivors compatible.", "Choose a compatible RO Survivors JSON save.", "請選擇相容的 RO Survivors JSON 存檔。", "Escolha um save JSON compatível de RO Survivors.", "対応する RO Survivors の JSON セーブを選んでください。"));
+        showMessage(importTitle(), translate("Elige un archivo JSON de Candy Kingdom Survivors compatible.", "Choose a compatible Candy Kingdom Survivors JSON save.", "請選擇相容的糖果王國倖存者 JSON 存檔。", "Escolha um save JSON compatível de Candy Kingdom Survivors.", "対応するキャンディ王国サバイバーズの JSON セーブを選んでください。"));
       }
     } finally {
       importButton.disabled = false;

@@ -167,7 +167,7 @@ export function showStandaloneCollection({ characterId, onBack, ...adapters }) {
     standalone: () => tr("Solo disponible en modo individual.", "Available in standalone mode only.", "僅限單機模式使用。", "Disponível apenas no modo individual.", "ソロモード専用です。"),
     character: () => tr("El personaje ya no está disponible.", "This character is no longer available.", "此角色已無法使用。", "Este personagem não está mais disponível.", "このキャラクターは利用できません。"),
     unavailable: () => tr("Este personaje no puede usarlo.", "This character cannot use this item.", "此角色無法使用這件物品。", "Este personagem não pode usar este item.", "このキャラクターは装備できません。"),
-    funds: () => tr("No tienes suficientes Puntos Kafra.", "Not enough Kafra Points.", "卡普拉點數不足。", "Pontos Kafra insuficientes.", "カプラポイントが足りません。"),
+    funds: () => tr("No tienes suficientes Cristales.", "Not enough Crystals.", "水晶不足。", "Cristais insuficientes.", "クリスタルが足りません。"),
     busy: () => tr("Otra compra está en curso.", "Another purchase is in progress.", "另一筆交易正在處理。", "Outra compra está em andamento.", "別の購入を処理中です。"),
     failed: () => tr("No se pudo completar la operación.", "The transaction could not be completed.", "無法完成這筆交易。", "Não foi possível concluir a operação.", "処理を完了できませんでした。"),
   };
@@ -297,11 +297,11 @@ export function createStandaloneWikiSection(adapters) {
     render: () => {
       const list = entries();
       const note = tr(
-        "Se compra con Puntos Kafra en el Colección del comerciante de armas de la plaza: equipo común de tier 1. Cada pieza muestra los jobs que pueden llevarla.",
-        "Bought with Kafra Points in the weapon dealer's Collection shop in the plaza: common tier 1 gear. Each piece lists the jobs that can wear it.",
-        "在廣場的武器商人處用卡普拉點數於「收藏商店」購買：第 1 階普通品質裝備。每件裝備下方列出可使用的職業。",
-        "Compra-se com Pontos Kafra na Coleção do comerciante de armas da praça: equipamento comum do tier 1. Cada peça mostra as classes que podem usá-la.",
-        "広場の武器商人のコレクションでカプラポイントで購入します。Tier 1のコモン装備です。各装備を使える職業を表示します。",
+        "Se compra con Cristales en el Colección del comerciante de armas de la plaza: equipo común de tier 1. Cada pieza muestra los jobs que pueden llevarla.",
+        "Bought with Crystals in the weapon dealer's Collection shop in the plaza: common tier 1 gear. Each piece lists the jobs that can wear it.",
+        "在廣場的武器商人處用水晶於「收藏商店」購買：第 1 階普通品質裝備。每件裝備下方列出可使用的職業。",
+        "Compra-se com Cristais na Coleção do comerciante de armas da praça: equipamento comum do tier 1. Cada peça mostra as classes que podem usá-la.",
+        "広場の武器商人のコレクションでクリスタルで購入します。Tier 1のコモン装備です。各装備を使える職業を表示します。",
       );
       return `${adapters.banner(
         tr("Colección", "Collection", "收藏商店專屬", "Coleção", "コレクション"),

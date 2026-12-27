@@ -825,7 +825,7 @@ test("the hour settles a last-second capture once and supersedes its countdown",
     {kind:"result",start:0,sequence:1,guild:"挑戰者",emblem:1,openingOwner:false,score:6,holdBonus:5,captures:1,kills:0},
   ]);
   assert.match(warNoticeText(posted[0]).title,/挑戰者 攻佔/);
-  assert.deepEqual(warNoticeText(posted[1]),{title:"挑戰者 佔領普隆德拉",detail:"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分"});
+  assert.deepEqual(warNoticeText(posted[1]),{title:"挑戰者 佔領糖果王國",detail:"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分"});
   assert.equal(warNoticeText(posted[0]).detail,"攻佔 1 次 · 擊殺 0 人");
   assert.equal(warNoticeText({...posted[0],emblem:-1}),null);
   stop();
