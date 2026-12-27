@@ -92,6 +92,37 @@
   --candy-banner-shade: rgb(62 34 86 / 68%);
   --candy-name-stroke: rgb(62 34 86 / 88%);
   --candy-chat-disabled: rgb(246 238 244 / 88%);
+  /* 階段 4 戰鬥介面擴充色票（全部集中於此，下方規則一律引用變數） */
+  --candy-hp-low-start: #c81e51;
+  --candy-hp-low-mid: #ea3b6e;
+  --candy-hp-low-end: #ff8fb1;
+  --candy-hp-text-halo: rgb(255 251 248 / 92%);
+  --candy-boss-start: #8c1f49;
+  --candy-boss-mid: #d63d70;
+  --candy-boss-end: #ff8fb0;
+  --candy-mini-start: #b45a18;
+  --candy-mini-mid: #e68936;
+  --candy-mini-end: #ffd085;
+  --candy-cd-mask: rgb(42 20 62 / 64%);
+  --candy-ready-glow: rgb(226 100 154 / 58%);
+  --candy-slot-empty-bg: rgb(255 251 248 / 78%);
+  --candy-slot-empty-border: #c5a2d6;
+  --candy-slot-empty-plus: #9a74b4;
+  --candy-hud-pill-dark: rgb(52 28 74 / 80%);
+  --candy-hud-text-outline: rgb(44 22 64 / 92%);
+  --candy-announce-top: #ffffff;
+  --candy-announce-mid: #ffe8f4;
+  --candy-announce-bottom: #e5b8ff;
+  --candy-announce-shadow: #4a2468;
+  --candy-picker-title-glow: rgb(226 100 154 / 66%);
+  --candy-picker-sub: #f6e4ff;
+  --candy-picker-hint: rgb(246 228 255 / 86%);
+  --candy-drop-bg-in: rgb(64 34 92 / 86%);
+  --candy-drop-bg-out: rgb(26 12 42 / 94%);
+  --candy-dps-bar-start: #8f63cc;
+  --candy-dps-bar-end: #c38be0;
+  --candy-dps-stripe: rgb(207 176 242 / 18%);
+  --candy-minimap-bg: #231530;
 
   /* === 覆蓋原介面 --ro-* 變數 === */
   --ro-blue-1: #b58fe6;
@@ -449,6 +480,14 @@
 @media (prefers-reduced-motion: reduce) {
   :root[data-game-mode] .ro-window,
   :root[data-game-mode] .bar.hp.low > div,
+  :root[data-game-mode] #timer.loot,
+  :root[data-game-mode] #bank-btn.has:not(:disabled)::after,
+  :root[data-game-mode] .pk-card::after,
+  :root[data-game-mode] .pk-ribbon span,
+  :root[data-game-mode] .pk-slot,
+  :root[data-game-mode] .dr-glow,
+  :root[data-game-mode] .dr-card::after,
+  :root[data-game-mode] .dr-p,
   :root[data-game-mode] .ro-btn,
   :root[data-game-mode] .tab-btn,
   :root[data-game-mode] *::before,
@@ -1690,4 +1729,686 @@ body:has(> main #pair-code) #status.info {
 
 :root[data-game-mode].phone-ui #lobby-place small {
   color: var(--candy-muted);
+}
+
+
+/* ================================================================
+   階段 4：戰鬥介面（戰鬥 HUD、升級選卡、寶箱展示、暫停、結算）
+   所有新增色票集中於檔頭變數；完整保留裝備與升級卡品質色（q1–q5 / r1–r5）。
+   手機版深藍元件（階段 5）的覆蓋以 :not(.phone-ui) 避開對比衝突。
+   ================================================================ */
+
+/* --- 1. 左上角色資訊、血條、低血警示與經驗條 --- */
+:root[data-game-mode] .hud-portrait {
+  background: radial-gradient(circle at 50% 35%, var(--candy-white), var(--candy-surface-2) 56%, var(--candy-lilac-top));
+  border-color: var(--candy-edge);
+  box-shadow: 0 0 0 2px var(--candy-white), 0 3px 10px var(--candy-shadow-hud), inset 0 -6px 12px var(--candy-violet-glow);
+}
+
+:root[data-game-mode] .hud-lv {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+  box-shadow: 0 0 0 1.5px var(--candy-white), 0 2px 6px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode]:not(.phone-ui) .hud-bars {
+  border: 1.5px solid var(--candy-edge);
+  border-left: none;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 12px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode]:not(.phone-ui) .hud-name {
+  border-bottom-color: var(--candy-edge-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+}
+
+:root[data-game-mode]:not(.phone-ui) .hud-name small {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] #basic-info .bar.hp {
+  border-color: var(--candy-bar-track-border);
+}
+
+:root[data-game-mode] #basic-info .bar.hp #hp-text {
+  color: var(--candy-ink);
+  font-weight: 900;
+  text-shadow:
+    0 0 3px var(--candy-hp-text-halo),
+    0 1px 0 var(--candy-hp-text-halo),
+    1px 0 0 var(--candy-hp-text-halo),
+    -1px 0 0 var(--candy-hp-text-halo);
+}
+
+:root[data-game-mode] .bar.hp.low {
+  border-color: var(--candy-rose-deep);
+  box-shadow: 0 0 0 1.5px var(--candy-pink-glow), inset 0 1px 2px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .bar.hp.low > div {
+  background: linear-gradient(90deg, var(--candy-hp-low-start), var(--candy-hp-low-mid) 68%, var(--candy-hp-low-end));
+}
+
+:root[data-game-mode] .hud-exp {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .hud-exp span:last-child {
+  color: var(--candy-ink);
+}
+
+/* --- 2. 上方計時器、擊殺、Zeny、天氣與升級按鈕 --- */
+:root[data-game-mode]:not(.phone-ui) #timer {
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-edge);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 3px 10px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode]:not(.phone-ui) #timer.mvp,
+:root[data-game-mode]:not(.phone-ui) #timer.loot {
+  color: var(--candy-rose);
+  border-color: var(--candy-rose-top);
+}
+
+:root[data-game-mode]:not(.phone-ui) .chip {
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-edge);
+  box-shadow: 0 0 0 1.5px var(--candy-white-soft), 0 2px 8px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode]:not(.phone-ui) #zeny {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode]:not(.phone-ui) #speed-btn {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+}
+
+:root[data-game-mode]:not(.phone-ui) #weather {
+  padding: 2px 10px;
+  border-radius: 999px;
+  color: var(--candy-cream);
+  background: var(--candy-hud-pill-dark);
+  border: 1px solid var(--candy-white-hi);
+  text-shadow: 0 1px 2px var(--candy-hud-text-outline);
+  box-shadow: 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode]:not(.phone-ui) #weather:empty {
+  display: none;
+}
+
+:root[data-game-mode] #bank-btn.has:not(:disabled)::after {
+  box-shadow: 0 0 0 3px var(--candy-gold);
+}
+
+/* --- 3. 右側自動戰鬥與倍速控制列（#battle-controls） --- */
+:root[data-game-mode] #battle-controls {
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 12px;
+  color: var(--candy-ink);
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 12px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #battle-controls .battle-controls-title {
+  color: var(--candy-ink);
+  border-radius: 8px;
+}
+
+:root[data-game-mode] #battle-controls .battle-controls-title:hover {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode] #battle-controls .battle-controls-title:focus-visible,
+:root[data-game-mode] #battle-controls .battle-control:focus-visible {
+  outline: 2px solid var(--candy-violet);
+  outline-offset: 1px;
+}
+
+:root[data-game-mode] #battle-controls .battle-control {
+  color: var(--candy-ink);
+  border-radius: 8px;
+}
+
+:root[data-game-mode] #battle-controls .battle-control:hover:not(:disabled) {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode] #battle-controls .battle-control.active,
+:root[data-game-mode] #battle-controls .battle-control.active:hover:not(:disabled) {
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+}
+
+:root[data-game-mode] #battle-controls .battle-control[data-battle-control="speed"].active,
+:root[data-game-mode] #battle-controls .battle-control[data-battle-control="speed"].active:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--candy-rose-top), var(--candy-rose-bottom));
+  border-color: var(--candy-rose-deep);
+}
+
+:root[data-game-mode] #battle-controls .battle-control[data-battle-control="autoSell"].open:not(.active) {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .battle-sell-menu {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 6px 16px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .battle-sell-option:hover,
+:root[data-game-mode] .battle-sell-option.preview {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode] .battle-sell-option:focus-visible {
+  outline: 2px solid var(--candy-violet);
+}
+
+:root[data-game-mode] .battle-sell-option[aria-checked="true"] {
+  background: var(--candy-white);
+}
+
+/* --- 4. 小地圖、DPS 與即時素質面板 --- */
+:root[data-game-mode]:not(.phone-ui) #minimap {
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 14px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #minimap-coords {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode]:not(.phone-ui) #minimap-toggle {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode]:not(.phone-ui) #minimap-toggle:hover {
+  background: var(--candy-white-hi);
+}
+
+:root[data-game-mode]:not(.phone-ui) #minimap-toggle[aria-expanded="false"] {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] #minimap canvas {
+  background: var(--candy-minimap-bg);
+}
+
+:root[data-game-mode] #dps-toggle.on {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-rose);
+}
+
+:root[data-game-mode] #dps .dps-mode {
+  background: var(--candy-white-soft);
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+  text-shadow: none;
+}
+
+:root[data-game-mode] #dps .dps-mode:hover {
+  background: var(--candy-white);
+}
+
+/* 覆蓋 main-*.js 單人 DPS 條的內聯 hsl(222, 62%, ...) 藍色（保留多人組隊各自的隊友顏色） */
+:root[data-game-mode] .dps-fill[style*="hsl(222"] {
+  background: linear-gradient(90deg, var(--candy-dps-bar-start), var(--candy-dps-bar-end)) !important;
+}
+
+:root[data-game-mode] .dps-row.dark .dps-name,
+:root[data-game-mode] .dps-row.full .dps-val {
+  color: var(--candy-white);
+  text-shadow: 0 1px 2px var(--candy-violet-shadow);
+}
+
+:root[data-game-mode] #run-stats .rs-close {
+  color: var(--candy-ink);
+  text-shadow: none;
+}
+
+:root[data-game-mode] #run-stats .rs-grid > .o,
+:root[data-game-mode] #run-stats .rs-grid > .p {
+  background: var(--candy-dps-stripe);
+}
+
+:root[data-game-mode] #run-stats .rs-total {
+  color: var(--candy-violet-deep);
+}
+
+/* --- 5. 技能列、冷卻遮罩、道具列、Buff 與提示卡 --- */
+:root[data-game-mode]:not(.phone-ui) #skillbar {
+  border: 1.5px solid var(--candy-edge);
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 14px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .skill-slot.basic {
+  border-color: var(--candy-violet);
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-lilac-top));
+}
+
+:root[data-game-mode] .skill-slot.passive {
+  border-color: var(--candy-edge);
+  background: linear-gradient(180deg, var(--candy-gold-soft), var(--candy-surface-2));
+}
+
+:root[data-game-mode]:not(.phone-ui) .skill-slot.empty,
+:root[data-game-mode]:not(.phone-ui) .run-slot.empty {
+  background: var(--candy-slot-empty-bg);
+  border: 1.5px dashed var(--candy-slot-empty-border);
+  box-shadow: 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode]:not(.phone-ui) .skill-slot.empty span,
+:root[data-game-mode]:not(.phone-ui) .run-slot.empty span {
+  color: var(--candy-slot-empty-plus);
+}
+
+:root[data-game-mode] .skill-slot.ready {
+  box-shadow: inset 0 0 0 1.5px var(--candy-heart), 0 0 8px var(--candy-ready-glow), 0 1px 3px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .skill-slot .cd {
+  background: conic-gradient(transparent calc((1 - var(--p, 0)) * 360deg), var(--candy-cd-mask) 0);
+}
+
+:root[data-game-mode] .skill-slot .cdt {
+  color: var(--candy-white);
+  text-shadow:
+    0 0 4px var(--candy-hud-text-outline),
+    0 1px 2px var(--candy-hud-text-outline),
+    1px 0 0 var(--candy-hud-text-outline),
+    -1px 0 0 var(--candy-hud-text-outline),
+    0 -1px 0 var(--candy-hud-text-outline);
+}
+
+:root[data-game-mode] .skill-slot .lvl {
+  background: var(--candy-violet-deep);
+  color: var(--candy-white);
+  box-shadow: 0 0 0 1px var(--candy-white-soft);
+}
+
+:root[data-game-mode] #skillbar .skill-slot.toggle-off {
+  box-shadow: inset 0 0 0 2px var(--candy-rose-deep);
+}
+
+:root[data-game-mode] #skillbar .skill-slot.toggle-off::after {
+  background: var(--candy-rose);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] .run-slot.pending {
+  border-color: var(--candy-violet);
+  background: var(--candy-lilac-top);
+  box-shadow: 0 0 8px var(--candy-violet-glow);
+}
+
+:root[data-game-mode] .run-slot.pending span {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .buff .cd {
+  background: conic-gradient(var(--candy-cd-mask) calc(var(--p, 0) * 360deg), transparent 0);
+}
+
+:root[data-game-mode] .skill-tip .st-head {
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-bottom: 1px solid var(--candy-edge-title);
+}
+
+:root[data-game-mode] .skill-tip .st-head b {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .skill-tip .st-head small {
+  color: var(--candy-muted);
+}
+
+/* --- 6. 頭目血條、公告、浮動提示與任務框 --- */
+:root[data-game-mode] .boss-name {
+  padding: 3px 16px 4px;
+  border-radius: 999px;
+  background: var(--candy-hud-pill-dark);
+  border: 1px solid var(--candy-white-hi);
+  color: var(--candy-white);
+  text-shadow: 0 1px 2px var(--candy-hud-text-outline);
+  box-shadow: 0 2px 8px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #boss-bar .bar {
+  border: 1.5px solid var(--candy-edge);
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 3px 10px var(--candy-shadow-hud), inset 0 1px 2px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .bar.boss > div {
+  background: linear-gradient(90deg, var(--candy-boss-start), var(--candy-boss-mid) 62%, var(--candy-boss-end));
+}
+
+:root[data-game-mode] .mvp-tag {
+  background: linear-gradient(180deg, var(--candy-rose-top), var(--candy-rose));
+  text-shadow: 0 1px 0 var(--candy-rose-deep);
+}
+
+:root[data-game-mode] .boss-row.mini .mvp-tag {
+  background: linear-gradient(180deg, var(--candy-mini-end), var(--candy-mini-mid));
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+}
+
+:root[data-game-mode] .boss-row.mini .bar.boss > div {
+  background: linear-gradient(90deg, var(--candy-mini-start), var(--candy-mini-mid) 62%, var(--candy-mini-end));
+}
+
+:root[data-game-mode] #announce {
+  background: linear-gradient(180deg, var(--candy-announce-top), var(--candy-announce-mid) 52%, var(--candy-announce-bottom));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 0 var(--candy-announce-shadow)) drop-shadow(0 0 12px var(--candy-hud-text-outline));
+}
+
+:root[data-game-mode] .toast {
+  color: var(--candy-ink);
+  background: linear-gradient(90deg, transparent, var(--candy-hud-top) 18%, var(--candy-hud-top) 82%, transparent);
+  border-image: linear-gradient(90deg, transparent, var(--candy-edge), transparent) 1;
+}
+
+:root[data-game-mode] #quest {
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 12px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #quest small {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] #quest.flash {
+  box-shadow: 0 0 0 2px var(--candy-white), 0 0 16px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .lr-time span {
+  background: var(--candy-violet);
+}
+
+:root[data-game-mode] .lr-res li.win {
+  background: var(--candy-gold-soft);
+}
+
+:root[data-game-mode] .lr-res li.win b {
+  color: var(--candy-gold-ink);
+}
+
+/* --- 7. 升級選卡與寶箱選卡（#picker，保留所有品質色） --- */
+:root[data-game-mode] #pk-title {
+  color: var(--candy-white);
+  text-shadow: 0 2px 0 var(--candy-announce-shadow), 0 0 18px var(--candy-picker-title-glow);
+}
+
+:root[data-game-mode] #pk-gain {
+  color: var(--candy-ink);
+  background: var(--candy-hud-top);
+  border-color: var(--candy-edge-outer);
+  box-shadow: 0 2px 8px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #pk-gain::before {
+  color: var(--candy-heart);
+}
+
+:root[data-game-mode] #pk-sub {
+  color: var(--candy-picker-sub);
+  text-shadow: 0 1px 4px var(--candy-hud-text-outline);
+}
+
+:root[data-game-mode] #pk-hint {
+  color: var(--candy-picker-hint);
+  text-shadow: 0 1px 4px var(--candy-hud-text-outline);
+}
+
+:root[data-game-mode] #picker #lu-sockets {
+  background: var(--candy-hud-top);
+  border-color: var(--candy-edge-outer);
+  box-shadow: 0 4px 14px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] #lu-sockets > span,
+:root[data-game-mode] #lu-sockets small {
+  color: var(--candy-ink);
+}
+
+/* 覆蓋 build JS 內聯的新技能卡藍色 --q:#7fb2ff（非品質色）；升級與寶箱品質色完整保留 */
+:root[data-game-mode] #picker .pk-slot[style*="#7fb2ff"] {
+  --q: var(--candy-violet-top) !important;
+}
+
+:root[data-game-mode] .pk-card {
+  border-radius: 16px;
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--q) 20%, var(--candy-cream)), var(--candy-cream) 42%, var(--candy-blush));
+  box-shadow:
+    0 0 0 2px var(--candy-white),
+    0 0 0 4px var(--q),
+    0 0 24px color-mix(in srgb, var(--q) 52%, transparent),
+    0 16px 32px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .pk-card:hover,
+:root[data-game-mode] .pk-card:focus-visible {
+  box-shadow:
+    0 0 0 2.5px var(--candy-white),
+    0 0 0 5px var(--q),
+    0 0 36px var(--q),
+    0 22px 40px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .pk-key {
+  color: var(--candy-ink);
+  background: var(--candy-cream);
+  border-color: var(--candy-edge-outer);
+}
+
+:root[data-game-mode] .pk-art {
+  background: radial-gradient(circle at 50% 40%, var(--candy-white) 30%, color-mix(in srgb, var(--q) 26%, var(--candy-surface-2)));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--q) 60%, var(--candy-white)), 0 4px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .pk-name {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .pk-lines li .pk-talent {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .pk-ribbon span {
+  background: linear-gradient(90deg, var(--candy-heart), var(--candy-hp-mid) 50%, var(--candy-heart));
+  background-size: 200% 100%;
+}
+
+:root[data-game-mode] .pk-act {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  border-color: var(--candy-btn-edge);
+  border-radius: 12px;
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), 0 4px 10px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .pk-act:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .pk-act:focus-visible {
+  outline: 2px solid var(--candy-white);
+  box-shadow: 0 0 0 4px var(--candy-focus-ring);
+}
+
+:root[data-game-mode] .pk-act small {
+  background: var(--candy-violet);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] .pk-act:disabled small {
+  background: var(--candy-muted);
+}
+
+:root[data-game-mode] .pk-back {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-gold-soft), var(--candy-cream) 45%, var(--candy-blush));
+  box-shadow: 0 0 0 2px var(--candy-white), 0 0 0 4px var(--candy-gold-line), 0 0 22px var(--candy-pink-glow), 0 16px 32px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode] .pk-back-icons,
+:root[data-game-mode] .pk-back > small,
+:root[data-game-mode] .pk-swap,
+:root[data-game-mode] .pk-swap-ico,
+:root[data-game-mode] .pk-mark {
+  color: var(--candy-gold-ink);
+}
+
+:root[data-game-mode] .pk-back-icons img,
+:root[data-game-mode] .pk-swap,
+:root[data-game-mode] .pk-mark {
+  border-color: var(--candy-gold-line);
+}
+
+:root[data-game-mode] .pk-swap,
+:root[data-game-mode] .pk-mark {
+  background: var(--candy-gold-soft);
+}
+
+/* --- 8. 寶箱／掉落展示視窗（#drop-reveal，深梅紫漸層，保留品質色） --- */
+:root[data-game-mode] #drop-reveal {
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--q) 22%, var(--candy-drop-bg-in)), var(--candy-drop-bg-out) 72%);
+}
+
+:root[data-game-mode] .dr-card {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  border-radius: 14px;
+}
+
+:root[data-game-mode] .dr-card.gear,
+:root[data-game-mode] .dr-card.dye {
+  background: radial-gradient(circle at 50% 38%, var(--candy-white), var(--candy-surface-2) 72%);
+}
+
+:root[data-game-mode] .dr-name {
+  color: var(--candy-white);
+  text-shadow: 0 2px 0 var(--candy-announce-shadow), 0 0 14px var(--q);
+}
+
+:root[data-game-mode] .dr-stats,
+:root[data-game-mode] .dr-result {
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 14px;
+}
+
+/* --- 9. 暫停視窗與結算視窗（#pause、#gameover） --- */
+:root[data-game-mode] #pause #btn-resume {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+  box-shadow: 0 2px 0 var(--candy-violet-deep), inset 0 1px 0 var(--candy-white-hi);
+}
+
+:root[data-game-mode] #pause #btn-resume:hover {
+  filter: brightness(1.06);
+}
+
+:root[data-game-mode] #pause #btn-quit:hover,
+:root[data-game-mode] #pause #btn-endrun:hover {
+  background: linear-gradient(180deg, var(--candy-rose-soft), var(--candy-pink));
+  border-color: var(--candy-rose-line);
+  color: var(--candy-rose);
+}
+
+:root[data-game-mode] .go-box {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+  border-radius: 14px;
+  box-shadow: 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .go-box-title {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .go-box-title b {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .go-chip {
+  background: var(--candy-surface-2);
+  border: 1px solid var(--candy-line);
+  border-radius: 10px;
+}
+
+:root[data-game-mode] .go-items img:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5) {
+  border-color: var(--candy-slot-border);
+  background: var(--ro-slot);
+}
+
+/* --- 10. 交付前自我挑錯修正（3 項最不像糖果王國的細節） --- */
+
+/* 修正 1：道具列旁的即時素質按鈕（.run-stats-btn）去除冷藍漸層與藍色發光 */
+:root[data-game-mode]:not(.phone-ui) .run-stats-btn {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  border-color: var(--candy-btn-edge);
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode]:not(.phone-ui) .run-stats-btn:hover,
+:root[data-game-mode]:not(.phone-ui) .run-stats-btn.on {
+  filter: none;
+  color: var(--candy-rose);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  box-shadow: inset 0 0 0 1px var(--candy-white-soft), 0 0 8px var(--candy-ready-glow);
+}
+
+/* 修正 2：頭目血條百分比文字改為純白高對比描邊，在明暗地圖與 3x 速一眼清晰 */
+:root[data-game-mode] #boss-bar .bar > span {
+  color: var(--candy-white);
+  font-weight: 900;
+  text-shadow:
+    0 0 3px var(--candy-hud-text-outline),
+    0 1px 2px var(--candy-hud-text-outline),
+    1px 0 0 var(--candy-hud-text-outline),
+    -1px 0 0 var(--candy-hud-text-outline),
+    0 -1px 0 var(--candy-hud-text-outline);
+}
+
+/* 修正 3：小地圖收合圖示（.mm-map）去藍改奶油薰衣草摺頁配草莓標記，並微調精簡 #dps 標題列蕾絲 */
+:root[data-game-mode] #minimap-toggle .mm-map path:nth-child(1) {
+  fill: var(--candy-cream);
+}
+
+:root[data-game-mode] #minimap-toggle .mm-map path:nth-child(2) {
+  fill: var(--candy-lilac-top);
+}
+
+:root[data-game-mode] #minimap-toggle .mm-map path:nth-child(3) {
+  fill: var(--candy-heart);
+  stroke: var(--candy-rose-deep);
+}
+
+:root[data-game-mode] #dps .ro-title::after {
+  display: none;
 }
