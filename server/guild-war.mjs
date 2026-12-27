@@ -1046,7 +1046,13 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
         if(round.guardian)revision++;
         creditCapture(round,row,at,rules);
         queueProgress(row);
-        for(const seat of seats.values())if(seat.respawn)beginLife(seat,at);
+        // A death during the five-second transition belongs to the new defense.
+        // Reset all accounts here, including players who left before the capture.
+        for(const seat of seats.values()){
+          if(seat.respawn)beginLife(seat,at);
+          seat.deaths=0;
+          seat.respawnMs=0;
+        }
         record("capture",{guild:row.name,by:p.name,captures:row.captures});
         persist();
         announce("capture",round,row);
