@@ -13,7 +13,7 @@ Mode: Operate inside the existing game experience. This is a scoped extension of
 
 THESIS: Enter the real Prontera south gate with the currently selected character, meet other players, and speak through character-anchored bubbles.
 
-OWN-WORLD: Preserve the game's blue beveled windows, light message surfaces, existing type stack and pixel characters. The terrain remains the dominant full-screen surface.
+OWN-WORLD: Use the Candy Kingdom UI theme (cream/blush rounded windows with lilac lace title bars, dark plum ink, and rounded violet/cream buttons via `candy-ui.css`), existing type stack, and pixel characters. The terrain remains the dominant full-screen surface.
 
 STORY: Use the title-screen South Gate button immediately right of Start, choose a saved character for that destination, or use the south-gate entry immediately left of Friends in the fountain plaza; enter the south gate with the current character, click or use movement keys, and send a short message. Online, reconnecting, failed, and leaving states stay visible and recoverable.
 

@@ -7,9 +7,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#8fa8de" />
+    <meta name="theme-color" content="#cfb0f2" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="RO Survivors" />
+    <meta name="apple-mobile-web-app-title" content="糖果王國倖存者" />
     <!-- con credenciales: en staging (contraseña de nginx) el navegador lo pedía sin ella y salía un 401 en la consola -->
     <link rel="manifest" href="app-manifest.json" crossorigin="use-credentials" />
     <!-- Google pide el favicon en un múltiplo de 48 px (el de 192) y mira también /favicon.ico -->
@@ -20,15 +20,15 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Cinzel:wght@900&family=Cinzel+Decorative:wght@900&display=swap" />
-    <title>RO Survivors⁠​​‌​​‌​​​‌​​‌‌‌‌‌​‌​‌​‌‌‌‌​‌‌‌‌‌⁠ · Free Ragnarok Online–inspired survivors game in your browser</title>
+    <title>糖果王國倖存者⁠​​‌​​‌​​​‌​​‌‌‌‌‌​‌​‌​‌‌‌‌​‌‌‌‌‌⁠ · Candy Kingdom Survivors</title>
     <!-- vista previa al compartir el enlace (Reddit, Discord, X...): URLs absolutas al dominio final -->
-    <meta name="description" content="RO Survivors: a free, unofficial Ragnarok Online–inspired survivors game. Play in your browser, no sign-up: pick a job, survive the hordes and meet other players in Prontera." />
+    <meta name="description" content="糖果王國倖存者（Candy Kingdom Survivors）：免費的瀏覽器生存動作遊戲，無需下載，立即展開糖果王國冒險。" />
     <link rel="canonical" href="https://ro-survivors.com/" />
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="RO Survivors" />
+    <meta property="og:site_name" content="糖果王國倖存者 · Candy Kingdom Survivors" />
     <meta property="og:url" content="https://ro-survivors.com/" />
-    <meta property="og:title" content="RO Survivors" />
-    <meta property="og:description" content="A free Ragnarok Online–inspired survivors game in your browser. No sign-up, no ads." />
+    <meta property="og:title" content="糖果王國倖存者 · Candy Kingdom Survivors" />
+    <meta property="og:description" content="免費的糖果王國瀏覽器生存遊戲，無需下載、無廣告。A free Candy Kingdom survivors game in your browser." />
     <meta property="og:image" content="https://ro-survivors.com/splash/og.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
@@ -88,7 +88,7 @@
         async function recover(tries, automatic) {
           if (busy) return;
           busy = true;
-          show(pt ? "Conexão instável. Baixando o jogo novamente…" : zh ? "網路連線不穩，正在重新下載遊戲…" : "Unstable connection. Downloading the game again…", "#24407c");
+          show(pt ? "Conexão instável. Baixando o jogo novamente…" : zh ? "網路連線不穩，正在重新下載遊戲…" : "Unstable connection. Downloading the game again…", "#65429a");
           for (let i = 0; i < tries && !finished; i++) {
             if (i) await new Promise(resolve => setTimeout(resolve, 5000));
             if (!await refetch()) continue;
@@ -96,7 +96,7 @@
             break;
           }
           busy = false;
-          if (!finished) show(pt ? "Falha ao carregar o jogo. Verifique a conexão e recarregue a página." : zh ? "遊戲載入失敗，請檢查網路連線後重新載入。" : "The game could not load. Check your connection and reload.", "#802419");
+          if (!finished) show(pt ? "Falha ao carregar o jogo. Verifique a conexão e recarregue a página." : zh ? "遊戲載入失敗，請檢查網路連線後重新載入。" : "The game could not load. Check your connection and reload.", "#a54d68");
         }
         const timer = setInterval(() => {
           const now = Date.now();
@@ -108,7 +108,7 @@
             stop();
             void recover(3, true);
           } else if (idle > slow) {
-            show(pt ? "Conexão lenta. O jogo ainda está carregando…" : zh ? "網路連線緩慢，仍在載入遊戲…" : "Slow connection. Still loading the game…", "#24407c");
+            show(pt ? "Conexão lenta. O jogo ainda está carregando…" : zh ? "網路連線緩慢，仍在載入遊戲…" : "Slow connection. Still loading the game…", "#65429a");
           } else if (!failed) clear();
         }, 1000);
         function stop() {
@@ -167,6 +167,7 @@
       <link rel="stylesheet" href="./standalone-party.css">
     </template>
     <template id="phone-styles"><link rel="stylesheet" href="./standalone-phone.css"></template>
+    <link rel="stylesheet" href="./candy-ui.css">
     <link data-startup-module rel="modulepreload" crossorigin href="./cloud-play.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save-sync.js" />
     <link data-startup-module rel="modulepreload" crossorigin href="./cloud-save.js" />
@@ -479,7 +480,7 @@
     </div>
 
     <div id="charselect" class="overlay menu hidden">
-      <div class="brand"><div class="brand-name"><span>RO</span><b>Survivors</b></div><small>Un survivors inspirado en Ragnarok Online</small></div>
+      <div class="brand"><div class="brand-name"><span data-en="Candy Kingdom">糖果王國</span><b data-en="Survivors">倖存者</b></div><small>Un survivors inspirado en Ragnarok Online</small></div>
       <div class="ro-window select-window">
         <div class="ro-title">
           <span>Selección de personaje</span>
@@ -1062,7 +1063,7 @@
       <canvas id="sp-parade-fly"></canvas>
       <div class="sp-motes"></div>
       <div class="sp-logo">
-        <div class="sp-logo-name"><span>RO</span><b>Survivors</b></div>
+        <div class="sp-logo-name"><span data-en="Candy Kingdom">糖果王國</span><b data-en="Survivors">倖存者</b></div>
         <small>Un survivors inspirado en Ragnarok Online</small>
         <div class="sp-tags"><span class="sp-tag">BETA</span><span class="sp-tag light">ro-survivors.com</span></div>
       </div>

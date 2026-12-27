@@ -1,0 +1,753 @@
+/* 糖果王國介面主題（階段 1：主題基礎）
+   放在 index.html 所有樣式（含兩種 <template>）之後，只覆蓋、不改原檔。
+   :root[data-game-mode] 只用來提高優先度，避免到處寫 !important。
+   所有顏色集中於頂部變數，新規則一律引用變數，不另寫色碼。 */
+
+:root[data-game-mode] {
+  /* === 糖果王國色票變數 === */
+  --candy-ink: #5b3a63;              /* 內文、標題（對奶油底對比 8.6） */
+  --candy-muted: #755a80;            /* 次要文字（對比 5.4） */
+  --candy-white: #ffffff;
+  --candy-white-soft: rgb(255 255 255 / 65%);
+  --candy-white-hi: rgb(255 255 255 / 45%);
+  --candy-cream: #fffbf8;            /* 視窗上半 */
+  --candy-blush: #fdf1f4;            /* 視窗下半 */
+  --candy-surface: #fff8f3;
+  --candy-surface-2: #fbeef5;
+  --candy-line: #ecd5e6;             /* 分隔線 */
+  --candy-edge: #a77bbd;             /* 視窗描邊 */
+  --candy-edge-outer: #d9b8e4;       /* 雙層外框 */
+  --candy-edge-title: #b48cd6;       /* 標題列下緣 */
+  --candy-lilac-top: #e9d3fb;        /* 標題列上 */
+  --candy-lilac: #cfb0f2;            /* 標題列下 */
+  --candy-violet-top: #8a60c5;       /* 主按鈕上 */
+  --candy-violet: #8259bd;           /* 主按鈕中 */
+  --candy-violet-bottom: #7650ae;    /* 主按鈕下 */
+  --candy-violet-deep: #65429a;      /* 主按鈕框與厚度 */
+  --candy-violet-shadow: #4d2f7a;    /* 主按鈕字影 */
+  --candy-btn-top: #fffdfb;
+  --candy-btn-bottom: #fbe3ef;
+  --candy-btn-hover-top: #fff9fc;
+  --candy-btn-hover-bottom: #f7d6e8;
+  --candy-btn-edge: #c795bf;
+  --candy-btn-shadow: #dcb6d6;
+  --candy-pink-top: #ffe3f1;         /* 選中上 */
+  --candy-pink: #f9c4e0;             /* 選中下 */
+  --candy-pink-edge: #c0709f;        /* 選中描邊 */
+  --candy-rose: #a54d68;             /* 強調、危險 */
+  --candy-rose-top: #e87a9d;         /* 危險按鈕上 */
+  --candy-rose-bottom: #c9587c;      /* 危險按鈕下 */
+  --candy-rose-deep: #8b3b54;        /* 危險按鈕框 */
+  --candy-heart: #e2649a;            /* 愛心點綴 */
+  --candy-gold: #f2c879;             /* 少量金色點綴 */
+  --candy-slot-top: #fffaf7;
+  --candy-slot-bottom: #f9eaf3;
+  --candy-slot-border: #d3b0d6;
+
+  /* 進度條變數：淺紫底槽、玫瑰粉血量、薰衣草紫經驗 */
+  --candy-bar-track-top: #efe3f8;
+  --candy-bar-track-bottom: #e3d0f2;
+  --candy-bar-track-border: #bda0d4;
+  --candy-hp-start: #e86694;
+  --candy-hp-mid: #f283ac;
+  --candy-hp-end: #ffb3cf;
+  --candy-exp-start: #8f63cc;
+  --candy-exp-mid: #ad84e6;
+  --candy-exp-end: #d4b8fa;
+  --candy-job-start: #d89a45;
+  --candy-job-mid: #eab863;
+  --candy-job-end: #f7d999;
+
+  /* 遮罩、陰影、捲軸與提示 */
+  --candy-shadow-ink: rgb(91 58 99 / 33%);
+  --candy-shadow-soft: rgb(91 58 99 / 20%);
+  --candy-shadow-hud: rgb(91 58 99 / 35%);
+  --candy-scrim: rgb(74 45 91 / 45%);
+  --candy-overlay-top: rgb(243 220 246 / 80%);
+  --candy-overlay-bottom: rgb(203 176 238 / 80%);
+  --candy-picker-in: rgb(70 40 98 / 92%);
+  --candy-picker-out: rgb(32 16 48 / 97%);
+  --candy-hud-top: rgb(255 250 247 / 95%);
+  --candy-hud-bottom: rgb(251 236 245 / 94%);
+  --candy-scroll-thumb: #cca9de;
+  --candy-scroll-hover: #a77bbd;
+  --candy-focus-ring: rgb(130 89 189 / 40%);
+  --candy-input-bg: #ffffff;
+  --candy-input-disabled: #f6eef4;
+  --candy-switch-off: #dec8e8;
+
+  /* === 覆蓋原介面 --ro-* 變數 === */
+  --ro-blue-1: #b58fe6;
+  --ro-blue-2: #7a55b8;
+  --ro-blue-3: #5f3f97;
+  --ro-blue-4: #d98bbd;
+  --ro-panel: var(--candy-surface);
+  --ro-panel-2: var(--candy-surface-2);
+  --ro-line: var(--candy-line);
+  --ro-border: var(--candy-edge);
+  --ro-text: var(--candy-ink);
+  --ro-muted: var(--candy-muted);
+  --ro-title: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac));
+  --ro-slot: linear-gradient(var(--candy-slot-top), var(--candy-slot-bottom));
+  --ro-slot-border: var(--candy-slot-border);
+  --hud-panel: linear-gradient(180deg, var(--candy-hud-top), var(--candy-hud-bottom));
+  --hud-shadow: 0 2px 8px var(--candy-shadow-hud), inset 0 1px 0 var(--candy-white);
+  --ready: var(--candy-pink);
+  --exp: var(--ro-blue-1);
+}
+
+/* === 視窗：圓角 18px、雙層描邊、柔和紫色陰影 === */
+:root[data-game-mode] .ro-window {
+  background: linear-gradient(var(--candy-cream), var(--candy-blush));
+  border-color: var(--candy-edge);
+  border-radius: 18px;
+  color: var(--candy-ink);
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-edge-outer), 0 14px 30px var(--candy-shadow-ink);
+}
+
+/* === 標題列：深色字、愛心圖示、視窗主標題下緣小蕾絲 === */
+:root[data-game-mode] .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-bottom-color: var(--candy-edge-title);
+  box-shadow: inset 0 2px var(--candy-white-soft);
+}
+:root[data-game-mode] .ro-title::before {
+  width: 14px;
+  height: 13px;
+  transform: none;
+  box-shadow: none;
+  background: var(--candy-heart);
+  clip-path: path("M7 13C2 9 0 6.5 0 4A3.7 3.7 0 0 1 7 2.3A3.7 3.7 0 0 1 14 4C14 6.5 12 9 7 13Z");
+}
+:root[data-game-mode] .ro-window > .ro-title::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at 7px 7px, var(--candy-cream) 5.5px, transparent 6px) 0 0 / 14px 6px repeat-x;
+}
+
+/* 手機選角視窗標題列：.phone-ui 掛在 <html>，字與底一起覆蓋避免深字配深藍底 */
+:root[data-game-mode].phone-ui #charselect .select-window > .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-bottom-color: var(--candy-edge-title);
+}
+:root[data-game-mode].phone-ui #charselect .select-window > .ro-title button,
+:root[data-game-mode].phone-ui #charselect .select-window > .ro-title a {
+  color: var(--candy-ink);
+}
+:root[data-game-mode].phone-ui #charselect .ro-title::before {
+  background: var(--candy-heart);
+}
+/* 手機版「今日更新」卡片（階段 5 前維持深藍底）不套用淺色蕾絲，並保留清楚愛心 */
+:root[data-game-mode].phone-ui #splash .sp-updates > .ro-title::after {
+  display: none;
+}
+:root[data-game-mode] #splash .sp-updates > .ro-title::before {
+  background: var(--candy-heart);
+}
+
+/* === 按鈕：圓潤 2px 厚度、不改內距與邊框寬度 === */
+:root[data-game-mode] .ro-btn {
+  color: var(--candy-ink);
+  background: linear-gradient(var(--candy-btn-top), var(--candy-btn-bottom));
+  border-color: var(--candy-btn-edge);
+  border-radius: 16px;
+  box-shadow: 0 2px var(--candy-btn-shadow), inset 0 1px var(--candy-white);
+  transition: background .12s ease, border-color .12s ease, transform .08s ease, box-shadow .08s ease;
+}
+:root[data-game-mode] .ro-btn:hover:not(:disabled) {
+  background: linear-gradient(var(--candy-btn-hover-top), var(--candy-btn-hover-bottom));
+  border-color: var(--candy-edge);
+  filter: none;
+}
+:root[data-game-mode] .ro-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 0 var(--candy-btn-shadow), inset 0 1px var(--candy-white);
+}
+:root[data-game-mode] .ro-btn.primary {
+  color: var(--candy-white);
+  background: linear-gradient(var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+  box-shadow: 0 2px var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode] .ro-btn.primary:hover:not(:disabled) {
+  background: linear-gradient(var(--ro-blue-1), var(--candy-violet-top) 60%, var(--candy-violet));
+  border-color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .ro-btn.primary:active:not(:disabled) {
+  box-shadow: 0 0 var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode] .ro-btn.danger {
+  color: var(--candy-white);
+  background: linear-gradient(var(--candy-rose-top), var(--candy-rose-bottom));
+  border-color: var(--candy-rose-deep);
+  text-shadow: 0 1px 1px var(--candy-rose-deep);
+  box-shadow: 0 2px var(--candy-rose-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode] .ro-btn.danger:hover:not(:disabled) {
+  background: linear-gradient(var(--candy-heart), var(--candy-rose));
+  border-color: var(--candy-rose-deep);
+}
+:root[data-game-mode] .ro-btn.danger:active:not(:disabled) {
+  box-shadow: 0 0 var(--candy-rose-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode] .ro-btn.active {
+  color: var(--candy-ink);
+  background: linear-gradient(var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 2px var(--candy-btn-shadow), inset 0 1px var(--candy-white);
+}
+:root[data-game-mode] .ro-btn:disabled {
+  opacity: 0.48;
+  filter: saturate(0.4);
+  cursor: not-allowed;
+}
+:root[data-game-mode] .ro-btn:focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+
+/* === 分頁、篩選與原本藍底白字的元件：底色變淺時文字同步變深 === */
+:root[data-game-mode] :is(
+  .hud-name,
+  .st-head,
+  .rp-name,
+  #lobby-prompt,
+  .stg-lv,
+  .stg-banner-lv,
+  .tab-btn.active,
+  .tree-head,
+  .tree-tab.active,
+  .inv-chip.active,
+  .pb-name,
+  #news-body h2,
+  .wk-table th,
+  .wk-filters button[aria-pressed="true"]
+) {
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-color: var(--candy-edge);
+}
+
+:root[data-game-mode] .tab-btn {
+  color: var(--candy-muted);
+  border-radius: 12px;
+}
+:root[data-game-mode] .tab-btn:hover:not(.active) {
+  color: var(--candy-ink);
+  background: var(--candy-pink-top);
+}
+:root[data-game-mode] .tab-btn.active {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  box-shadow: 0 2px 4px var(--candy-shadow-soft), inset 0 1px var(--candy-white-soft);
+}
+:root[data-game-mode] .sp-tabs {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] .sp-tabs button {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .sp-tabs button:hover:not(.active) {
+  color: var(--candy-ink);
+  background: var(--candy-pink-top);
+}
+:root[data-game-mode] .sp-tabs button.active {
+  background: linear-gradient(var(--candy-pink-top), var(--candy-pink));
+  color: var(--candy-ink);
+  box-shadow: 0 1px 4px var(--candy-shadow-soft);
+}
+
+/* === 進度條：淺紫底槽，玫瑰粉血量、薰衣草紫經驗 === */
+:root[data-game-mode] .bar {
+  background: linear-gradient(var(--candy-bar-track-top), var(--candy-bar-track-bottom));
+  border-color: var(--candy-bar-track-border);
+  box-shadow: inset 0 1px 2px var(--candy-shadow-soft);
+}
+:root[data-game-mode] .bar > span {
+  color: var(--candy-ink);
+  text-shadow: 0 0 3px var(--candy-white), 0 1px 0 var(--candy-white);
+}
+:root[data-game-mode] .bar.hp > div {
+  background: linear-gradient(90deg, var(--candy-hp-start), var(--candy-hp-mid) 70%, var(--candy-hp-end));
+}
+:root[data-game-mode] .bar.exp > div,
+:root[data-game-mode] .exp > div {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-exp-mid) 70%, var(--candy-exp-end));
+}
+:root[data-game-mode] .bar.exp.job > div,
+:root[data-game-mode] .exp.job > div {
+  background: linear-gradient(90deg, var(--candy-job-start), var(--candy-job-mid) 70%, var(--candy-job-end));
+}
+:root[data-game-mode] .pb-bar {
+  background: linear-gradient(var(--candy-bar-track-top), var(--candy-bar-track-bottom));
+  border-color: var(--candy-bar-track-border);
+}
+:root[data-game-mode] .pb-bar > div {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-exp-mid), var(--candy-hp-mid));
+}
+
+/* === 輸入框、選單、開關與滑桿 === */
+:root[data-game-mode] :is(
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select
+) {
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+  border-color: var(--candy-edge);
+  border-radius: 10px;
+}
+:root[data-game-mode] :is(
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select
+)::placeholder {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] :is(
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select
+):focus {
+  border-color: var(--candy-violet);
+  box-shadow: 0 0 0 3px var(--candy-focus-ring);
+  outline: none;
+}
+:root[data-game-mode] :is(
+  input[type="text"],
+  input[type="password"],
+  input[type="email"],
+  input[type="search"],
+  input[type="number"],
+  textarea,
+  select
+):disabled {
+  background: var(--candy-input-disabled);
+  color: var(--candy-muted);
+  cursor: not-allowed;
+}
+:root[data-game-mode] input[type="range"],
+:root[data-game-mode] input[type="checkbox"],
+:root[data-game-mode] input[type="radio"] {
+  accent-color: var(--candy-violet);
+}
+
+
+/* === 開關（.opt-switch）：柔和紫底槽與明顯焦點外框 === */
+:root[data-game-mode] .opt-switch {
+  background: var(--candy-switch-off);
+  box-shadow: inset 0 1px 3px var(--candy-shadow-soft);
+}
+:root[data-game-mode] input:checked + .opt-switch {
+  background: var(--candy-violet);
+}
+:root[data-game-mode] input:focus-visible + .opt-switch {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+
+/* === 選中卡片與裝備格：柔和粉色選中態（不影響品質邊框） === */
+:root[data-game-mode] .char-card.selected {
+  border-color: var(--candy-edge);
+  background: linear-gradient(var(--candy-cream), var(--candy-pink-top));
+  box-shadow: 0 0 0 2px var(--candy-edge), 0 6px 14px var(--candy-shadow-soft);
+}
+:root[data-game-mode] .eq-slot.selected {
+  border-color: var(--candy-pink-edge);
+  background: linear-gradient(var(--candy-cream), var(--candy-pink-top));
+}
+
+/* === 鍵盤焦點外框（全共用互動元件） === */
+:root[data-game-mode] :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+
+/* === 提示框 === */
+:root[data-game-mode] .tooltip {
+  background: linear-gradient(var(--candy-cream), var(--candy-blush));
+  color: var(--candy-ink);
+  border-color: var(--candy-edge);
+  border-radius: 12px;
+  box-shadow: 0 8px 22px var(--candy-shadow-ink), inset 0 1px 0 var(--candy-white);
+}
+:root[data-game-mode] .tip-path,
+:root[data-game-mode] .tooltip .path {
+  color: var(--candy-violet-deep);
+}
+
+/* === 捲軸 === */
+:root[data-game-mode] ::-webkit-scrollbar-thumb {
+  background: var(--candy-scroll-thumb);
+  background-clip: padding-box;
+  border: 5px solid transparent;
+  border-radius: 7px;
+}
+:root[data-game-mode] ::-webkit-scrollbar-thumb:hover {
+  background-color: var(--candy-scroll-hover);
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root[data-game-mode] * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--candy-scroll-thumb) transparent;
+  }
+}
+
+/* === 背景與遮罩 === */
+:root[data-game-mode] .overlay.menu {
+  background: linear-gradient(var(--candy-overlay-top), var(--candy-overlay-bottom));
+}
+:root[data-game-mode] .overlay:not(.menu) {
+  background: var(--candy-scrim);
+}
+:root[data-game-mode] #picker {
+  background: radial-gradient(circle at 50% 45%, var(--candy-picker-in), var(--candy-picker-out) 72%);
+}
+:root[data-game-mode] #splash .sp-bg {
+  background: url("./splash/candy-street.webp") 50% 60% / cover no-repeat;
+}
+
+/* === 減少動態效果：停用裝飾動畫 === */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-game-mode] .ro-window,
+  :root[data-game-mode] .bar.hp.low > div,
+  :root[data-game-mode] .ro-btn,
+  :root[data-game-mode] .tab-btn,
+  :root[data-game-mode] *::before,
+  :root[data-game-mode] *::after {
+    animation-duration: 0.001ms !important; /* 遵循系統 prefers-reduced-motion 停用裝飾動畫 */
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+
+/* ==========================================================================
+   階段 2：第一印象（標誌、載入進度、載入畫面、存檔與登入視窗）
+   ========================================================================== */
+
+/* === 1. 標題與選角標誌（取代 RO 金字藍緞帶，附英文版切換） === */
+:root[data-game-mode] .sp-logo-name {
+  gap: 6px;
+  text-transform: none;
+}
+:root[data-game-mode] .sp-logo-name span {
+  font: 900 clamp(38px, 5.2vw, 68px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  padding: 0.14em 0.42em;
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-ink);
+  color: var(--candy-ink);
+  border: 3px solid var(--candy-edge);
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-pink), 0 8px 20px var(--candy-shadow-ink);
+  filter: none;
+  text-shadow: 0 2px 0 var(--candy-white);
+}
+:root[data-game-mode] .sp-logo-name b {
+  margin-top: -0.18em;
+  padding: 0.18em 1.25em;
+  border-radius: 999px;
+  clip-path: none;
+  font: 900 clamp(17px, 2.2vw, 28px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border: 2px solid var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+  box-shadow: 0 4px 12px var(--candy-shadow-ink), inset 0 1px 0 var(--candy-white-hi);
+}
+:root[data-game-mode] .sp-logo small,
+:root[data-game-mode] .brand small {
+  color: var(--candy-ink);
+  background: var(--candy-cream);
+  border: 1.5px solid var(--candy-edge-outer);
+  border-radius: 999px;
+  padding: 4px 14px;
+  box-shadow: 0 2px 8px var(--candy-shadow-soft);
+  text-shadow: none;
+}
+:root[data-game-mode] .sp-tag {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet));
+  color: var(--candy-white);
+  border: 1px solid var(--candy-violet-deep);
+}
+:root[data-game-mode] .sp-tag.light {
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+  border-color: var(--candy-edge-outer);
+}
+
+/* 選角畫面上方精簡標誌（含 body.sp-backdrop 高優先度覆蓋） */
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name,
+:root[data-game-mode] .brand-name {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  text-transform: none;
+}
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name span,
+:root[data-game-mode] .brand span {
+  font: 900 clamp(24px, 3vw, 36px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.05em;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-ink);
+  color: var(--candy-ink);
+  border: 2px solid var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+  filter: none;
+}
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name b,
+:root[data-game-mode] .brand b {
+  margin-top: 0;
+  clip-path: none;
+  font: 900 clamp(15px, 1.8vw, 22px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.14em;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-white);
+  color: var(--candy-white);
+  border: 2px solid var(--candy-violet-deep);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+  filter: none;
+}
+
+/* 非中文語系自動切換為英文版 Candy Kingdom Survivors 標誌 */
+:root[data-game-mode]:not([lang^="zh"]) :is(.sp-logo-name span, .sp-logo-name b, .brand-name span, .brand-name b) {
+  font-size: 0;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+:root[data-game-mode]:not([lang^="zh"]) .sp-logo-name span::after {
+  content: attr(data-en);
+  font-size: clamp(26px, 3.6vw, 48px);
+  letter-spacing: 0.04em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .sp-logo-name b::after {
+  content: attr(data-en);
+  font-size: clamp(14px, 1.8vw, 22px);
+  letter-spacing: 0.18em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .brand-name span::after {
+  content: attr(data-en);
+  font-size: clamp(18px, 2.2vw, 26px);
+  letter-spacing: 0.04em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .brand-name b::after {
+  content: attr(data-en);
+  font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.14em;
+}
+
+/* === 2. 開始按鈕下載進度填色（載入中 30%） === */
+:root[data-game-mode] #sp-play {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-game-mode] #sp-play > span {
+  position: relative;
+  z-index: 1;
+}
+:root[data-game-mode] #sp-play:disabled {
+  opacity: 1;
+  filter: none;
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  background: linear-gradient(180deg, var(--candy-bar-track-top), var(--candy-bar-track-bottom));
+  border-color: var(--candy-edge);
+  box-shadow: 0 2px var(--candy-btn-shadow), inset 0 1px var(--candy-white);
+}
+:root[data-game-mode] #sp-play:not(:disabled) .sp-fill {
+  display: none;
+}
+:root[data-game-mode] #sp-play:disabled .sp-fill {
+  display: block;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--candy-pink), var(--candy-lilac), var(--candy-violet-top));
+  transition: transform 0.18s ease-out;
+}
+
+/* === 3. 進入場景 #loading 糖果風轉圈與背景 === */
+:root[data-game-mode] #loading {
+  background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-blush) 55%, var(--candy-lilac));
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .loading-ring {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--candy-edge-outer);
+  border-top-color: var(--candy-heart);
+  border-right-color: var(--candy-violet);
+  background: var(--candy-white-soft);
+  box-shadow: 0 4px 16px var(--candy-shadow-soft);
+}
+:root[data-game-mode] .loading-text {
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white);
+}
+
+/* === 4. 存檔傳輸與雲端存檔視窗（覆蓋 save-transfer.css、cloud-save.css） === */
+:root[data-game-mode] #save-code-actions .ro-btn {
+  color: var(--candy-ink);
+  border-color: var(--candy-edge);
+  box-shadow: inset 0 1px var(--candy-white), 0 1px var(--candy-btn-shadow);
+}
+:root[data-game-mode] #save-code-actions .ro-btn:focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+:root[data-game-mode] #save-transfer-actions #save-history {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .save-panel .save-note,
+:root[data-game-mode] .save-history-row time {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .save-panel .save-warning {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] .save-history-row {
+  border-color: var(--candy-line);
+  background: var(--candy-surface);
+  border-radius: 12px;
+}
+:root[data-game-mode] .save-history-row strong {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .cloud-sync-status,
+:root[data-game-mode] #sp-cloud-identity {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .cloud-sync-status[data-error] {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #sp-account-tabs button:focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: -2px;
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends)::backdrop {
+  background: var(--candy-scrim);
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends) > .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends, .sp-account-pane) .ro-btn.primary {
+  background: linear-gradient(var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+
+/* === 5. 獨立授權登入頁（authorize.html，覆蓋 official-auth.css） === */
+:root {
+  --candy-auth-ink: #5b3a63;
+  --candy-auth-muted: #755a80;
+  --candy-auth-cream: #fffbf8;
+  --candy-auth-blush: #fdf1f4;
+  --candy-auth-edge: #a77bbd;
+  --candy-auth-edge-outer: #d9b8e4;
+  --candy-auth-violet: #8259bd;
+  --candy-auth-violet-deep: #65429a;
+  --candy-auth-pink-top: #ffe3f1;
+  --candy-auth-white: #ffffff;
+  --candy-auth-shadow: rgb(91 58 99 / 20%);
+}
+body:has(> main #allow),
+body:has(> main #pair-code) {
+  background: linear-gradient(180deg, var(--candy-auth-cream), var(--candy-auth-blush));
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) main,
+body:has(> main #pair-code) main {
+  background: var(--candy-auth-cream);
+  border-color: var(--candy-auth-edge);
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px var(--candy-auth-cream), 0 0 0 5px var(--candy-auth-edge-outer), 0 12px 28px var(--candy-auth-shadow);
+}
+body:has(> main #allow) #site,
+body:has(> main #pair-code) #site {
+  background: var(--candy-auth-pink-top);
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) input,
+body:has(> main #pair-code) input {
+  border-color: var(--candy-auth-edge);
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) button,
+body:has(> main #pair-code) button,
+body:has(> main #pair-code) #pair-open {
+  background: var(--candy-auth-violet);
+  border-color: var(--candy-auth-violet-deep);
+  color: var(--candy-auth-white);
+  border-radius: 14px;
+}
+body:has(> main #allow) button:hover,
+body:has(> main #pair-code) button:hover {
+  background: var(--candy-auth-violet-deep);
+}
+body:has(> main #allow) #cancel,
+body:has(> main #pair-code) #cancel,
+body:has(> main #allow) #change-email,
+body:has(> main #pair-code) #change-email {
+  color: var(--candy-auth-ink);
+  background: var(--candy-auth-cream);
+  border-color: var(--candy-auth-edge);
+}
+body:has(> main #allow) #cancel:hover,
+body:has(> main #pair-code) #cancel:hover {
+  background: var(--candy-auth-pink-top);
+}
+body:has(> main #pair-code) #pair-code,
+body:has(> main #allow) #status.info,
+body:has(> main #pair-code) #status.info {
+  color: var(--candy-auth-violet-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-game-mode] .loading-ring,
+  :root[data-game-mode] .loading-text,
+  :root[data-game-mode] .sp-logo-name {
+    animation-duration: 0.001ms !important; /* 遵循系統 prefers-reduced-motion 停用載入與漂浮動畫 */
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 手機選角左上訪客列預設頭像改為諾亞 */
+:root[data-game-mode].phone-ui .phone-account::before {
+  background: url("./assets/icons/job_noah.png") center/contain no-repeat;
+  image-rendering: pixelated;
+}
