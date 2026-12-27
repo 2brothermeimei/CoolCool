@@ -29,6 +29,11 @@ async function buildParade(assets, manifest) {
   const out = path.join(assets, 'parade');
   await mkdir(out, {recursive:true});
   for (const id of new Set([...paradeRoster.map(m => m.id), ...profilePortraits])) {
+    // Fork artwork (Candy Kingdom parade / portraits) is committed by hand; never regenerate it.
+    if (['mooncake','mooncake_yolk','erdi_pet','noah','npc_lili'].includes(id)) {
+      await readFile(path.join(out, id + '.json'));
+      continue;
+    }
     const file = path.join(assets, manifest.sprites[id]);
     const sheet = JSON.parse(await readFile(file));
     const frames = [], images = [], actions = {}, seen = new Map();

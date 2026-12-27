@@ -61,7 +61,8 @@ test("all optional media match the shipped index, use independent keys and reduc
       assert.ok(index.media.portraits.keys.includes("maya"));
       // 400 000 bytes until the seven residents of Sphinx Dungeon B5, 410 000 until those of Turtle Island,
       // 425 000 until Phreeoni's desert. Upstream 2.12.0 plus the fork's custom portraits (Chung-E, Erdi, Lili, Mooncake) measure 436 376 bytes.
-      assert.ok(packed < 442000);
+      // Lili's plush restyle takes the fork to 439 676; upstream 2.13.0 adds the four of the Ice Dungeon, and the merged fork measures 448 288 bytes.
+      assert.ok(packed < 451000, "faces hold " + packed + " bytes");
     }
     else assert.ok(packed < original * 0.85 && list.length < used.size / 5);
   }
@@ -197,8 +198,8 @@ test("each icon and 96x128 card thumbnail ships once outside the combat packs", 
   }
   assert.equal(originals.size + art.size, 0);
   // 850 000 bytes until the nine Abyss Lake cards, 880 000 until the seven Sphinx Dungeon ones,
-  // 905 000 until the seven Turtle Island ones, 935 000 until Phreeoni's.
-  assert.ok(size < 942000, "media packs hold " + size + " bytes");
+  // 905 000 until the seven Turtle Island ones, 935 000 until Phreeoni's, 942 000 until the four Ice Dungeon ones.
+  assert.ok(size < 962000, "media packs hold " + size + " bytes");
   for (const pack of index.battle.packs) {
     const data = JSON.parse(gunzipSync(await read(pack.file)));
     assert.ok(Object.keys(data).every(key => !key.startsWith("items/")));
