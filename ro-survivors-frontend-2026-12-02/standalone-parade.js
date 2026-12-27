@@ -1,22 +1,9 @@
-export const paradeRoster = [{id:"goblin",weight:5,speed:50},
-  {id:"goblin_2",weight:5,speed:45},
-  {id:"goblin_3",weight:4,speed:43},
-  {id:"goblin_4",weight:4,speed:47},
-  {id:"goblin_5",weight:4,speed:45},
-  {id:"goblin_archer",weight:3,speed:27},
-  {id:"steam_goblin",weight:2,speed:56},
-  {id:"kobold",weight:4,speed:45},
-  {id:"kobold_2",weight:3,speed:41},
-  {id:"kobold_3",weight:3,speed:47},
-  {id:"kobold_archer",weight:2,speed:27},
-  {id:"petite",weight:3,speed:38},
-  {id:"petite_sky",weight:2,speed:52},
-  {id:"argos",weight:2,speed:50},
-  {id:"argiope",weight:2,speed:34},
-  {id:"goblin_king",weight:1,speed:50,size:1.3,mvp:true},
-  {id:"goblin_leader",weight:1,speed:52,size:1.3,mvp:true},
-  {id:"kobold_leader",weight:1,speed:50,size:1.3,mvp:true}];
-export const profilePortraits = ['poring','drops','poporing'];
+export const paradeRoster = [
+  {id:"mooncake",weight:5,speed:46},
+  {id:"mooncake_yolk",weight:4,speed:44},
+  {id:"erdi_pet",weight:4,speed:50}
+];
+export const profilePortraits = ['noah','npc_lili','erdi_pet','poring','drops','poporing'];
 
 // Fetch one lightweight sheet immediately. Expand the pool as groups appear,
 // so leaving the title does not download every monster's full combat atlas.
