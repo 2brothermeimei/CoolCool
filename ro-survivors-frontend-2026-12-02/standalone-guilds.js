@@ -1,11 +1,10 @@
-import {createGuildRental,guildArtifacts} from "./standalone-guild-artifacts.js";
 import { uiText } from "./standalone-ui-text.js";
 import {emblem,setEmblemTranslator} from "./standalone-guild-war-emblem.js";
 export {emblem,guildEmblemArt} from "./standalone-guild-war-emblem.js";
 setEmblemTranslator(uiText);
 // Guild data lives in the signed-in account service, never the local save.
 // Town advertises invite availability separately from the guild nameplate.
-export let guildService;
+export let guildService, guildArtifactRules;
 
 const errors = {
   denied:"你沒有這項權限。", changed:"會籍或邀請已變更，請確認最新名單。",
@@ -125,11 +124,12 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
   let directorySort = "level", directoryPage = 1, createFirst = false;
   const guild = () => data?.guild;
   let showArtifacts=false;
-  const rental=createGuildRental((item,previous)=>{
+  let rental;
+  function rentalChanged(item,previous) {
     watch();
     game?.onGuildArtifactChange?.(item,previous);
     town?.refreshArtifact?.();
-  },()=>{ if (!document.hidden) void load(); });
+  }
   const rights = () => guild()?.roles[guild().rank];
   // Only the public nameplate can outlive a play lease, and only during
   // this account's current visit. Chat, permissions and invites use live data.
@@ -226,7 +226,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     timer = null;
     content.inert = nav.inert = refresh.disabled = false;
     data = undefined;
-    rental.sync();
+    rental?.sync();
     pending = writing = unread = false;
     proposed = "";
     town?.syncGuild(null);
@@ -256,7 +256,15 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
     try {
       const requestedAt = performance.now();
       const {artifact_now,...next} = await rpc("ro_guild_snapshot");
+      // Guests never need the rental rules. Check for an account switch
+      // again after the import before applying this authenticated snapshot.
+      if (next.guild?.artifact_chest && !guildArtifactRules) {
+        guildArtifactRules=await import("./standalone-guild-artifacts.js");
+      }
       if (reading !== read || !ready()) return;
+      if (guildArtifactRules && !rental) {
+        rental=guildArtifactRules.createGuildRental(rentalChanged,()=>{ if (!document.hidden) void load(); });
+      }
       const switched = guild()?.member_id !== next.guild?.member_id;
       const leaderChanged = (guild()?.rank===0) !== (next.guild?.rank===0);
       const oldBadge = badge();
@@ -269,7 +277,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
         unread = false;
       }
       data = next;
-      rental.sync(guild(),artifact_now,performance.now()-requestedAt);
+      rental?.sync(guild(),artifact_now,performance.now()-requestedAt);
       const members=guild()?.members.filter(member=>member.member_id!==guild().member_id) ?? [];
       chat.sync(members.concat(data.application_contacts ?? []));
       for (const {peer,text,messageId} of applicationInbox.splice(0,waiting)) deliverApplication(peer,text,messageId);
@@ -907,7 +915,7 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
       return costs;
     }
     if (common.length) list.append(el("strong","共用鍛造材料（庫存／需求）"),showCosts(common,prices[0]));
-    for (const [item,name,effect] of guildArtifacts) {
+    for (const [item,name,effect] of guildArtifactRules.guildArtifacts) {
       const recipe=recipes[item];
       if (!recipe) continue;
       const {total,loans}=artifacts[item]??{total:0,loans:[]};
@@ -1211,12 +1219,12 @@ export function installGuilds({getClient, getPublicClient, getOwner, whispers, r
   let poll;
   function watch() {
     clearInterval(poll);
-    if (dialog.open || town?.readingGuild() || rental.current()) {
+    if (dialog.open || town?.readingGuild() || rental?.current()) {
       poll = setInterval(() => { if (!document.hidden) void load(); }, 15000);
     }
   }
   guildService = {
-    currentArtifact:rental.current,
+    currentArtifact:()=>rental?.current(),
     readingChanged() {
       watch();
       if (town?.readingGuild()) void load();

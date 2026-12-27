@@ -354,7 +354,7 @@ async function device(url, viewport, hasTouch=false) {
           return 1000-probe.hp;
         }
         function stats(item) {
-          setGuildArtifact(game,item);
+          guildArtifactRules.setGuildArtifact(game,item);
           game.recomputeStats();
           const {atk,atkRanged,matk,str,agi,vit,int,dex,luk,maxHp,speedMult,discovery,damageMult,damageReduction}=game.stats;
           const sample={stats:game.stats,exp:0,expNext:Infinity};
