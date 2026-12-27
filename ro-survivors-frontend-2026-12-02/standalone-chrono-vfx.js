@@ -1,24 +1,34 @@
 /** Candy Kingdom VFX renderer for Lili - Chrono Walker EA (力力・時序行者).
  * Pure PixiJS Graphics vector choreography in local coordinates with view.position
  * anchored to world coordinates (required by the 3D world culler & projector).
- * High-contrast deep-plum cores, luminous lavender / strawberry-rose / starlight
- * cream-gold highlights, zero gameplay changes, zero geometry/texture leaks. */
+ * High-contrast midnight-navy cores, Lili's royal sapphire / ice-blue / ivory-cream
+ * and pocket-watch gold, with only tiny periwinkle starlight accents.
+ * Zero gameplay changes, zero geometry/texture leaks. */
 
+// Lili's own colors, sampled from her chrono-walker sprite palette:
+// midnight-navy coat #313e85 / #39458e, royal periwinkle-blue #515da6 / #5a66b2,
+// ice-blue sword #6da8e8 / #a5d1f3, warm ivory muzzle #fee9dd, pocket-watch gold #ffd899.
+// Token names are kept so every skill's layered choreography stays identical;
+// only the hues move onto Lili's navy / sapphire / ice / ivory / gold identity.
 const PAL = Object.freeze({
-  voidDeep: 0x220c36,
-  plum: 0x3b1f4a,
-  plumMid: 0x5b3a63,
-  violet: 0x7650ae,
-  violetBright: 0x9b6be8,
-  lavender: 0xcfb0f2,
-  lavenderGlow: 0xe9d3fb,
-  rose: 0xe2649a,
-  roseBright: 0xff7eb6,
-  roseSoft: 0xf9c4e0,
+  voidDeep: 0x0d1638,
+  plum: 0x162147,
+  plumMid: 0x1d2b5c,
+  violet: 0x2b4aa8,
+  violetBright: 0x3e7bfa,
+  lavender: 0x6da8e8,
+  lavenderGlow: 0xb8e4ff,
+  rose: 0x2b5fd9,
+  roseBright: 0x7ec8ff,
+  roseSoft: 0xa5d1f3,
   gold: 0xf2c879,
   goldBright: 0xffe4a0,
   cream: 0xfffbf8,
   white: 0xffffff,
+  // Sparse Candy Kingdom accents — tiny highlights only.
+  peri: 0xb8b2f8,
+  periSoft: 0xe3d8ff,
+  blush: 0xf5a6cb,
 });
 
 const reducedMotion = () =>
@@ -817,7 +827,7 @@ export function paintChronoBeats(game, Graphics, beat, isWearing, aliveFn) {
       { dx: 0, dy: -6 },
       { dx: 20, dy: 3 },
     ];
-    const litColors = [PAL.lavenderGlow, PAL.roseBright, PAL.goldBright];
+    const litColors = [PAL.lavenderGlow, PAL.violetBright, PAL.goldBright]; // ice-blue → royal sapphire → starlight gold
 
     for (let i = 0; i < 3; i++) {
       const ox = offsets[i].dx, oy = offsets[i].dy;
