@@ -338,27 +338,34 @@ function kw(id, kills, account = Ln()) {
 }
 function G_(a,e){const t=Ln();return kw(a,e,t)?!1:(t.pets[a]={intimacy:D5,at:Date.now()},ww(t),!0)}function Aa(a){var e;return a==="maya"?d("Maya"):$n[a]?.petName?d($n[a].petName):((e=Xe[a])==null?void 0:e.name)??a}function Zn(a){return a.pet&&mg(a.pet,a.pvpPets??Ln())?a.pet:null}const z5=new Set(["poring","lunatic","drops","picky","savage_babe","baby_desert_wolf","rocker","whisper","spore","poison_spore","poporing","smokie","dokebi","munak","bon_gun","sohee","petite"]);function oo(a,e=Ln()){var t;return(t=e.pets[a])!=null&&t.acc&&z5.has(a)?`${a}_acc`:a}function Wo(a){return a.endsWith("_acc")?a:`${a}_pet`}function fg(a){const e=a.endsWith("_acc")?a.slice(0,-4):a;return $n[e]&&(e===a||z5.has(e))?e:null}function U_(a=Ln()){return Fo.filter(e=>a.pets[e.id]).map(e=>e.id)}const H5={damageMult:250,speedMult:120,areaMult:100,extraProjectiles:30,armor:4,damageReduction:250,maxHp:.25,maxHpPct:180,regen:12,regenStill:6,regenMoving:6,regen5:2,lifesteal:300,discovery:80,dotDmg:80,critChance:150,pierceChance:60,critMult:50,doubleChance:150,flee:220,expMult:60,zenyMult:30,potionMult:20,bossUndeadMult:70,bossEliteMult:70,lowHpDamage:40,lowHpBleed:50,endureReduction:60,endureReflect:40,berserk:20,bleedLifesteal:50,petrifyChance:80,stunChance:120,revives:60,castHaste:60,haste:250,basicAttackSpeed:100,atk:.3,matk:.3,str:1,agi:2.1,vit:1.5,int:1,dex:1.5,luk:1.5},K_={melee:{atk:1.2,str:3,dex:1.5,reachMult:80,critChance:180,castHaste:40},ranged:{atk:1.2,dex:3,str:1,projSpeedMult:40,extraProjectiles:50,critChance:180,pierceChance:150,castHaste:40},magic:{matk:1.2,int:3,dex:2.5,atk:.2,str:.3,castHaste:180,critChance:180,doubleChance:40}},V_={pickupRadius:40},ax=20,W_=H5.damageReduction*(Jr(ax+1)-Jr(ax)),sx=new Map;function G5(a){let e=sx.get(a);return e||sx.set(a,e={...H5,...K_[_e(a).scaling]}),e}
 const bonusScores = new WeakMap();
-function gg(source, job, isCard = false) {
-  // Card objects and individual gear, pet and jewel bonuses have distinct cache keys.
+function gg(source, job, kind = "bonus", scale = 1) {
+  // Pet intimacy and accessories change HP/s before diminishing returns.
+  const key = kind === "pet" ? `${job}:${scale}` : job;
   let scores = bonusScores.get(source);
   if (!scores) bonusScores.set(source, scores = new Map());
-  if (scores.has(job)) return scores.get(job);
+  if (scores.has(key)) return scores.get(key);
   const definition = _e(job);
   const before = Ia(definition), after = Ia(definition);
-  if (isCard) {
+  if (kind === "bonus") source.apply(after, 1);
+  else {
     for (const bonus of source.bonuses) bonus.apply(after, 1);
-    if (after.ext.rideword) applyRidewordBonus(after, ao(job));
-  } else source.apply(after, 1);
-  const score = scoreStatChanges(before, after, G5(job), V_, isCard, we);
-  scores.set(job, score);
+    if (kind === "card" && after.ext.rideword) applyRidewordBonus(after, ao(job));
+  }
+  const score = scoreStatChanges(before, after, G5(job), V_, kind === "card" || kind === "pet", we, scale);
+  scores.set(key, score);
   return score;
 }
 function Y_(a,e){const t=kn(a),s=G5(e);return(s.atk??0)*t.atk+(s.matk??0)*t.matk+W_*t.def}const xw=60;function J_(a,e){const t=EL(e);return ME(a.affixes,ed(a.refine)).reduce((s,n)=>s+(n.skill===CL||t.includes(n.skill)?n.dmg*xw:0),0)}const Wu=a=>Math.max(0,Math.round(a));
 function Wl(cardOrId, job) {
   const card = typeof cardOrId === "number" ? Zt[cardOrId] : cardOrId;
-  return card ? Wu(gg(card, job, true)) : 0;
+  return card ? Wu(gg(card, job, "card")) : 0;
 }
-const Q_=3,Z_=.25;function eI(a){const e=Ae[a.itemId];return!e||e.starter?0:Q_*En(a)*(1+Z_*(a.quality??0))}function tI(a,e){const t=Ae[a.itemId];if(!t)return 0;const s=[...t.bonuses,...ng(a.itemId,En(a)),...Vv(a.affixes)].reduce((n,o)=>n+gg(o,e),0)*ed(a.refine);return Wu(Y_(a,e)+s+J_(a,e)+eI(a))}function aI(a,e){const t=Zn(a);return t?U5(t,e):0}function U5(a,e){const t=mg(a);return t?Wu($n[a].bonuses.reduce((s,n)=>s+gg(n,e),0)*O5(t)):0}const sI=xw/2;function nI(a,e,t=1,character={job:e}){const s=na(a);if(!s)return 0;const n=pg(s,t);if(s.color!=="r"&&s.color!=="y"){const i=bc[s.what];return i?Wu(gg(i(n),e)):0}return !skillJewels.canUse(character,s)?0:Wu(n*(s.color==="r"?xw:sI))}const oI=1.6;
+const Q_=3,Z_=.25;function eI(a){const e=Ae[a.itemId];return!e||e.starter?0:Q_*En(a)*(1+Z_*(a.quality??0))}function tI(a,e){const t=Ae[a.itemId];if(!t)return 0;const s=[...t.bonuses,...ng(a.itemId,En(a)),...Vv(a.affixes)].reduce((n,o)=>n+gg(o,e),0)*ed(a.refine);return Wu(Y_(a,e)+s+J_(a,e)+eI(a))}function aI(a,e){const t=Zn(a);return t?U5(t,e):0}
+function U5(id, job) {
+  const pet = mg(id);
+  return pet ? Wu(gg($n[id], job, "pet", O5(pet))) : 0;
+}
+const sI=xw/2;function nI(a,e,t=1,character={job:e}){const s=na(a);if(!s)return 0;const n=pg(s,t);if(s.color!=="r"&&s.color!=="y"){const i=bc[s.what];return i?Wu(gg(i(n),e)):0}return !skillJewels.canUse(character,s)?0:Wu(n*(s.color==="r"?xw:sI))}const oI=1.6;
 // Keep all sockets intact for saves, inspection and removal. For a unique
 // card, equipment order (main hand before offhand) then socket order wins.
 function activeCardSlots(item, character, compareSlot) {
