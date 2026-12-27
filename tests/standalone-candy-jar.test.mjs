@@ -69,7 +69,8 @@ test('兔二弟的對話用五種語言提供入口，並帶上角色名字與�
     mountErdi({ lobby, audio, showDialog: (title, html, buttons) => dialogs.push(buttons), getCharacter: () => ({ id: 'a', name: '小兔' }),
       saveCharacter() {}, translate: (...forms) => forms[lang], openCandyJar: options => opened.push(options) });
     lobby.npcs[0].talk();
-    dialogs[0].find(b => b.label === label).run();
+    dialogs[0].find(b => b.label.startsWith('🎮')).run();
+    dialogs[1].find(b => b.label === label).run();
     assert.equal(opened[0].characterName, '小兔');
     assert.equal(opened[0].audio, audio);
     assert.equal(lobby.keys.size, 0, '進遊戲時角色要停下來');

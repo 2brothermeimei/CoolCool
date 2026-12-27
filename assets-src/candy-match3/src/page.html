@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>糖果王國 聖誕三消</title>
+<meta name="claude:search" content="糖果王國 聖誕三消是《糖果王國倖存者》的三消小遊戲。玩家在 8x8 紫色棋盤上拖曳果凍糖果，三顆連線就會消除；四顆、2x2、L 型、五顆會變成橫直線糖、紙飛機、炸彈與月光夢境糖。兔兔 Iris 和 Rem 集滿能量就能施放技能，還有糖果槌、洗牌、魔法棒、馬卡龍等道具，以及可以拆的禮物盒。封面是 Iris 和 Rem 穿聖誕裝坐在薑餅屋雪景裡，選關頁和關卡的背景是兩隻兔兔坐在聖誕蛋糕捲上，手機看直式圖、電腦看橫式圖。像素風聖誕雪夜，糖果會Q彈晃動，配聖誕 8-bit 音樂與音效。類型是 match-3 益智遊戲，類似 Candy Crush。">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="color-scheme" content="only light">
+<meta name="darkreader-lock">
+<style>
+@font-face{font-family:"Fusion Pixel";src:url(/*FONT*/) format("woff2");font-display:block}
+@font-face{font-family:"Fusion Pixel";src:url(/*FONTL*/) format("woff2");font-display:block;unicode-range:U+20-7E,U+B7} /* Fusion Pixel 12px TC, SIL OFL 1.1, (c) TakWolf */
+@font-face{font-family:"Chiron Jelly";src:url(/*FONTJ*/) format("woff2");font-display:block} /* 跳出來的字：Chiron GoRound TC，SIL OFL 1.1 */
+:root{color-scheme:only light;--plum:#3b2350;--bg:#51477b;--cream:#fff4e8;--lav:#cdbcf0;--pink:#ff86ad;--gold:#ffe39a;--bw:370px;--side:236px;--ol:0 2px #3b2350,2px 0 #3b2350,-2px 0 #3b2350,0 -2px #3b2350}
+*{box-sizing:border-box;min-width:0;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);overscroll-behavior:none}
+body{font:18px/1.4 "Fusion Pixel","PingFang TC","Microsoft JhengHei",sans-serif;color:var(--cream);user-select:none;-webkit-user-select:none;-webkit-font-smoothing:none;position:fixed;inset:0}
+canvas{display:block}
+/* 背景大圖，圖片載入前先用接近的漸層 */
+#cover{position:absolute;inset:0;z-index:1;overflow:hidden;background:linear-gradient(#2c2d80,#4a45a4 45%,#a894e0 72%,#cdbcf5)}
+#cover img{position:absolute;max-width:none}#cover canvas{position:absolute;inset:0;width:100%;height:100%}
+#cover::after{content:"";position:absolute;inset:0;background:#1f174a;opacity:var(--dim,0)}#cover.live::after{display:none}
+#gl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.screen{position:absolute;inset:0;z-index:2;touch-action:none}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0;touch-action:manipulation}
+button:active{transform:translateY(2px) scale(.97)}
+button:focus-visible,#hit:focus-visible{outline:3px solid #fff;outline-offset:3px}
+/* 緞帶：奶油色牌子、粉紅內線、兩側尾巴 */
+.rib{position:relative;z-index:2;width:max-content;margin:0 auto;--t:#dc6a96;--f:#b98bbd;--h:40px;--o:#c99bd2}
+.rib::before,.rib::after{content:"";position:absolute;z-index:-1;top:calc(var(--h)*.24);width:30px;height:var(--h);background:linear-gradient(var(--o) 3px,var(--t) 3px calc(100% - 3px),var(--o) calc(100% - 3px));left:-22px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,34% 50%)}
+.rib::after{left:auto;right:-22px;transform:scaleX(-1)}
+.rib b{position:relative;display:block;height:var(--h);line-height:calc(var(--h) - 2px);padding:0 32px;font-weight:400;font-size:24px;white-space:nowrap;color:#8d2f5c;text-align:center;background:linear-gradient(#0000 5px,#f6b9cb 5px 7px,#0000 7px calc(100% - 7px),#f6b9cb calc(100% - 7px) calc(100% - 5px),#0000 calc(100% - 5px)) #f8f2ec;box-shadow:0 -3px var(--o),0 3px var(--o),-3px 0 var(--o),3px 0 var(--o)}
+.rib b::before,.rib b::after{content:"";position:absolute;top:50%;left:10px;width:12px;height:12px;margin-top:-7px;background:#f2b24e;clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+.rib b::after{left:auto;right:10px}
+.rib i.fold{position:absolute;z-index:-1;left:6px;right:6px;top:100%;height:10px;background:var(--f);clip-path:polygon(0 0,100% 0,calc(100% - 22px) 100%,22px 100%)}
+.rib.lv{--t:#9a79c9;--f:#a98cc9}
+/* 面板：巧克力底、莓果邊、薰衣草外框 */
+.pan{position:relative;border-radius:14px;background:linear-gradient(#4d2d1c,#4a1b25);box-shadow:inset 0 0 0 2px #7a3a35,0 0 0 4px #8d2c50,0 0 0 7px #7c5298,0 13px 0 4px #3f3563}
+.btn{height:52px;padding:0 20px 3px;font-size:24px;white-space:nowrap;border-radius:12px;color:#fff;text-shadow:var(--ol);background:#8a77bf;box-shadow:inset 0 -5px #6a589e,inset 0 3px #b3a3e0,0 0 0 3px var(--plum)}
+.btn.main{background:#ee6c9a;box-shadow:inset 0 -5px #b93f6e,inset 0 3px #ffb0ca,0 0 0 3px var(--plum)}
+.sq{width:44px;height:44px;display:grid;place-items:center;flex:none;border-radius:12px;color:var(--lav);font-size:24px;line-height:1;background:linear-gradient(#4b2d1b,#3d1a20);box-shadow:0 0 0 3px #7a3266,0 0 0 5px #8b62a5,0 7px 0 3px #3f3563}
+.mus .sl{display:none}.mus.off{color:#8c7aa8}.mus.off .sl{display:block}
+.pic{display:inline-block;flex:none;width:var(--s,40px);height:var(--s,40px)}
+/* 標題字：奶油到蜂蜜色漸層，莓果與深紫描邊 */
+.logo{--u:calc(var(--lg)/24);display:flex;justify-content:center;font-size:var(--lg);line-height:1.08;gap:.03em}
+.logo span{position:relative;display:block;color:#0000;text-shadow:calc(var(--u)*-1) calc(var(--u)*-1) #c2527f,calc(var(--u)*-1) 0 #c2527f,calc(var(--u)*-1) var(--u) #c2527f,0 calc(var(--u)*-1) #c2527f,0 var(--u) #c2527f,var(--u) calc(var(--u)*-1) #c2527f,var(--u) 0 #c2527f,var(--u) var(--u) #c2527f,calc(var(--u)*-2) calc(var(--u)*-2) #5b2f63,calc(var(--u)*-2) 0 #5b2f63,calc(var(--u)*-2) calc(var(--u)*2) #5b2f63,0 calc(var(--u)*-2) #5b2f63,0 calc(var(--u)*2) #5b2f63,calc(var(--u)*2) calc(var(--u)*-2) #5b2f63,calc(var(--u)*2) 0 #5b2f63,calc(var(--u)*2) calc(var(--u)*2) #5b2f63,0 calc(var(--u)*3) #3f2a55;transform-origin:50% 100%;animation:jl 2.8s infinite}
+.logo span::after{content:attr(data-c);position:absolute;inset:0;text-shadow:none;background:linear-gradient(#fffaf0 22%,#ffe3a0 58%,#f7b45c);-webkit-background-clip:text;background-clip:text;color:#0000}
+.logo span:nth-child(2){animation-delay:.12s}.logo span:nth-child(3){animation-delay:.24s}.logo span:nth-child(4){animation-delay:.36s}
+@keyframes jl{0%,66%,100%{transform:none}71%{transform:scale(1.14,.82)}78%{transform:scale(.92,1.12) translateY(-5%)}85%{transform:scale(1.06,.95)}92%{transform:scale(.98,1.02)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="cover"><img alt="" draggable="false"><canvas aria-hidden="true"></canvas></div>
+
+<style>
+/* 封面：整張圖、標題、一顆按鈕。位置由 layoutHome 依圖片計算 */
+.bframe{position:relative;flex:none;padding:13px;border-radius:16px;background:#4a2a1b;box-shadow:inset 0 0 0 3px #331a16,0 0 0 3px #8d2c50,0 0 0 6px #7c5298,0 13px 0 3px #3f3563}
+.bframe::before{content:"";position:absolute;inset:6px;border:2px dashed #b97a4c;border-radius:10px;pointer-events:none}
+.bframe .hl,.bframe .hr{--s:52px;top:-19px}.bframe .hl{left:-19px;transform:scaleX(-1) rotate(90deg)}.bframe .hr{right:-19px;transform:rotate(90deg)}
+.bframe .fl,.bframe .fr{--s:32px;bottom:-14px}.bframe .fl{left:-14px}.bframe .fr{right:-14px}
+.deco{position:absolute;z-index:2;pointer-events:none}
+.hb{display:flex;gap:16px}
+#home{overflow:hidden}
+#home .hb{position:absolute;z-index:2;top:14px;right:18px}
+/* 從主遊戲打開時才出現 */
+#plaza{position:absolute;z-index:2;top:14px;left:18px;width:auto;display:flex;align-items:center;gap:8px;padding:0 12px;font-size:20px}
+#hhead{position:absolute;z-index:1;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;pointer-events:none;filter:drop-shadow(0 6px 0 #1f1f6b88)}
+#hhead h1{font-weight:400}#hhead .rib{--h:42px;margin-top:-2px}#hhead .rib b{padding:0 48px}.low #hhead .rib{display:none}
+#play{position:absolute;z-index:1;padding:0 0 5px;line-height:1;box-shadow:inset 0 -6px #b93f6e,inset 0 4px #ffb0ca,0 0 0 4px var(--plum),0 0 0 7px #ffd98a,0 14px 0 4px #7a6ac0;animation:pl 1.6s infinite}
+#play:active{animation:none;transform:translateY(2px) scale(.97)}
+@keyframes pl{0%,60%,100%{transform:none}70%{transform:scale(1.06,.92)}80%{transform:scale(.96,1.07)}90%{transform:scale(1.02,.98)}}
+/* 選關頁 */
+#map{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:62px 0 14px}
+#map.side{align-items:flex-start;padding-left:var(--ml);padding-bottom:var(--pb)}
+#map.stack{justify-content:space-between;gap:0}
+#mbar{position:absolute;top:14px;left:18px;right:18px;display:flex;align-items:center;gap:16px}#mbar .hb{margin-left:auto}
+#coins{display:flex;align-items:center;gap:7px;padding:0 14px 0 9px;height:42px;font-size:24px;color:var(--gold)}
+.mw{padding:0 7px;flex:none}#mlev{position:relative;width:var(--pw)}#mzen{width:var(--zw)}
+#mapRib{--h:42px;margin-bottom:-20px}#mapRib b{font-size:24px;padding:0 34px}#mapRib small{font-size:18px;color:#a9688c;margin-left:8px}
+#mapPan{padding:34px 0 18px}
+#levels{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,var(--t));justify-content:center;gap:var(--g)}
+#levels li{height:var(--t);animation:s3 .38s backwards}#levels li:nth-child(3n+2){animation-delay:.04s}#levels li:nth-child(3n){animation-delay:.08s}
+#levels button{width:100%;height:100%;font-size:var(--fs);line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:14px;touch-action:none;color:#fff;text-shadow:var(--ol);background:linear-gradient(#b6a6dc,#8f7fbd);box-shadow:inset 0 3px #d2c6ef,inset 0 -5px #7263a0,0 0 0 2px #3b2350}
+#levels button.on{background:#ee6c9a;box-shadow:inset 0 -5px #b93f6e,inset 0 3px #ffb0ca,0 0 0 2px var(--plum),0 0 0 5px #ffd98a;animation:nd 1.2s infinite}
+@keyframes nd{50%{transform:scale(1.04,.97)}}
+#levels button:disabled{background:#5d3a45;color:#9c7487;text-shadow:none;box-shadow:inset 0 0 0 2px #7a4a55,0 0 0 2px #3b2030;cursor:default}
+.pg{position:absolute;z-index:3;top:calc(50% - 18px);width:42px;height:56px;padding:0;display:grid;place-items:center;border-radius:12px;background:#ee6c9a;box-shadow:inset 0 -5px #b93f6e,inset 0 3px #ffb0ca,0 0 0 3px var(--plum),0 0 0 5px #ffd98a}.pg.off{visibility:hidden}#prev{left:var(--ao)}#next{right:var(--ao)}
+.st{display:flex;height:calc(var(--ss) - 2px)}.st .pic{--s:var(--ss)}.st .no{filter:grayscale(1) brightness(1.05);opacity:.45}
+#mzen .pan{display:flex;align-items:center;gap:12px;padding:8px 16px 8px 12px;font-size:18px;line-height:1.35;color:var(--lav)}
+#mzen .pan>.pic{--s:58px}#mzen p{flex:1;white-space:nowrap}#mzen em{font-style:normal;color:var(--gold)}#zen{height:50px}
+@media (max-width:480px),(max-height:599px){#mzen .pan{gap:10px;padding:6px 12px 6px 8px;font-size:16px}#mzen .pan>.pic{--s:52px}#zen{height:46px;padding:0 14px 3px}#map{gap:18px}}
+.nowo .wo{display:none}
+.slim #mzen .pan{gap:5px;padding:4px 7px 4px 5px}.slim #mzen .pan>.pic{--s:44px}.slim #zen{font-size:18px;height:42px;padding:0 7px 2px}
+</style>
+<main id="home" class="screen">
+  <button class="sq" id="plaza" hidden><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h2v1H3zM2 2h2v1H2zM1 3h7v2H1zM2 5h2v1H2zM3 6h2v1H3zM4 7h1v1H4zM0 3.5h1v1H0z"/></svg><span>廣場</span></button>
+  <div class="hb"><button class="sq mus" aria-label="音樂"><svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h7v8H8V7h1V4H6v6H3V8h1z"/><path class="sl" fill="#ff86ad" d="M1 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v-1h-1v-1H9V9H8V8H7V7H6V6H5V5H4V4H3V3H2V2H1z"/></svg></button><button class="sq" id="helpA" aria-label="玩法說明">?</button><button class="sq" id="setA" aria-label="設定"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h8v1H0zM0 3.5h8v1H0zM0 6h8v1H0z"/><path fill="#ffe39a" d="M5 .5h1v2H5zM1 3h1v2H1zM4 5.5h1v2H4z"/></svg></button></div>
+  <div id="hhead"><h1 aria-label="糖果王國 聖誕三消"><div class="logo"><span data-c="糖">糖</span><span data-c="果">果</span><span data-c="王">王</span><span data-c="國">國</span></div></h1><div class="rib"><b>聖誕三消</b><i class="fold"></i></div></div>
+  <button class="btn main" id="play">開始遊戲</button>
+</main>
+<section id="map" class="screen" hidden>
+  <div id="mbar"><button class="sq" id="back" aria-label="回封面"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M4 0h1v1H4zM3 1h2v1H3zM2 2h2v1H2zM1 3h7v2H1zM2 5h2v1H2zM3 6h2v1H3zM4 7h1v1H4zM0 3.5h1v1H0z"/></svg></button><div id="coins" class="pan"><canvas class="pic" data-k="gem" style="--s:32px"></canvas><span id="coinN">0</span></div><div class="hb"><button class="sq mus" aria-label="音樂"><svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h7v8H8V7h1V4H6v6H3V8h1z"/><path class="sl" fill="#ff86ad" d="M1 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v-1h-1v-1H9V9H8V8H7V7H6V6H5V5H4V4H3V3H2V2H1z"/></svg></button><button class="sq" id="helpC" aria-label="玩法說明">?</button><button class="sq" id="setC" aria-label="設定"><svg width="24" height="24" viewBox="0 0 8 8" shape-rendering="crispEdges"><path fill="currentColor" d="M0 1h8v1H0zM0 3.5h8v1H0zM0 6h8v1H0z"/><path fill="#ffe39a" d="M5 .5h1v2H5zM1 3h1v2H1zM4 5.5h1v2H4z"/></svg></button></div></div>
+  <div id="mlev" class="mw"><div class="rib" id="mapRib"><b>選擇關卡<small id="pageN">1/2</small></b><i class="fold"></i></div><div class="pan" id="mapPan"><ol id="levels" aria-label="關卡"></ol></div><button class="pg" id="prev" aria-label="上一頁"><svg width="21" height="27" viewBox="0 0 7 9" shape-rendering="crispEdges"><path fill="#fff" d="M4 0h2v1H4zM3 1h3v1H3zM2 2h4v1H2zM1 3h5v1H1zM0 4h6v1H0zM1 5h5v1H1zM2 6h4v1H2zM3 7h3v1H3zM4 8h2v1H4z"/></svg></button><button class="pg" id="next" aria-label="下一頁"><svg width="21" height="27" viewBox="0 0 7 9" shape-rendering="crispEdges" style="transform:scaleX(-1)"><path fill="#fff" d="M4 0h2v1H4zM3 1h3v1H3zM2 2h4v1H2zM1 3h5v1H1zM0 4h6v1H0zM1 5h5v1H1zM2 6h4v1H2zM3 7h3v1H3zM4 8h2v1H4z"/></svg></button></div>
+  <div id="mzen" class="mw"><div class="pan"><canvas class="pic" data-k="maca"></canvas><p>不限步數<span class="wo">，慢慢消。</span><br>最高分 <em id="best">0</em></p><button class="btn" id="zen">療癒模式</button></div></div>
+</section>
+
+<style>
+#game{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px;padding:8px 10px}
+#head{width:var(--bw);height:44px;flex:none;display:flex;align-items:center}
+#head .logo{--lg:36px}#head .rib,#head .side{display:none}
+#btns{position:absolute;z-index:2;top:8px;right:calc(50% - var(--bw)/2);display:flex;gap:14px;padding:0 3px}
+#info,#side{width:var(--bw);flex:none;padding:0 7px}
+#info .rib{--h:30px;margin-bottom:-15px}#info .rib b{font-size:18px;padding:0 28px}#info .fold{height:7px}
+#info .pan{display:grid;grid-template-columns:78px 1fr 84px;align-items:center;padding:19px 6px 7px;text-align:center}
+#info small{display:block;font-size:14px;line-height:1.1;color:var(--lav)}
+#moves,#score{display:block;font-weight:400;font-size:36px;line-height:1.1;color:var(--pink);text-shadow:0 3px #8d2c50}
+#score{font-size:24px;line-height:1.65;color:#c5a9ff;text-shadow:0 2px #4d3a86}
+#moves.zen{font-size:24px;line-height:1.65}#moves.low{animation:lo .7s infinite}#moves.bump{animation:bp .4s}
+@keyframes lo{50%{color:#fff;transform:scale(1.12)}}
+.bx+.bx{border-left:3px dashed #7a3a45}
+#goals{display:flex;align-items:center;justify-content:center;gap:4px 14px;min-height:40px}
+.goal{display:flex;align-items:center;gap:4px;font-size:24px;line-height:1;--s:36px;color:var(--cream)}
+:is(.tall,.flat) .many{gap:4px 7px!important}:is(.tall,.flat) .many .goal{--s:26px;font-size:18px;gap:2px}
+.goal svg{width:27px;height:21px;display:block}.goal.bump{animation:bp .28s}
+@keyframes bp{30%{transform:scale(1.22,.86)}65%{transform:scale(.93,1.1)}}
+#gift{display:flex;align-items:center;gap:8px;width:92%}#gift .pic{--s:38px!important}
+.meter{flex:1;height:14px;border-radius:7px;background:#2b1420;box-shadow:0 0 0 2px #8d5a80;position:relative;overflow:hidden}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--pink);box-shadow:inset 0 4px #ffc4d8;transition:width .25s}
+/* 棋盤 */
+#board{position:relative;flex:none;padding:13px;border-radius:16px;background:#4a2a1b;box-shadow:inset 0 0 0 3px #331a16,0 0 0 3px #8d2c50,0 0 0 6px #7c5298,0 13px 0 3px #3f3563}
+#board::before{content:"";position:absolute;inset:6px;border:2px dashed #b97a4c;border-radius:10px;pointer-events:none}
+#cells{position:relative;box-shadow:0 0 0 3px #2c2145;border-radius:5px}
+#hit{position:absolute;z-index:2;inset:13px;touch-action:none;cursor:pointer;outline-offset:16px!important}
+.deco{position:absolute;z-index:2;pointer-events:none}
+#board .hl,#board .hr{--s:52px;top:-19px}#board .hl{left:-19px;transform:scaleX(-1) rotate(90deg)}#board .hr{right:-19px;transform:rotate(90deg)}
+#board .fl,#board .fr{--s:32px;bottom:-14px}#board .fl{left:-14px}#board .fr{right:-14px}
+/* 兔兔技能與道具 */
+#side{display:flex;flex-direction:column;gap:17px;position:relative;z-index:1}
+#side .rib{display:none}
+#skills{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px}
+.bun{display:grid;grid-template:auto auto auto/54px 1fr;align-content:center;align-items:center;column-gap:6px;row-gap:2px;height:62px;padding:2px 10px 2px 6px;border-radius:10px;text-align:center;line-height:1;background:linear-gradient(#7c1f3f,#571531);box-shadow:inset 0 0 0 2px #a5577a}
+#b_black{background:linear-gradient(#8d7ac2,#5e4e94);box-shadow:inset 0 0 0 2px #b9a7ea}
+.bun .face{grid-row:1/4;width:54px;height:54px}
+.bun .nm{font-size:18px;color:#ffc4d8}#b_black .nm{color:#fff}#b_black .go b{color:#efe6ff}
+.en{height:10px;border-radius:5px;background:#26132a;box-shadow:0 0 0 2px #b98aa8;position:relative;overflow:hidden}
+.en i{position:absolute;inset:0 auto 0 0;width:calc(var(--f,0)*100%);background:linear-gradient(90deg,#fff3c4,#ff86ad);transition:width .25s}#b_black .en i{background:linear-gradient(90deg,#fff3c4,#a57bf2)}
+.go{display:flex;align-items:center;justify-content:center;gap:4px;height:22px}.go b{font-weight:400;font-size:14px;color:var(--lav)}.go .pic{--s:20px!important}
+.bun.full{animation:gl 1s infinite;box-shadow:inset 0 0 0 2px #ffe39a,0 0 0 3px #f2b24e}.bun.full .go b{color:var(--gold);font-size:18px}
+@keyframes gl{50%{box-shadow:inset 0 0 0 2px #fff,0 0 0 5px #ffd76e}}
+#items{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:7px}
+.itm{position:relative;height:60px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:9px;font-size:14px;line-height:1.05;white-space:nowrap;color:#fff;text-shadow:var(--ol);background:linear-gradient(#b6a6dc,#8f7fbd);box-shadow:inset 0 3px #d2c6ef,inset 0 -4px #7263a0,0 0 0 2px #3b2350;--s:36px}
+.slot{display:block;width:var(--s);height:var(--s);flex:none}
+.itm b{position:absolute;right:-4px;top:-5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;font-weight:400;font-size:12px;line-height:15px;color:#fff;background:#b13a68;box-shadow:0 0 0 2px #5b2342}
+.itm b{text-shadow:none}.itm b.buy{display:flex;align-items:center;gap:2px;background:#fff4e8;color:#5b2342;font-size:14px;height:18px;line-height:17px;border-radius:9px;top:-6px;padding:0 5px 0 3px}p .pic{vertical-align:-5px}
+:is(.tall,.flat,.tiny,.low) .itm b.buy{right:auto;left:50%;top:-11px;height:18px;line-height:17px;padding:0 5px 0 3px;transform:translateX(-50%)}
+.itm.aim{background:#ee6c9a;box-shadow:inset 0 0 0 3px #ffe39a,0 0 0 2px #3b2350}
+.itm:disabled{cursor:default;background:#7d6f9f;color:#d6cbe8;box-shadow:inset 0 0 0 2px #655885,0 0 0 2px #3b2350}
+#tip{flex:none;display:flex;align-items:center;gap:12px;height:40px;padding:0 22px 2px;border-radius:20px;background:#3d2f5a;box-shadow:0 0 0 2px #6a5a96;color:var(--gold);white-space:nowrap;font-size:16px;gap:8px;padding:0 14px 2px}.wide #tip{font-size:18px;gap:12px;padding:0 22px 2px}
+#tip::before,#tip::after{content:"";width:12px;height:12px;background:var(--gold);clip-path:polygon(50% 0,64% 36%,100% 50%,64% 64%,50% 100%,36% 64%,0 50%,36% 36%)}
+#tip span{animation:ti .5s}@keyframes ti{0%{opacity:0;transform:translateY(8px)}}
+#tip.on{background:#ee6c9a;color:#fff;text-shadow:var(--ol)}#tip.on::after{display:none}
+#aimX{height:32px;padding:0 14px 2px;border-radius:16px;font-size:18px;color:#fff;background:#8d2c50;text-shadow:none}
+.flat #tip,.tiny #tip,.low #tip{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);height:52px;display:none}.flat #tip.on,.tiny #tip.on,.low #tip.on{display:flex}
+.flat #aimX,.tiny #aimX,.low #aimX{height:40px}
+#game.flat{gap:14px}#game.tiny{gap:13px}
+.tiny #head{display:none}.tiny #info{padding-right:calc(3*42px + 36px)}.tiny #btns{gap:9px;top:var(--it,8px)}.tiny .sq{width:42px;height:42px}.tiny #info .rib,.tiny #info small,.tiny #info .bx:last-child{display:none}.tiny #info .pan{grid-template-columns:52px 1fr;padding:3px 4px}.tiny #moves{font-size:24px;line-height:1.5}.tiny .goal{--s:28px;font-size:18px;gap:2px}.tiny #goals{gap:7px}
+.tiny .itm .lb{display:none}.tiny .itm{height:46px}.tiny .bun{height:54px}.tiny .bun .face{width:48px;height:48px}.tiny .bun{grid-template-columns:48px 1fr}.tiny #side{gap:14px}.tiny #skills,.tiny #items{padding:5px}
+/* 電腦：照設計圖，左邊關卡牌、右邊技能與道具 */
+#game.wide{display:grid;grid-template:auto auto auto/var(--side) auto var(--side);align-content:center;justify-content:center;align-items:center;justify-items:center;gap:0 38px;padding:8px 10px}
+.wide #head{grid-area:1/2;width:auto;height:auto;display:flex;flex-direction:column;position:relative;z-index:2;margin-bottom:-10px}
+.wide #head .ttl{display:flex;align-items:center;gap:26px}.wide #head .side{display:block;--s:58px}.wide #head .side:first-child{transform:rotate(-14deg)}.wide #head .side:last-child{transform:rotate(14deg)}
+.wide #head .logo{--lg:60px}.wide #head .rib{display:block;--h:38px;margin-top:-2px}.wide #head .rib b{padding:0 44px}
+.wide #board{grid-area:2/2}.wide #tip{grid-area:3/2;margin-top:24px}
+.wide #info{grid-area:1/1/4/2;width:var(--side)}.wide #side{grid-area:1/3/4/4;width:var(--side);gap:28px}
+.wide #info .rib,.wide #side .rib{display:block;--h:40px;margin-bottom:-16px}.wide #info .rib b,.wide #side .rib b{font-size:24px;width:calc(var(--side) - 26px);padding:0}
+.wide .fold{height:10px!important}
+.wide #info .pan{display:block;padding:44px 14px 20px}#goalT{display:none!important}.wide #goalT,.low #goalT{display:block!important}
+.wide #info small{font-size:18px;margin-bottom:6px}
+.wide #moves{font-size:72px;line-height:1.05;text-shadow:0 6px #8d2c50}.wide #moves.zen{font-size:48px;line-height:1.5}
+.wide #score{font-size:36px;line-height:1.2;text-shadow:0 3px #4d3a86}
+.wide .bx+.bx{border-left:0;border-top:3px dashed #7a3a45;margin-top:16px;padding-top:14px}
+.wide .goal{flex-direction:column;--s:60px;gap:6px;font-size:36px}.wide #goals{gap:8px 16px;min-height:102px}
+.wide #skills{grid-template-columns:1fr;gap:10px;padding:32px 12px 14px}.wide .bun{height:84px;grid-template-columns:72px 1fr;padding:4px 14px 4px 8px}.wide .bun .face{width:72px;height:72px}.wide .bun .nm{font-size:24px}.wide .go b{font-size:18px}.wide .go{height:24px}
+.wide #items{grid-template-columns:1fr 1fr;gap:9px;padding:32px 12px 14px}.wide .itm{height:76px;--s:48px;font-size:18px}
+.wide #btns{top:14px;right:16px;gap:16px}.wide .sq{width:48px;height:48px}
+@media (min-height:820px){.wide #head .logo{--lg:84px}.wide #head .rib{--h:42px}.wide .itm{height:92px;--s:60px}.wide #moves{font-size:84px}.wide #game{gap:0 46px}}
+@media (min-height:980px){.wide #head .logo{--lg:108px}.wide #head .side{--s:78px}}
+@media (max-height:719px){.wide #head .logo{--lg:48px}.wide .itm{height:60px;--s:38px;font-size:14px}.wide .bun{height:72px;grid-template-columns:62px 1fr}.wide .bun .face{width:62px;height:62px}.wide #moves{font-size:60px}.wide .goal{--s:48px;font-size:24px}.wide #goals{min-height:80px}}
+#game.low{gap:0 26px}.low #head{display:none}.low #info .rib{display:none}.low #side .rib{display:none}.low #info .pan{padding:10px 8px;margin-top:44px}.low #moves{font-size:36px}.low .bx+.bx{margin-top:7px;padding-top:7px}.low #score{font-size:24px}.low .goal{--s:34px;font-size:18px}.low #goals{min-height:58px}.low #side{gap:18px}.low #skills{padding:8px;gap:7px}.low .bun{height:58px;grid-template-columns:50px 1fr}.low .bun .face{width:50px;height:50px}.low .bun .nm{font-size:18px}.low .go b{font-size:14px}.low #items{grid-template-columns:repeat(3,1fr);padding:8px;gap:7px}.low .itm{height:50px;--s:40px}.low .itm .lb{display:none}.low #btns{right:auto;left:16px;top:10px;gap:14px}.low .sq{width:42px;height:42px}
+</style>
+<section id="game" class="screen" hidden>
+  <div id="head"><div class="ttl"><canvas class="pic side" data-k="3"></canvas><div class="logo"><span data-c="糖">糖</span><span data-c="果">果</span><span data-c="王">王</span><span data-c="國">國</span></div><canvas class="pic side" data-k="0"></canvas></div><div class="rib"><b>聖誕三消</b><i class="fold"></i></div></div>
+  <div id="btns"><button class="sq mus" aria-label="音樂"><svg width="24" height="24" viewBox="0 0 12 12" shape-rendering="crispEdges"><path fill="currentColor" d="M4 1h7v8H8V7h1V4H6v6H3V8h1z"/><path class="sl" fill="#ff86ad" d="M1 0h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v-1h-1v-1H9V9H8V8H7V7H6V6H5V5H4V4H3V3H2V2H1z"/></svg></button><button class="sq" id="helpB" aria-label="玩法說明">?</button><button class="sq" id="setB" aria-label="暫停"><svg width="21" height="21" viewBox="0 0 7 7" shape-rendering="crispEdges"><path fill="currentColor" d="M1 0h2v7H1zM4 0h2v7H4z"/></svg></button></div>
+  <div id="info"><div class="rib"><b id="name"></b><i class="fold"></i></div><div class="pan">
+    <div class="bx"><small>剩餘步數</small><strong id="moves">0</strong></div><div class="bx"><small id="goalT">收集目標</small><div id="goals"></div></div><div class="bx"><small>分數</small><strong id="score">0</strong></div></div></div>
+  <div id="board"><canvas id="cells"></canvas><canvas class="pic deco hl" data-k="holly"></canvas><canvas class="pic deco hr" data-k="holly"></canvas><canvas class="pic deco fl" data-k="4"></canvas><canvas class="pic deco fr" data-k="4"></canvas><div id="hit" tabindex="0" role="application" aria-label="棋盤：方向鍵移動，空白鍵選取，再按方向鍵交換；特殊球按兩下空白鍵發動"></div></div>
+  <div id="side"><div><div class="rib lv"><b>兔兔技能</b><i class="fold"></i></div><div class="pan" id="skills"></div></div><div><div class="rib lv"><b>道具</b><i class="fold"></i></div><div class="pan" id="items"></div></div></div>
+  <div id="tip"><span></span><button id="aimX" hidden>取消</button></div>
+</section>
+
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<style>
+#pop{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+/* 果凍糖霜字，圖由 pops.js 畫。每個字自己彈，整排一起淡出 */
+.jp{position:absolute;height:0;transform:translate(-50%,0)}.jp img{position:absolute;top:0;image-rendering:pixelated;transform-origin:50% 82%}
+.jp.praise{animation:jpOut 1.75s forwards}
+.jp.pt{animation:jpUp 1.05s forwards}
+/* 大字後面墊一片柔柔的暗影，把棋盤壓暗一點 */
+.jp .shade{position:absolute;left:-14%;right:-14%;top:-80px;height:160px;background:radial-gradient(closest-side,rgba(43,16,52,.62),rgba(43,16,52,.42) 55%,transparent);animation:jpSh .25s backwards}
+@keyframes jpSh{0%{opacity:0}}
+@keyframes jpOut{0%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-26px)}}
+@keyframes jpUp{0%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-30px)}}
+#dlg{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:#231b42c9;padding:12px 26px}
+#dlg .box{width:min(100%,350px);max-height:calc(100dvh - 24px);display:flex;flex-direction:column;animation:dl .4s}
+@keyframes dl{0%{transform:scale(.6,.4)}45%{transform:scale(1.06,.95)}75%{transform:scale(.98,1.03)}}
+#dlg .rib{--h:52px;margin-bottom:-24px;flex:none}#dlg .rib b{font-size:36px;min-width:220px}#dlg .rib .fold{height:12px}
+#dlg .pan{display:flex;flex-direction:column;gap:14px;min-height:0;padding:46px 18px 22px;margin-bottom:14px;text-align:center}
+#dlg .dt,#dlg .btns{flex:none}#dlg .dx{overflow-y:auto;overflow-x:hidden;min-height:84px;touch-action:pan-y;border-radius:10px;padding:12px 14px;background:#fff1e4;color:#5b2342;box-shadow:inset 0 0 0 3px #f0c3b8}
+#dlg p{line-height:1.5}#dlg .dx p+*{margin-top:10px}
+#dlg .btns{display:grid;gap:13px;padding:0 3px}
+#dlg .hl,#dlg .hr{--s:56px;top:-2px}#dlg .hl{left:-20px;transform:scaleX(-1) rotate(90deg)}#dlg .hr{right:-20px;transform:rotate(90deg)}#dlg .bow{--s:64px;left:50%;bottom:-36px;margin-left:-32px}
+@media (max-height:600px){#dlg .btns{grid-auto-flow:column;grid-auto-columns:1fr}#dlg .btns .btn{font-size:18px;padding:0}#dlg .box{width:min(100%,520px)}#dlg .bow{display:none}#dlg .pan{gap:10px;padding:36px 16px 14px}}
+.big3{display:flex;justify-content:center;gap:4px;--s:80px}.big3 .pic:nth-child(2){margin-top:-6px;--s:92px}
+.big3 .pic{animation:s3 .6s backwards}.big3 .no{filter:grayscale(1);opacity:.35}
+@keyframes s3{0%{transform:scale(0)}40%{transform:scale(1.3,.8)}65%{transform:scale(.88,1.14)}85%{transform:scale(1.05,.97)}}
+.line{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 18px;font-size:24px}.line+.line{margin-top:8px}.line span{display:inline-flex;align-items:center;gap:6px}
+/* 過關禮物：盒子先晃，再變成裡面的道具 */
+.open{position:relative;width:48px;height:48px}.open .pic{position:absolute;inset:0}.open .pic:first-child{animation:o1 1.5s forwards}.open .pic:last-child{animation:o2 1.5s backwards}
+@keyframes o1{0%,50%{transform:rotate(-7deg)}10%,30%{transform:rotate(7deg)}20%,40%{transform:rotate(-7deg)}60%{transform:scale(1.3,.8);opacity:1}72%,100%{transform:scale(1.8);opacity:0}}
+@keyframes o2{0%,62%{transform:scale(0)}78%{transform:scale(1.3,.85)}90%{transform:scale(.93,1.08)}}
+.how{display:flex;align-items:center;gap:10px;text-align:left}
+.set{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;text-align:left}
+.seg{display:flex;gap:12px;margin:12px 3px 4px}.seg .btn{flex:1;height:44px;padding:0 0 2px;font-size:18px}.seg .on{background:#ee6c9a;box-shadow:inset 0 -5px #b93f6e,inset 0 3px #ffb0ca,0 0 0 3px var(--plum)}
+.help{list-style:none;padding:0;text-align:left;font-size:18px;line-height:1.3}.help li{display:flex;align-items:center;gap:10px;padding:6px 0}.help li+li{border-top:2px dotted #e2b7a0}.hi{width:72px;flex:none;display:flex;justify-content:center}
+input[type=range]{width:100%;height:32px;accent-color:#ee6c9a}
+</style>
+<div id="pop" aria-live="polite"></div>
+<div id="dlg" hidden role="dialog" aria-modal="true"><div class="box"><div class="rib"><b></b><i class="fold"></i></div><div class="pan"><canvas class="pic deco hl" data-k="holly"></canvas><canvas class="pic deco hr" data-k="holly"></canvas><div class="dt"></div><div class="dx"></div><div class="btns"></div><canvas class="pic deco bow" data-k="bows"></canvas></div></div></div>
+<script>
+/* 圖檔：CANDIES = 你提供的糖果 (3x4, 每格 208px)；SPECIAL = 你的道具與特殊球 (6x2, 每格 176px)；ICONS = 特效 (8x3, 每格 48px)；GEM = 鑽石，過關獎勵和買道具用 */
+const IMG={CANDIES:'/*CANDIES*/',ICONS:'/*ICONS*/',SPECIAL:'/*SPECIAL*/',GEM:'/*GEM*/'};
+</script>
+<script>
+/*DATA*/
+</script>
+<script>
+/*AUDIO*/
+</script>
+<script>
+/*COVER*/
+</script>
+<script>
+/*POPS*/
+</script>
+<script>
+/*MAIN*/
+</script>
+</body>
+</html>
