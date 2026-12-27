@@ -39,14 +39,20 @@ STRIPS = {
 }
 
 
-# The sword pilot has just one source direction. East already shares the
-# southeast attack and cast in the live atlas. Never synthesize other views.
+# All sword walks have individual drawings. The other actions use the SE
+# pilot, including the E attack and cast slots that already share its frames.
 SWORD_SE = {
     "idle": (617, [362, 362, 362]),
     "walk": (399, [216, 205, 193, 193, 199, 203, 195, 194]),
     "attack": (401, [220, 216, 195, 206, 220]),
     "cast": (398, [216, 221, 265, 255, 238, 216]),
 }
+SWORD_WALK = [
+    (383, [260,261]*4), (357, [273,239,209,208,274,239,208,210]),
+    (388, [248]*8), (393, [232]*8),
+    (361, [224,219,214,208,223,221,218,215]), (380, [234,235,234,234,234,235,234,235]),
+    (376, [226]*8), SWORD_SE["walk"],
+]
 
 
 def read_strip(action, direction, pitch, centers, source=SRC):
@@ -114,39 +120,43 @@ def decode(folder, name, action, n=0, direction=7):
     return part, ox, oy
 
 
-def direction_preview(action):
+def direction_preview(action, folder, body, sword):
     bg = "#182238"
     count = len(STRIPS[action][0][1])
-    contact = Image.new("RGB", (44 + 80*count, 24 + 88*8), bg)
+    # The N/NE punch extends 41 px to the right of the anchor.
+    width = 112 if sword else 84 if action == "attack" else 80
+    contact = Image.new("RGB", (44 + width*count, 24 + 88*8), bg)
     draw = ImageDraw.Draw(contact)
     frames = []
     for n in range(count):
-        draw.text((84+n*80, 12), str(n+1), "#ffd18c", anchor="mm")
-        poses = Image.new("RGB", (320,176), bg)
+        draw.text((44+width//2+n*width, 12), str(n+1), "#ffd18c", anchor="mm")
+        poses = Image.new("RGB", (4*width,176), bg)
         for d, label in enumerate(DIRECTIONS):
-            img, ox, oy = decode(OUT, BODY, action, n, d)
-            tile = Image.new("RGB", (80,88), bg)
-            tile.paste(img, (40-ox, 78-oy), img)
+            img, ox, oy = decode(folder, body, action, n, d)
+            tile = Image.new("RGB", (width,88), bg)
+            x, y = width//2-ox, 78-oy
+            if min(x, y, width-x-img.width, 88-y-img.height) < 0:
+                raise ValueError(f"{action} {label} {n+1}: clipped preview")
+            tile.paste(img, (x,y), img)
             if n == 0:
                 draw.text((22, 68+88*d), label.upper(), "#ffd18c", anchor="mm")
-            contact.paste(tile, (44+80*n, 24+88*d))
-            poses.paste(tile, (80*(d%4), 88*(d//4)))
+            contact.paste(tile, (44+width*n, 24+88*d))
+            poses.paste(tile, (width*(d%4), 88*(d//4)))
         frames.append(poses)
-    contact.save(OUT/f"{action}-frames.png")
+    contact.save(folder/f"{action}-frames.png")
     for zoom in (1,4):
-        clip = [img.resize((320*zoom,176*zoom), Image.Resampling.NEAREST) for img in frames]
+        clip = [img.resize((4*width*zoom,176*zoom), Image.Resampling.NEAREST) for img in frames]
         timing = [100,90,90,100]*2 if action == "walk" else [100]*count
-        clip[0].save(OUT/f"{action}-8dir-{zoom}x.gif", save_all=True,
+        clip[0].save(folder/f"{action}-8dir-{zoom}x.gif", save_all=True,
                      append_images=clip[1:], duration=timing, loop=0)
         if action == "idle":
-            clip[0].save(OUT/f"ready-8dir-{zoom}x.gif", save_all=True,
+            clip[0].save(folder/f"ready-8dir-{zoom}x.gif", save_all=True,
                          append_images=[clip[1],clip[2],clip[1]], duration=[270,130,270,130], loop=0)
 
 
 def previews(info, folder, body, sword):
-    if not sword:
-        for key in STRIPS:
-            direction_preview(key)
+    for key in (("walk",) if sword else STRIPS):
+        direction_preview(key, folder, body, sword)
     bg = "#182238"
     width, center = (108, 42) if sword else (84, 42)
     grid = Image.new("RGB", (8*width+90, 4*96+24), bg)
@@ -209,7 +219,10 @@ def build(sword=False):
     for action, strips in STRIPS.items():
         seq = data["actions"][action]
         directions = range(8) if len(strips) == 8 else range(1, 8, 2)
-        work = [(7, SWORD_SE[action])] if sword else zip(directions, strips, strict=True)
+        if sword and action != "walk":
+            work = [(7, SWORD_SE[action])]
+        else:
+            work = zip(directions, SWORD_WALK if sword else strips, strict=True)
         for direction, (pitch, centers) in work:
             if len(strips) == 4 and seq["dirs"][direction - 1] != seq["dirs"][direction]:
                 raise ValueError(f"{action}: shared direction pair changed at {direction}")
@@ -227,11 +240,11 @@ def build(sword=False):
             raise ValueError(f"{key}: unexpected directions")
         for direction,entries in enumerate(seq["dirs"]):
             for n,(idx,_,_) in enumerate(entries):
-                updated = key in STRIPS and (not sword or direction == 7 or
+                updated = key in STRIPS and (not sword or key == "walk" or direction == 7 or
                                              (direction == 6 and key in ("attack", "cast")))
                 if not (0 <= idx < len(rendered)) or (idx in changed) != updated:
                     raise ValueError(f"{key} direction {direction} frame {n+1}: unexpected reference")
-    if len(changed) != (22 if sword else 132):
+    if len(changed) != (78 if sword else 132):
         raise ValueError(f"{body}: unexpected pose count {len(changed)}")
     sheet, rects, _ = pack_sprite_atlas(rendered, share_mirrors=False)
     data["frames"] = rects

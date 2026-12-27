@@ -16,7 +16,7 @@
 
 ## 持劍動作
 
-- 右下走路已確認。之後沿用這組步幅及握劍手臂擺幅。
+- [八方向走路](../../../../docs/chrono-walker-se/sword/walk-8dir-4x.gif) 已補齊。右下沿用確認版，其餘七向各自繪製，每方向 8 格。可用[逐格圖](../../../../docs/chrono-walker-se/sword/walk-frames.png) 檢查正面換步和轉身後的握劍遮擋。
 - [普攻主版](attack_se.png) 採五格斜劈。第 2 格舉劍，第 3 格轉身揮過胸前，第 4 格沉身收低，第 5 格回正。
 - [施法](cast_se.png) 由右爪畫弧引導，第 4 格劍身直立時由左爪施放。劍尖避開眼睛。
 - [刺擊備案](alternates/thrust_se.png) 保留原始動作條，沒有加入遊戲索引。若要切回刺擊，將該動作條用作 `attack_se.png`，並把打包腳本的 `SWORD_SE["attack"]` 校準值一起改回 `(382, [242, 205, 148, 205, 242])`，再重新打包。[預覽對照](../../../../docs/chrono-walker-se/README.md#斜劈與施法)
