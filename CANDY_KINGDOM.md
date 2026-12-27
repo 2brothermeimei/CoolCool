@@ -270,7 +270,7 @@
 
 - 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
 - **BGM**：目前播放〈Candy Kingdom Plaza (Morning Version)〉（[candy_plaza_morning.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza_morning.mp3)），專案擁有者重製的版本，2 分 22 秒，循環播放。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。
-- **保留的舊 BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)。要換回來，把 `assets/manifest.json` 的 `bgm.candy_plaza` 改成 `bgm/candy_plaza.mp3`。
+- **保留的舊 BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)。要換回來，把 `assets/manifest.json` 的 `bgm.candy_plaza` 改成 `bgm/candy_plaza.mp3`，再更新 `startup-packs.json` 的 `manifestHash`。
 - 外觀重點：櫻花樹由亮、中、暗三層花簇組成；道路用暖奶油色小石塊，廣場用薰衣草、長春花藍、玫瑰紫三種圓石；噴泉環道有玫瑰與淡紫色環紋、蕾絲石圈；南側兩塊空地各有一朵可踩踏的櫻花地磚；屋頂有老虎窗；台階鋪玫瑰色地毯。
 - 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
 - 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
