@@ -13,10 +13,10 @@ SRC = ROOT / "sprite-src/chrono_walker/1/bare"
 OUT = ROOT / "docs/chrono-walker-se"
 BODY = "body_chrono_walker_1_m"
 # Hip centres from the artwork, relative to each source cell, not the trim box.
-# The one-row original uses 635 source pixels per standing body vs 390 on
+# The one-row original uses 648 source pixels per standing body vs 390 on
 # the two-row sheets. Calibrate the *whole strip* before sampling at 74/390.
 STRIPS = {
-    "idle": (3, 1, 635, [325, 314, 299]),
+    "idle": (3, 1, 648, [323, 312, 312]),
     "walk": (4, 2, 390, [244, 246, 246, 245, 244, 246, 247, 244]),
     "attack": (4, 2, 390, [232, 224, 221, 231, 232]),
     "cast": (4, 2, 390, [231, 235, 232, 229, 230, 230]),
@@ -40,6 +40,12 @@ def read_strip(action):
             continue
         if not box or min(box[0], box[1], tile.width-box[2], tile.height-box[3]) < 2:
             raise ValueError(f"{tag}: empty or clipped")
+        if action == "idle":
+            # Keep the three poses on the same sampling grid as the paws move.
+            center = centers[n]
+            if box[0] < center - 210 or box[2] > center + 210:
+                raise ValueError(f"{tag}: outside the idle crop")
+            box = (center - 210, box[1], center + 210, box[3])
         tile = tile.crop(box)
         size = tuple(round(dim * scale) for dim in tile.size)
         pixels = np.array(tile.resize(size, Image.Resampling.LANCZOS))
@@ -103,6 +109,11 @@ def previews(info):
             seq_images = [pic.resize((84*zoom,96*zoom),Image.Resampling.NEAREST) for pic in clip]
             seq_images[0].save(OUT/f"{action}-{zoom}x.gif",save_all=True,
                                append_images=seq_images[1:],duration=delays,loop=0)
+            if action == "idle":
+                # Timing study only. Keep the normal three-frame export and game data.
+                cycle = [seq_images[i] for i in (0, 1, 2, 1)]
+                cycle[0].save(OUT/f"ready-idle-{zoom}x.gif", save_all=True,
+                              append_images=cycle[1:], duration=[270, 130, 270, 130], loop=0)
     grid.save(OUT/"frames.png")
     comp = Image.new("RGB", (440,144), bg)
     draw = ImageDraw.Draw(comp)
