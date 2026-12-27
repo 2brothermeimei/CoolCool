@@ -212,7 +212,7 @@ export function createGuildWar({now=Date.now,random=Math.random,file=null,owner=
     }
     return list;
   }
-  const combat=combatFactory({players,targets,level:()=>round.level,random,record,strike});
+  const combat=combatFactory({players,targets,level:()=>round.level,random,record,strike,siege:true});
   const eligible=p=>p?.ready&&!p.offline&&living(p)&&now()-p.lastPacket<=2200;
   const resuming=file&&existsSync(file);
   // Schedule edits save a full copy of the rules, including the default HP.

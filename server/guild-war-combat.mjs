@@ -1,7 +1,7 @@
 // Combat is driven by the arena clock. Only an equipped action ID and an
 // optional target are inputs. Positions, ranks, stats, procs and HP live here.
-import {profiles,modifiers,classes} from "./guild-war-data.mjs";
-import {WAR_WEAPONS,warXpNext,MAX_PERSONAL_LEVELS,targetNid} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import {profiles,modifiers,classes,siegeRankScale,siegeAdvancedScale} from "./guild-war-data.mjs";
+import {WAR_ACTIONS,WAR_TALENTS,WAR_JOBS,WAR_WEAPONS,warXpNext,MAX_PERSONAL_LEVELS,targetNid} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {chestHand,addChest,lootStats,levelHand,addLevel} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rolls.js";
 import {battleSpeed} from "./walking.mjs";
 import {magicWarded,wizardFireFactor} from "../ro-survivors-frontend-2026-12-02/standalone-abyss-lake.js";
@@ -134,7 +134,17 @@ function cooldown(p,a,m,at){
   const cast=(a.cast??0)*Math.max(0,1-dex/(a.radius?150:100))/(1+(s.castHaste??0)+(m.cast??0)+buff(p,"castHaste",at));
   return Math.ceil(1000*Math.max(.12,cd+cast));
 }
-function outgoing(p,id,a,m,target,level,at,random){
+// Classify by the skill's own learn node. A promoted character can still
+// cast first-job attacks, which get neither bonus.
+export function warSkillDamageMultiplier(id,rank=1){
+  if(!profiles[id]?.damage)return 1;
+  const node=WAR_TALENTS[WAR_ACTIONS[id]?.talent];
+  if(!node||!WAR_JOBS[node.job].base)return 1;
+  const base=node.advanced?siegeAdvancedScale[id]:1;
+  const ranks=node.advanced?siegeRankScale.advanced:siegeRankScale.second;
+  return base*ranks[Math.min(Math.max(1,rank),ranks.length)-1];
+}
+function outgoing(p,id,a,m,target,level,at,random,skillScale){
   const {s,powers}=stats.get(p);
   const strength=a.basic?Math.sqrt(powers[a.school]):powers[a.school];
   let scale=(1+(s.damageMult??0))*(1+.03*(level+p.bonus-1))*(1+(m.dmg??0));
@@ -156,7 +166,7 @@ function outgoing(p,id,a,m,target,level,at,random){
   const repeats=a.count+(a.type==="single"?0:(m.count??0))+(m.bolts??0);
   if(m.repeat)scale*=2;
   const damage=a.damage+(m.bonusDamage??0)+(id==="lokis_veil"?(s.veilDmg??0)*8:0);
-  const base=damage*repeats*strength;
+  const base=damage*repeats*strength*skillScale;
   let total=base;
   if(a.basic&&(s.hindAlways||buff(p,"hindsight",at))&&random()<.3+(s.hindChance??0)){
     total+=24*powers.magic*(1+(s.hindDmg??0))*(s.hindTwice?2:1);
@@ -164,7 +174,7 @@ function outgoing(p,id,a,m,target,level,at,random){
   return {amount:Math.round(total*scale*(.9+random()*.2)),basicShare:total>base?base/total:1};
 }
 
-export function createWarCombat({players,targets,level,random,record,strike,onDamage}){
+export function createWarCombat({players,targets,level,random,record,strike,onDamage,siege=false}){
   const hpScale=p=>stats.get(p).s.hpScale*(1+.005*(level()+p.bonus-1));
   function heal(p,value,src,from=p){
     if(!alive(p)||!Number.isFinite(value)||value<=0)return;
@@ -369,6 +379,8 @@ export function createWarCombat({players,targets,level,random,record,strike,onDa
     if(id==="divest_weapon")victims.splice(2+(m.count??0));
     const shot=a.self?{r:radius}:primary?{e:victims.slice(0,12).map(q=>targetNid(q.id))}:null;
     record("cast",{from:p.id,cast:[effect,1,shot],delay});
+    // Keep healing and HP costs independent of damage. PK shares this engine.
+    const skillScale=siege?warSkillDamageMultiplier(id,p.levels[id]?.rank):1;
     if(a.hpCostRatio){
       const spentHp=p.mhp*a.hpCostRatio;
       p.hp-=spentHp;
@@ -376,7 +388,7 @@ export function createWarCombat({players,targets,level,random,record,strike,onDa
     }
     for(const q of victims){
       if(!alive(p))break;
-      const {amount,basicShare}=outgoing(p,id,a,m,q,level(),at,random);
+      const {amount,basicShare}=outgoing(p,id,a,m,q,level(),at,random,skillScale);
       if(amount>0){
         const dealt=strike(p,q.id,amount,at,false,a.school==="magic",a.element==="fire");
         // An evaded or blocked hit cannot also deliver an on-hit status.
