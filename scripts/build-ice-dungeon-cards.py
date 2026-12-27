@@ -14,7 +14,7 @@ CARDS = {
     4216: ("Sasquatch", "Armor", ["VIT +2.", "Max HP +60."]),
     4416: ("Siroma", "Accessory", ["INT +3."]),
     4418: ("Gazeti", "Accessory", ["DEX +2.", "Cooldowns -3%."]),
-    4419: ("Ktullanux", "Armor", ["INT +3.", "Cooldowns -6%."]),
+    4419: ("Ktullanux", "Armor", ["INT +4.", "Cooldowns -6%."]),
 }
 
 
