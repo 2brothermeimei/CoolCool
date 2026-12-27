@@ -90,7 +90,7 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
   root.lang = uiText("zh-Hant");
   root.innerHTML = `
     <div class="town-heading ro-window">
-      <div class="ro-title" role="heading" aria-level="1">${uiText("普隆德拉南門")}</div>
+      <div class="ro-title" role="heading" aria-level="1">${uiText("糖果王國南門")}</div>
       <div class="town-place-body">
         <strong>${uiText("南門入口廣場")}</strong>
         <span id="town-connection" role="status">
@@ -105,7 +105,7 @@ function createUI(lobby, area, onExit, onCharacter, onRetry, chatUI) {
     <div class="town-actions"><button class="ro-btn" id="town-character" type="button" aria-keyshortcuts="C">${uiText("人物")} <kbd class="desktop-only">C</kbd></button><button class="ro-btn" id="town-friends" type="button">${uiText("好友")}</button><button class="ro-btn" id="town-exit" type="button">${uiText("離開")}<span class="town-long">${uiText("廣場")}</span></button></div>
     <aside class="town-minimap ro-window" aria-label="${uiText("南門活動範圍小地圖")}">
       <div class="ro-title" id="town-count" title="${uiText("在線包含南門與組隊出團的連線玩家")}"><span>${uiText("在線")} <span id="town-online">—</span></span><span class="town-divider"> / </span><span>${uiText("南門")} <span id="town-local">—</span> ${uiText("人")}</span></div>
-      <div class="town-minimap-image"><img src="assets/maps/prt_fild08/minimap.png" alt="${uiText("普隆德拉南門地圖")}" draggable="false"><span class="town-map-bounds"></span><i class="town-map-self"></i></div>
+      <div class="town-minimap-image"><img src="assets/maps/prt_fild08/minimap.png" alt="${uiText("糖果王國南門地圖")}" draggable="false"><span class="town-map-bounds"></span><i class="town-map-self"></i></div>
       <span id="town-coordinates" class="town-coordinates"></span>
     </aside>`;
   document.getElementById("lobby-ui").append(root);

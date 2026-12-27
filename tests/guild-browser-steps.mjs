@@ -533,7 +533,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await click(a,"成員");
     const person=guild(a).locator(".guild-member").filter({hasText:bob.handle});
     if (!war) {
-      await person.getByText(/在線.*SameHero.*普隆德拉南門/).waitFor();
+      await person.getByText(/在線.*SameHero.*糖果王國南門/).waitFor();
       await person.getByText(bob.display_name,{exact:true}).waitFor();
       const self=guild(a).locator(".guild-member").filter({hasText:alice.handle});
       await self.getByText(/（你）/).waitFor();
@@ -555,7 +555,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
       assert.ok(await person.isHidden() && await guild(a).locator("#guild-tabs").isHidden());
       await guild(a).getByText("還沒有密語").waitFor();
       await guild(a).locator("#guild-whisper-title").getByText(bob.display_name).waitFor();
-      await guild(a).locator(".whisper-presence").filter({hasText:/在線.*SameHero.*普隆德拉南門/}).waitFor();
+      await guild(a).locator(".whisper-presence").filter({hasText:/在線.*SameHero.*糖果王國南門/}).waitFor();
       await screen(a,"whisper-empty");
       const question="等等要一起去打公會戰嗎？", reply="好啊！幾點集合？";
       await draft(a).fill(question);

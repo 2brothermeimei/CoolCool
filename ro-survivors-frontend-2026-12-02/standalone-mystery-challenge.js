@@ -846,7 +846,7 @@ export function openMysteryChallenge({ lobby = null, audio = null, characterName
       </ol>
       <p>每 10 層有一盞安全燈。結束挑戰時可以留下姓名，競爭前 10 名積分榜！</p>
       <p class="mc-blessing-rule">🎁 單局積分達 5,000 分即可免費獲得「力力的祝福 ×1」（不限次數），可在鐵匠處保護 +4 以上的二弟的閻魔刀精練不失敗。</p>
-      <button class="mc-btn mc-btn-ghost mc-side-exit" type="button">返回普隆德拉廣場</button>
+      <button class="mc-btn mc-btn-ghost mc-side-exit" type="button">返回糖果王國廣場</button>
     </aside>
   `;
 

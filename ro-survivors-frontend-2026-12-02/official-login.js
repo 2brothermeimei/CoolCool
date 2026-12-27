@@ -39,7 +39,7 @@ function authorize(approval, method) {
   // Use a single modal for the lifetime of the official document.
   const dialog = document.createElement("dialog");
   dialog.id = "official-whispers";
-  dialog.ariaLabel = uiText("RO Survivors · 密語");
+  dialog.ariaLabel = uiText("糖果王國倖存者 · 密語");
   const frame = document.createElement("iframe");
   frame.title = dialog.ariaLabel;
   frame.referrerPolicy = "no-referrer";
@@ -77,7 +77,7 @@ function authorize(approval, method) {
       if (inline) {
         hideForm?.();
         dialog.removeAttribute("data-login");
-        frame.title = dialog.ariaLabel = uiText("RO Survivors · 密語");
+        frame.title = dialog.ariaLabel = uiText("糖果王國倖存者 · 密語");
       }
     }
     function cancel(reason) {
@@ -107,7 +107,7 @@ function authorize(approval, method) {
     }
     if (!popup && !approval && !inline) return cancel("blocked");
     if (inline) {
-      frame.title = dialog.ariaLabel = "RO Survivors · Sign in";
+      frame.title = dialog.ariaLabel = "Candy Kingdom Survivors · Sign in";
       dialog.dataset.login = "";
       dialog.oncancel = () => cancel("cancelled");
       hideForm = showFrame(dialog);

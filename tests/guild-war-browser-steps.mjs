@@ -1192,12 +1192,12 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/capture.png"});
   war.nextHour();
-  await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領普隆德拉").waitFor({timeout:10000});
+  await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領糖果王國").waitFor({timeout:10000});
   await b.locator('.town-war-news[data-kind="result"] .guild-custom').waitFor();
-  assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領普隆德拉");
+  assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領糖果王國");
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分 · 城主戰功 +100");
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 攻佔華麗金屬/).count(),1);
-  assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領普隆德拉/).count(),1);
+  assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領糖果王國/).count(),1);
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/result.png"});
   console.log("A guildless visitor received the capture and final owner on the public town stream.");
   const initialGuild=guildDB.rpc("ro_guild_snapshot",alice).guild;

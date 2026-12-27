@@ -20,7 +20,7 @@ const domainHints = new Map([
 ].flatMap(([correct, errors]) => errors.map(error => [error, correct])));
 const copy = {
   officialCodeLogin: ["Entrar con código por email", "Sign in with an email code", "使用 Email 驗證碼登入", "Entrar com código por email", "メール認証コードでログイン"],
-  officialLogin: ["Entrar con RO Survivors", "Sign in with RO Survivors", "使用 RO Survivors 官方帳號登入", "Entrar com RO Survivors", "RO Survivors 公式アカウントでログイン"],
+  officialLogin: ["Entrar con Candy Kingdom Survivors", "Sign in with Candy Kingdom Survivors", "使用糖果王國倖存者官方帳號登入", "Entrar com Candy Kingdom Survivors", "キャンディ王国サバイバーズ公式アカウントでログイン"],
   officialNotice: ["Introduce tu contraseña solo en ro.philforge.com. Autoriza este sitio solo si confías en él.", "Enter your password only at ro.philforge.com. Only authorize sites you trust.", "請只在 ro.philforge.com 輸入密碼。確認分站網址及權限後，再決定是否授權。", "Digite a senha apenas em ro.philforge.com. Autorize somente sites confiáveis.", "パスワードは ro.philforge.com でのみ入力し、信頼できるサイトだけを許可してください。"],
   officialRegister: ["Crear cuenta en la web oficial", "Register on the official site", "前往官方網站註冊", "Criar conta no site oficial", "公式サイトで登録"],
   officialReturn: ["Vuelve aquí después de registrarte.", "After registering, return here to sign in.", "完成註冊後，請回到這裡選擇「登入」。", "Volte aqui após o cadastro.", "登録後、ここに戻ってログインしてください。"],

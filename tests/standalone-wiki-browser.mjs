@@ -208,7 +208,7 @@ try {
   const found = detail.locator(".wk-card.wk-found");
   assert.match(await found.innerText(),/波利卡片/);
   await found.locator('[data-wk-go="stages"]').first().click();
-  assert.match(await detail.locator(".wk-found").innerText(),/普隆德拉原野/);
+  assert.match(await detail.locator(".wk-found").innerText(),/糖果王國原野/);
   await back();
   assert.ok(await found.isVisible());
 

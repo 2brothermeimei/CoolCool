@@ -457,7 +457,7 @@ async function verifyTownFriends(source, recipient) {
   await recipient.locator("#town-friends").click();
   await locate(recipient.locator("#game-friends"), alice.handle).getByRole("button", {name:"移除好友"}).waitFor();
   const row = locate(inbox,alice.handle);
-  await row.getByText(/在線.*SameName.*普隆德拉南門/).waitFor();
+  await row.getByText(/在線.*SameName.*糖果王國南門/).waitFor();
   await row.getByRole("button",{name:"密語"}).click();
   await inbox.locator(".whisper-presence").filter({hasText:"SameName"}).waitFor();
   await inbox.getByRole("button",{name:"返回好友名單"}).click();
@@ -473,7 +473,7 @@ async function verifyTownFriends(source, recipient) {
 
   await recipient.setViewportSize({width:390,height:740});
   await recipient.locator("#town-friends").click();
-  await row.getByText(/在線.*SameName.*普隆德拉南門/).waitFor();
+  await row.getByText(/在線.*SameName.*糖果王國南門/).waitFor();
   assert.ok(await inbox.evaluate(el => el.scrollWidth <= el.clientWidth && el.querySelector(".ro-body").scrollWidth <= el.querySelector(".ro-body").clientWidth));
   if (process.env.FRIEND_SCREENSHOT) await recipient.screenshot({path:process.env.FRIEND_SCREENSHOT});
   await source.locator("#town-exit").click();

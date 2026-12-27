@@ -72,11 +72,11 @@ try {
   await page.evaluate(() => window.__reviveTest.kill());
   await gameOver.waitFor({ state: "visible" });
   assert.equal(await page.locator("#go-title").textContent(), "你死了");
-  assert.equal((await revive.textContent()).trim(), "👼 復活 · 750 卡普拉點數");
+  assert.equal((await revive.textContent()).trim(), "👼 復活 · 750 水晶");
   assert.equal(await revive.isEnabled(), true);
   await page.keyboard.press("Space");
   assert.equal(await revive.isVisible(), true, "Space must not decline the revive offer");
-  assert.match(await page.locator(".go-revive-note").textContent(), /擁有 1,000 卡普拉點數/);
+  assert.match(await page.locator(".go-revive-note").textContent(), /擁有 1,000 水晶/);
   assert.equal((await restart.textContent()).trim(), "結算");
   assert.equal(await page.locator("#go-stats .go-exp").count(), 0, "EXP is not shown before settling");
   assert.equal(await page.evaluate(() => window.__reviveTest.runs("revive-a")), 0, "the run is not settled yet");
@@ -106,7 +106,7 @@ try {
   await page.evaluate(() => window.__reviveTest.kill());
   await gameOver.waitFor({ state: "visible" });
   assert.equal(await revive.isDisabled(), true);
-  assert.match(await page.locator(".go-revive-note").textContent(), /擁有 250 卡普拉點數.*你的卡普拉點數不足。/);
+  assert.match(await page.locator(".go-revive-note").textContent(), /擁有 250 水晶.*你的水晶不足。/);
   await page.waitForTimeout(500);
   await page.screenshot({ path: fileURLToPath(new URL("not-enough-kafra.png", artifacts)) });
   await restart.click();

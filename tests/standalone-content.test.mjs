@@ -296,7 +296,7 @@ test("the dialog reports a stale unaffordable offer without modifying the accoun
   const f = fixture(), dialog = dialogFixture(f);
   f.replace({ ...f.read(), kafra: 0 });
   dialog.purchase(5038).onclick();
-  assert(dialog.latest().html.includes("卡普拉點數不足。"));
+  assert(dialog.latest().html.includes("水晶不足。"));
   assert.equal(f.commits(), 0);
 });
 
