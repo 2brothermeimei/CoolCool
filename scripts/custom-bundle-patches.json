@@ -495,8 +495,8 @@
     {
       "id": "main-82",
       "find": "const ae=Math.floor((Z-P)/120);if(Xg&&ae!==ud){ud=ae;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5)}",
-      "replace": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud){ud=nf;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&(drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76),Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5))}",
-      "marker": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud)"
+      "replace": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud){ud=nf;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&(drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76,{dir:Yg}),Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5),drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76,{dir:Yg,side:\"front\"}))}",
+      "marker": "const ae=Math.floor((Z-P)/120),nf=hasVisibleNoahAura(t)?Math.floor((Z-P)/33):ae;if(Xg&&nf!==ud){ud=nf;const pe=Xg,de=pe.getContext(\"2d\");de.clearRect(0,0,pe.width,pe.height),dd&&(drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76,{dir:Yg}),Ui(de,dd,dd.weapon||dd.shield?\"ready\":\"walk\",Yg,ae,pe.width/2,pe.height*.76,1.5),drawNoahCanvasAura(de,pe.width/2,pe.height*.76,t,(Z-P)/1e3,.76,{dir:Yg,side:\"front\"}))}"
     },
     {
       "id": "main-83",
@@ -507,8 +507,8 @@
     {
       "id": "main-84",
       "find": "l&&Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2)",
-      "replace": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2))",
-      "marker": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2))"
+      "replace": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95,{dir:r}),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2),drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95,{dir:r,side:\"front\"}))",
+      "marker": "l&&(drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95,{dir:r}),Ui(m,l,\"idle\",r,Math.floor(E/(l.custom?l.body.action(\"idle\").delay:120)),h.width/2,h.height-30,l.custom?1.5:2),drawNoahCanvasAura(m,h.width/2,h.height-30,st(a),E/1e3,.95,{dir:r,side:\"front\"}))"
     },
     {
       "id": "main-85",
