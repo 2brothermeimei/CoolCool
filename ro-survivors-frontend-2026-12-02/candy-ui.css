@@ -75,6 +75,23 @@
   --candy-input-bg: #ffffff;
   --candy-input-disabled: #f6eef4;
   --candy-switch-off: #dec8e8;
+  /* 階段 3 擴充輔助色（全部集中於此，下方規則一律引用變數） */
+  --candy-rose-soft: #fdebf0;
+  --candy-rose-line: #e4a5b8;
+  --candy-violet-glow: rgb(130 89 189 / 28%);
+  --candy-pink-glow: rgb(226 100 154 / 30%);
+  --candy-radar-total: rgb(226 100 154 / 22%);
+  --candy-radar-base: rgb(130 89 189 / 28%);
+  --candy-gold-soft: #fff8e6;
+  --candy-gold-deep: #f8de9d;
+  --candy-gold-line: #e0b861;
+  --candy-gold-ink: #8f5b12;
+  --candy-tree-t0: #fdf2ec;
+  --candy-tree-t1: #fceef4;
+  --candy-tree-t2: #f1ecfb;
+  --candy-banner-shade: rgb(62 34 86 / 68%);
+  --candy-name-stroke: rgb(62 34 86 / 88%);
+  --candy-chat-disabled: rgb(246 238 244 / 88%);
 
   /* === 覆蓋原介面 --ro-* 變數 === */
   --ro-blue-1: #b58fe6;
@@ -750,4 +767,927 @@ body:has(> main #pair-code) #status.info {
 :root[data-game-mode].phone-ui .phone-account::before {
   background: url("./assets/icons/job_noah.png") center/contain no-repeat;
   image-rendering: pixelated;
+}
+
+
+/* ================================================================
+   階段 3：選單和視窗
+   範圍：選角、建立角色、角色面板七分頁、選項、好友、交易、查看玩家、
+        14 種 NPC 視窗、遠征選單與難度視窗、廣場上方按鈕／地點牌／
+        NPC 名牌／互動提示／聊天框。
+   ================================================================ */
+
+/* --- 1. 選角、頭像列、建立角色與預覽框 --- */
+:root[data-game-mode] #pb-portrait,
+:root[data-game-mode] .pb-tile {
+  background: radial-gradient(circle at 50% 35%, var(--candy-cream), var(--candy-surface-2) 68%, var(--candy-lilac-top));
+  border-color: var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] #pb-portrait:hover,
+:root[data-game-mode] .pb-tile:hover {
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-glow), 0 4px 12px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .pb-tile.active {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 3px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .pb-edit {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+  box-shadow: 0 2px 5px var(--candy-shadow-ink);
+}
+
+:root[data-game-mode] .pb-name {
+  color: var(--candy-ink);
+  text-shadow: none;
+  border-color: var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .pb-name small {
+  color: var(--candy-muted);
+  font-weight: 700;
+}
+
+:root[data-game-mode] .slot {
+  background: linear-gradient(180deg, var(--candy-surface-2), var(--candy-cream) 72%);
+  border-color: var(--candy-edge-outer);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .slot::after {
+  background: radial-gradient(closest-side, var(--candy-shadow-soft), transparent);
+}
+
+:root[data-game-mode] .slot:hover {
+  border-color: var(--candy-edge);
+  box-shadow: 0 0 0 2px var(--candy-violet-glow), 0 6px 16px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .slot.selected {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-cream) 76%);
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 3px var(--candy-pink-glow), 0 8px 18px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .slot.empty {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--candy-cream),
+    var(--candy-cream) 10px,
+    var(--candy-surface-2) 10px,
+    var(--candy-surface-2) 20px
+  );
+  border-color: var(--candy-slot-border);
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] .slot.empty:hover {
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #cc-preview,
+:root[data-game-mode] #cp-avatar,
+:root[data-game-mode] #st-preview {
+  background: radial-gradient(circle at 50% 35%, var(--candy-cream), var(--candy-surface-2) 65%, var(--candy-lilac-top));
+  border-color: var(--candy-slot-border);
+  box-shadow: inset 0 0 18px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] #cc-preview::before,
+:root[data-game-mode] #cp-avatar::before,
+:root[data-game-mode] #st-preview::before {
+  background: radial-gradient(closest-side, var(--candy-shadow-ink), transparent);
+}
+
+/* --- 2. 角色面板七分頁（裝備／背包／卡片／寵物／外觀／狀態／職業） --- */
+:root[data-game-mode] #cp-points,
+:root[data-game-mode] #cp-stat-points {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] #cp-points.none,
+:root[data-game-mode] #cp-stat-points.none {
+  color: var(--candy-muted);
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .equip-slot:hover,
+:root[data-game-mode] .equip-slot.sel {
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .equip-slot.sel {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode] .equip-slot .ico:empty {
+  background: var(--candy-surface);
+  border-color: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .cos-cell .cos-mark {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] .cp-reset-row {
+  background: linear-gradient(180deg, transparent, var(--candy-cream) 28%);
+}
+
+/* 狀態分頁：雷達圖、素質加減按鈕、衍生屬性高亮 */
+:root[data-game-mode] #cp-radar {
+  border-bottom-color: var(--candy-line);
+}
+
+:root[data-game-mode] .radar .ring {
+  stroke: var(--candy-line);
+}
+
+:root[data-game-mode] .radar .ring.outer {
+  fill: var(--candy-surface);
+  stroke: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .radar .spoke {
+  stroke: var(--candy-line);
+}
+
+:root[data-game-mode] .radar .total {
+  fill: var(--candy-radar-total);
+  stroke: var(--candy-heart);
+}
+
+:root[data-game-mode] .radar .base {
+  fill: var(--candy-radar-base);
+  stroke: var(--candy-violet);
+}
+
+:root[data-game-mode] .radar .bon {
+  fill: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .radar .lbl {
+  fill: var(--candy-ink);
+}
+
+:root[data-game-mode] .radar .val {
+  fill: var(--candy-muted);
+}
+
+:root[data-game-mode] .prim-row {
+  border-bottom-color: var(--candy-line);
+}
+
+:root[data-game-mode] .prim-bonus,
+:root[data-game-mode] .status-left b {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .prim-btn {
+  color: var(--candy-ink);
+  border-color: var(--candy-btn-edge);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  box-shadow: 0 2px 0 var(--candy-btn-shadow);
+}
+
+:root[data-game-mode] .prim-btn[data-d="1"] {
+  color: var(--candy-white);
+  border-color: var(--candy-violet-deep);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  box-shadow: 0 2px 0 var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .prim-btn:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+:root[data-game-mode] #cp-derived .hit.up {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode] #cp-derived b.hit.up {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] #cp-derived .hit.down {
+  background: var(--candy-rose-soft);
+}
+
+:root[data-game-mode] #cp-derived b.hit.down {
+  color: var(--candy-rose);
+}
+
+/* 職業／天賦分頁 */
+:root[data-game-mode] .tree-col {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .tree-col.t0 {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-tree-t0));
+}
+
+:root[data-game-mode] .tree-col.t1 {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-tree-t1));
+}
+
+:root[data-game-mode] .tree-col.t2 {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-tree-t2));
+}
+
+:root[data-game-mode] .tree-head {
+  background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac));
+  color: var(--candy-ink);
+  text-shadow: none;
+  border-bottom-color: var(--candy-edge-title);
+}
+
+:root[data-game-mode] .tree-head .pts {
+  color: var(--candy-ink);
+  background: var(--candy-white-soft);
+}
+
+:root[data-game-mode] .tree-head .spec-tag {
+  background: var(--candy-white);
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .tree-col.off-spec[class] {
+  background: var(--candy-input-disabled);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .tree-col.off-spec .tree-head {
+  background: linear-gradient(180deg, var(--candy-surface-2), var(--candy-line));
+  color: var(--candy-muted);
+  text-shadow: none;
+  border-bottom-color: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .tree-col.off-spec .tree-head .pts {
+  color: var(--candy-muted);
+  background: var(--candy-white-hi);
+}
+
+:root[data-game-mode] .talent.can,
+:root[data-game-mode] .talent.some {
+  border-color: var(--candy-edge);
+  box-shadow: 0 0 6px var(--candy-violet-glow);
+}
+
+:root[data-game-mode] .talent.maxed {
+  border-color: var(--candy-pink-edge);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  box-shadow: 0 0 8px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .talent.some .rank,
+:root[data-game-mode] .talent.can .rank {
+  color: var(--candy-violet-deep);
+  border-color: var(--candy-edge);
+}
+
+:root[data-game-mode] .talent.maxed .rank {
+  color: var(--candy-white);
+  background: var(--candy-violet);
+  border-color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .talent.picked {
+  box-shadow: 0 0 0 3px var(--candy-focus-ring);
+}
+
+:root[data-game-mode] .talent.inactive {
+  border-color: var(--candy-rose);
+}
+
+:root[data-game-mode] .talent.inactive .wpn-tag {
+  color: var(--candy-rose);
+  border-color: var(--candy-rose);
+}
+
+:root[data-game-mode] .tree-job.active {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .tree-soon {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-surface-2));
+  border-color: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .tree-tabs {
+  background: var(--candy-surface-2);
+  box-shadow: inset 0 1px 3px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .tree-tab {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] .tree-tab.active {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  text-shadow: none;
+  box-shadow: 0 2px 4px var(--candy-shadow-soft), inset 0 1px 0 var(--candy-white-soft);
+}
+
+/* --- 3. 選項、好友、交易、查看玩家 --- */
+:root[data-game-mode] .opt-row,
+:root[data-game-mode] .opt-keys {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .fr-badge {
+  background: var(--candy-rose);
+  border-color: var(--candy-cream);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] #fr-form input:focus,
+:root[data-game-mode] #tr-input:focus {
+  border-color: var(--candy-violet);
+  box-shadow: 0 0 0 3px var(--candy-focus-ring);
+}
+
+:root[data-game-mode] .fr-aff-bar {
+  background: var(--candy-bar-track-top);
+  border-color: var(--candy-bar-track-border);
+}
+
+:root[data-game-mode] .fr-aff-bar i {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-heart));
+}
+
+:root[data-game-mode] .fr-msg.err,
+:root[data-game-mode] .tr-balance.off,
+:root[data-game-mode] #ins-job-detail .req,
+:root[data-game-mode] .mb-note .err {
+  color: var(--candy-rose);
+}
+
+:root[data-game-mode] .tr-side,
+:root[data-game-mode] .tr-log,
+:root[data-game-mode] #tr-kafra {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .tr-badge.lock {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] #ins-job-detail .next {
+  color: var(--candy-violet-deep);
+}
+
+/* --- 4. NPC 視窗（鐵匠／商人／珠寶商／事蹟／信箱／圖書館／塔之守護者／節慶） --- */
+:root[data-game-mode] .cand:hover,
+:root[data-game-mode] .cand.sel,
+:root[data-game-mode] .sock-card:hover {
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .cand.sel,
+:root[data-game-mode] .ref-ore.sel {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .bon-list {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .ref-warn,
+:root[data-game-mode] .ref-result.fail,
+:root[data-game-mode] .ref-ladder span.risk b {
+  color: var(--candy-rose);
+}
+
+:root[data-game-mode] .shop-cell.picked {
+  box-shadow: 0 0 0 2px var(--candy-white), 0 0 0 4px var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .shop-cell.picked::before {
+  background: var(--candy-violet);
+  color: var(--candy-white);
+  box-shadow: 0 0 0 2px var(--candy-white);
+}
+
+:root[data-game-mode] .sock {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .sock.filled {
+  background: var(--candy-cream);
+}
+
+:root[data-game-mode] .sock.sel {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .sock-overlay {
+  background: var(--candy-scrim);
+}
+
+:root[data-game-mode] .chr-perk,
+:root[data-game-mode] .chr-ach {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .chr-ach.done {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .chr-ach.done .chr-check {
+  background: var(--candy-violet);
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] .chr-bar {
+  background: var(--candy-bar-track-top);
+  border-color: var(--candy-bar-track-border);
+}
+
+:root[data-game-mode] .chr-bar span {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-exp-end));
+}
+
+:root[data-game-mode] .chr-new {
+  background: linear-gradient(135deg, var(--candy-rose-top), var(--candy-heart));
+}
+
+:root[data-game-mode] .mb-tag {
+  background: var(--candy-violet);
+  color: var(--candy-white);
+}
+
+/* 圖書館員 (#wiki) */
+:root[data-game-mode] #wiki .wk-group {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] #wk-nav button {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-surface-2));
+  border-color: var(--candy-line);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #wk-nav button:hover {
+  border-color: var(--candy-edge);
+  background: linear-gradient(180deg, var(--candy-btn-hover-top), var(--candy-btn-hover-bottom));
+}
+
+:root[data-game-mode] #wk-nav .sel {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+  box-shadow: 0 2px 6px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] #wk-detail .wk-directory h3,
+:root[data-game-mode] #wk-detail .wk-heading {
+  background: linear-gradient(90deg, var(--candy-lilac-top), var(--candy-surface-2));
+  color: var(--candy-ink);
+  border-color: var(--candy-edge-outer);
+}
+
+:root[data-game-mode] #wk-detail .wk-directory h3::before {
+  background: var(--candy-heart);
+}
+
+:root[data-game-mode] #wk-detail .wk-directory button {
+  border-color: var(--candy-line);
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #wk-detail .wk-directory button:hover {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #wk-detail .wk-directory i {
+  color: var(--candy-edge);
+}
+
+:root[data-game-mode] #wk-detail .wk-ask {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-gold-soft));
+  border-color: var(--candy-gold-line);
+}
+
+:root[data-game-mode] #wk-detail .wk-jump,
+:root[data-game-mode] #wk-detail .wk-filters button {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-slot-border);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #wk-detail .wk-jump:hover,
+:root[data-game-mode] #wk-detail .wk-filters button:hover {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] #wk-detail .wk-filters button[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #wk-detail .wk-fold summary,
+:root[data-game-mode] #wk-detail .wk-result em,
+:root[data-game-mode] #wk-detail .wk-gear .wk-jump {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] #wk-detail .wk-creature-head span {
+  background: radial-gradient(circle at 50% 40%, var(--candy-cream), var(--candy-surface-2) 70%, var(--candy-lilac-top));
+  border-color: var(--candy-slot-border);
+}
+
+/* 塔之守護者 (.tk-*) */
+:root[data-game-mode] .tk-tile,
+:root[data-game-mode] .tk-up,
+:root[data-game-mode] .tk-lrow {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-surface-2));
+  border-color: var(--candy-line);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .tk-tile.sel,
+:root[data-game-mode] .tk-up.on {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-surface-2));
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .tk-up.maxed {
+  background: linear-gradient(180deg, var(--candy-gold-soft), var(--candy-gold-deep));
+  border-color: var(--candy-gold-line);
+}
+
+:root[data-game-mode] .tk-maxed {
+  color: var(--candy-gold-ink);
+}
+
+:root[data-game-mode] .tk-rank-badge {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  color: var(--candy-white);
+}
+
+:root[data-game-mode] .tk-up:not(.on) .tk-rank-badge {
+  background: var(--candy-switch-off);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .tk-buy,
+:root[data-game-mode] .tk-go {
+  color: var(--candy-ink);
+  border-color: var(--candy-btn-edge);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  box-shadow: 0 2px 0 var(--candy-btn-shadow);
+}
+
+:root[data-game-mode] .tk-buy.primary,
+:root[data-game-mode] .tk-go.primary {
+  color: var(--candy-white);
+  border-color: var(--candy-violet-deep);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  box-shadow: 0 2px 0 var(--candy-violet-deep);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+}
+
+:root[data-game-mode] .tk-ljob {
+  background: var(--candy-cream);
+  box-shadow: 0 1px 3px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .tk-ljob:hover {
+  border-color: var(--candy-edge);
+}
+
+:root[data-game-mode] .tk-ljob.active {
+  border-color: var(--candy-pink-edge);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .tk-slot {
+  border-color: var(--candy-slot-border);
+  background: var(--candy-surface);
+}
+
+:root[data-game-mode] .tk-bar i {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-exp-end));
+}
+
+/* 節慶視窗 (#festival) */
+:root[data-game-mode] .fe-x,
+:root[data-game-mode] .fe-bar,
+:root[data-game-mode] .fe-slot {
+  background: var(--candy-cream);
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .fe-reel {
+  background: linear-gradient(90deg, var(--candy-surface-2), var(--candy-cream) 30%, var(--candy-cream) 70%, var(--candy-surface-2));
+}
+
+:root[data-game-mode] .fe-reel::after {
+  border-color: var(--candy-edge);
+}
+
+:root[data-game-mode] .fe-reveal {
+  background: var(--candy-picker-in);
+}
+
+/* --- 5. 遠征選單 (#stages) 與難度視窗 (#difficulty) --- */
+:root[data-game-mode] .stg-card {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-surface-2));
+  border-color: var(--candy-edge-outer);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .stg-card:hover {
+  border-color: var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .stg-card.sel {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .stg-card.locked,
+:root[data-game-mode] .stg-card.soon {
+  background: linear-gradient(180deg, var(--candy-input-disabled), var(--candy-surface-2));
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .stg-face,
+:root[data-game-mode] .stg-boss-face {
+  background: radial-gradient(circle at 50% 45%, var(--candy-cream), var(--candy-surface-2) 68%, var(--candy-lilac-top));
+  border-color: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .stg-card.open .stg-state,
+:root[data-game-mode] .stg-banner-state.open {
+  color: var(--candy-violet-deep);
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-cream);
+}
+
+:root[data-game-mode] .stg-card.locked .stg-state,
+:root[data-game-mode] .stg-banner-state.locked {
+  color: var(--candy-rose);
+  border-color: var(--candy-rose-line);
+  background: var(--candy-rose-soft);
+}
+
+:root[data-game-mode] .stg-banner {
+  background-color: var(--candy-lilac-top);
+  border-color: var(--candy-edge-outer);
+}
+
+:root[data-game-mode] .stg-banner::after {
+  background: linear-gradient(180deg, transparent 35%, var(--candy-banner-shade));
+}
+
+:root[data-game-mode] .diff-check .diff-need,
+:root[data-game-mode] .diff-gs .gs-bad {
+  color: var(--candy-rose);
+}
+
+/* --- 6. 廣場上方按鈕、地點牌、NPC 名牌、互動提示、聊天框 --- */
+:root[data-game-mode] #lobby-actions .ro-btn {
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), 0 4px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] #lobby-actions kbd,
+:root[data-game-mode] #lobby-prompt kbd {
+  background: var(--candy-cream);
+  color: var(--candy-violet-deep);
+  border-color: var(--candy-slot-border);
+  box-shadow: 0 1px 0 var(--candy-btn-shadow);
+}
+
+:root[data-game-mode] #lobby-place {
+  background: linear-gradient(180deg, var(--candy-hud-top), var(--candy-hud-bottom));
+  border-color: var(--candy-edge);
+  border-radius: 14px;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 14px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] #lobby-place b {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #lobby-place small {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode] .lobby-name {
+  text-shadow:
+    1px 1px 0 var(--candy-name-stroke),
+    -1px -1px 0 var(--candy-name-stroke),
+    1px -1px 0 var(--candy-name-stroke),
+    -1px 1px 0 var(--candy-name-stroke);
+}
+
+:root[data-game-mode] .lobby-name.npc {
+  color: var(--candy-ink);
+  text-shadow: none;
+  background: linear-gradient(180deg, var(--candy-hud-top), var(--candy-hud-bottom));
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] #lobby-prompt {
+  background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac));
+  border: 2px solid var(--candy-edge);
+  border-radius: 14px;
+  color: var(--candy-ink);
+  text-shadow: none;
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 6px 16px var(--candy-shadow-ink);
+}
+
+:root[data-game-mode] .chat-tab {
+  background: var(--candy-hud-top);
+  border-color: var(--candy-edge-outer);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] .chat-tab.on.general,
+:root[data-game-mode] .chat-ch.general {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+  text-shadow: none;
+}
+
+:root[data-game-mode] .chat-line.general .chat-tag {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode] .chat-tab.on.local,
+:root[data-game-mode] .chat-ch.local {
+  background: linear-gradient(180deg, var(--candy-edge), var(--candy-muted));
+  border-color: var(--candy-ink);
+  color: var(--candy-white);
+  text-shadow: none;
+}
+
+:root[data-game-mode] #chat-log,
+:root[data-game-mode] #chat-emote,
+:root[data-game-mode] .chat-size,
+:root[data-game-mode] .chat-bubble {
+  background: var(--candy-hud-top);
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #chat-input {
+  background: var(--candy-input-bg);
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode] #chat-input:focus {
+  border-color: var(--candy-violet);
+  box-shadow: 0 0 0 3px var(--candy-focus-ring);
+}
+
+:root[data-game-mode] #chat-input:disabled {
+  background: var(--candy-chat-disabled);
+  border-color: var(--candy-slot-border);
+  color: var(--candy-muted);
+}
+
+/* 焦點與停用狀態強化（階段 3 元件） */
+:root[data-game-mode] .slot:focus-visible,
+:root[data-game-mode] .stg-card:focus-visible,
+:root[data-game-mode] #wk-nav button:focus-visible,
+:root[data-game-mode] .tk-tile:focus-visible,
+:root[data-game-mode] .tk-buy:focus-visible,
+:root[data-game-mode] .tk-go:focus-visible,
+:root[data-game-mode] .chat-tab:focus-visible,
+:root[data-game-mode] .prim-btn:focus-visible,
+:root[data-game-mode] .tree-tab:focus-visible {
+  outline: 2px solid var(--candy-violet);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--candy-focus-ring);
+}
+
+/* --- 階段 3 交付前自我挑錯精修（3 項最不像糖果王國＋手機地點牌對比修正） --- */
+
+/* 挑錯 #1：天賦樹 SVG 連線與箭頭由 RO 灰藍改為糖果薰衣草紫 */
+:root[data-game-mode] .tree-col svg line,
+:root[data-game-mode] .tree-col svg path,
+:root[data-game-mode] .tree-col svg polyline {
+  stroke: var(--candy-slot-border);
+}
+
+:root[data-game-mode] .tree-col svg polygon {
+  fill: var(--candy-slot-border);
+}
+
+/* 挑錯 #2：外觀／背包／商人道具格由 RO 冷藍底與藍選中框改為奶油格＋草莓粉選中框（保留品質色 q1–q5） */
+:root[data-game-mode] .item-cell:not(.q1):not(.q2):not(.q3):not(.q4):not(.q5) {
+  background: linear-gradient(180deg, var(--candy-slot-top), var(--candy-slot-bottom));
+  border-color: var(--candy-line);
+}
+
+:root[data-game-mode] .item-cell.rare {
+  background: linear-gradient(180deg, var(--candy-surface-2), var(--candy-lilac-top));
+  border-color: var(--candy-edge);
+}
+
+:root[data-game-mode] .item-cell:hover,
+:root[data-game-mode] .item-cell.sel {
+  border-color: var(--candy-pink-edge);
+}
+
+:root[data-game-mode] .item-cell.sel {
+  box-shadow: 0 0 0 2px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .item-cell.sel:is(.q1, .q2, .q3, .q4, .q5) {
+  box-shadow: inset 0 0 8px var(--qg), 0 0 0 3px var(--candy-pink-glow);
+}
+
+:root[data-game-mode] .item-cell.equipped::after {
+  background: var(--candy-violet);
+  color: var(--candy-white);
+}
+
+/* 挑錯 #3：聊天框未登入停用欄與頻道膠囊改為清晰糖果奶油卡片，不再灰暗糊在廣場地磚上 */
+:root[data-game-mode] #lobby-chat.open #chat-log,
+:root[data-game-mode].touch #lobby-chat #chat-log,
+:root[data-game-mode].touch #lobby-chat.open #chat-log,
+:root[data-game-mode].touch #lobby-chat.typing #chat-log {
+  background: var(--candy-hud-top);
+}
+
+:root[data-game-mode] #chat-input:disabled {
+  background: var(--candy-hud-top);
+  border-color: var(--candy-edge);
+  color: var(--candy-muted);
+  box-shadow: 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode] .chat-ch:disabled {
+  opacity: 0.78;
+  filter: none;
+  background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac));
+  border-color: var(--candy-edge);
+  color: var(--candy-ink);
+  text-shadow: none;
+}
+
+/* 實機修正：手機版廣場左上角地點牌覆蓋原本深藍底，確保奶油紙卡配深紫字高對比 */
+:root[data-game-mode].phone-ui body:not(.in-south-gate-town) #lobby-place {
+  background: linear-gradient(180deg, var(--candy-hud-top), var(--candy-hud-bottom));
+  border: 1.5px solid var(--candy-edge);
+  color: var(--candy-ink);
+  box-shadow: 0 0 0 2px var(--candy-white-soft), 0 4px 12px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode].phone-ui #lobby-place > .phone-icon {
+  color: var(--candy-violet);
+}
+
+:root[data-game-mode].phone-ui #lobby-place b {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #lobby-place small {
+  color: var(--candy-muted);
 }
