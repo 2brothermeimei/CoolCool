@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Pack first-job bare and sword previews without modifying the live EA assets."""
+from io import BytesIO
 import json
 from pathlib import Path
+import subprocess
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -58,7 +60,16 @@ SWORD_WALK = [
 def read_strip(action, direction, pitch, centers, source=SRC):
     nx, ny = (3, 1) if action == "idle" else (4, 2)
     name = DIRECTIONS[direction]
-    im = Image.open(source / f"{action}_{name}.png").convert("RGBA")
+    path = source / f"{action}_{name}.png"
+    if action == "walk" and source.name == "sword":
+        # Bake the arm rig before downsampling. The wider cells leave room
+        # for the blade to swing; the original art stays untouched.
+        rig = ROOT / "scripts/chrono-walker-sword-motion.mjs"
+        strip = subprocess.check_output(["node", rig, path, name, str(pitch), json.dumps(centers)])
+        im = Image.open(BytesIO(strip)).convert("RGBA")
+        centers = [pitch] * len(centers)
+    else:
+        im = Image.open(path).convert("RGBA")
     scale = 74 / pitch
     frames = []
     for n in range(nx * ny):
@@ -80,6 +91,9 @@ def read_strip(action, direction, pitch, centers, source=SRC):
             if box[0] < center - pad or box[2] > center + pad:
                 raise ValueError(f"{tag}: outside the idle crop")
             box = (center - pad, box[1], center + pad, box[3])
+        elif action == "walk" and source.name == "sword":
+            # Keep the head and feet on a fixed pixel grid as the tip moves.
+            box = (0, box[1], tile.width, box[3])
         tile = tile.crop(box)
         size = tuple(round(dim * scale) for dim in tile.size)
         pixels = np.array(tile.resize(size, Image.Resampling.LANCZOS))

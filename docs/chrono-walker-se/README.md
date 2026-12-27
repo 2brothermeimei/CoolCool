@@ -27,11 +27,13 @@
 
 ![持劍八方向走路](sword/walk-8dir-1x.gif)
 
-[出征場景逐向預覽](sword/walk-scene.gif) · [放大四倍](sword/walk-8dir-4x.gif) · [逐格核對 64 個姿勢](sword/walk-frames.png)
+[出征場景逐向預覽](sword/walk-scene.gif) · [半速對照，左舊右新](sword/walk-wrist-review.gif) · [放大四倍](sword/walk-8dir-4x.gif) · [逐格核對 64 個姿勢](sword/walk-frames.png)
 
 每個方向獨立繪製八格。正面看雙腳各自在身體一側換步。朝西看近側空手擺動，西北看劍刃和柄尾分別從身體兩側露出。朝東看近側握劍爪，藍柄止於拳背邊緣。
 
 八方向並排版使用圖集原速，每格 95 ms。遊戲會另外調整播放速度。本次持劍測試角色的播放倍率約 1.66，走一輪約 0.46 秒。場景版將瀏覽器固定位置的逐格截圖按這個速度串接，每個方向走兩輪，方便檢查角色輪廓。地面保持靜止。
+
+半速對照每格 190 ms。左邊是修正前的 [8e6e0b4](https://github.com/AdultCornSoup/ACS-R/commit/8e6e0b41e74ec183fdbcab258e69d3ae2d00a35f)，右邊是手腕帶動劍身的版本。以調色盤還原後最外側藍色劍尖相對腳底的高度計算，正面八格的高低差由 1 px 增至 6 px。八方向高低差在 6 到 9 px 之間。
 
 ## 右下持劍試作
 
@@ -50,7 +52,7 @@
 
 - 普攻從近側肩旁舉劍，屈肘轉身讓劍尖越過胸前，重心再壓向前腳，劍刃斜落至右下。原本的刺擊保留成備案，可看[原尺寸](sword/alternates/thrust-1x.gif)或[四倍預覽](sword/alternates/thrust-4x.gif)。試作圖集只載入斜劈。
 - 施法開頭看向懷錶，右爪把劍平舉再斜抬。第 4 格劍尖朝上，左爪同時向外推出，接著沿斜線落劍回到身側。保留原本首尾兩格，起手和收勢能接回原動作。
-- 這次只更換持劍圖集的 9 幀。走路、待機、空手動作與技能判定維持原樣。
+- 走路修正保留斜劈、持劍施法、待機、空手動作與技能判定。
 
 ## 尺寸與場景檢查
 
@@ -62,17 +64,17 @@
 
 ## 重現
 
-從儲存庫根目錄執行。製作環境使用 Pillow 13.0.0、NumPy 2.3.5，瀏覽器測試使用 Playwright 與 Chromium。若需指定瀏覽器，可設定 CHROME_PATH。
+從儲存庫根目錄執行。製作環境使用 Pillow 13.0.0、NumPy 2.3.5 和 Node.js。持劍步行打包使用專案已有的 pngjs，瀏覽器測試使用 Playwright 與 Chromium。若需指定瀏覽器，可設定 CHROME_PATH。
 
 ```sh
 python3 scripts/build-chrono-walker-sprites.py
-node --test tests/standalone-chrono-walker.test.mjs tests/standalone-noah.test.mjs
+node --test tests/chrono-walker-sword-motion.test.mjs tests/standalone-chrono-walker.test.mjs tests/standalone-noah.test.mjs
 mkdir -p test-results/chrono-se
 CHRONO_SE_PILOT=frames CHRONO_CAPTURE=test-results/chrono-se node tests/chrono-walker-browser.mjs
 CHRONO_SE_PILOT=smoke node tests/chrono-walker-browser.mjs
 ```
 
-腳本只將圖集與預覽寫入本目錄。測試時由 Playwright 載入空手和持劍各三個試作檔。未設定 CHRONO_SE_PILOT 時使用原有遊戲素材。
+腳本只將圖集與預覽寫入本目錄。場景版和半速對照是本輪驗收紀錄，重新打包時會保留。測試時由 Playwright 載入空手和持劍各三個試作檔。未設定 CHRONO_SE_PILOT 時使用原有遊戲素材。
 
 ## 尚未繪製的新版動作條
 
