@@ -7,6 +7,11 @@ Rows of the source: front (south), back (north), facing left (west),
 facing right (east). Each row has six idle frames. The source already has a
 transparent background; any leftover near-white pixels connected to a frame's
 border are flood-filled away so the dog's cream fur is kept.
+
+Note: this makes the first, near-black outlined look. The sheet now in the game is
+the plush style of assets-src/lili/standing.png (the four approved poses, one art
+pixel per pixel), so running this script again would bring the old look back.
+Use scripts/plush-style/plush.py instead, see docs/plush-art-style.md.
 """
 import json, sys
 from collections import deque

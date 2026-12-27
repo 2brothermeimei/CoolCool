@@ -1,6 +1,6 @@
 # 糖果王國設定集
 
-糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42 和現有程式，只收已經做出來的東西。
+糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57、#60、#61 和現有程式，只收已經做出來的東西。
 
 - 新增或修改糖果王國內容時，請在同一個 PR 更新這份文件。
 - 沒列在這裡的內容，不代表可以刪除或替換，請先確認。
@@ -18,25 +18,60 @@
 | 武器與外觀 | 二弟的閻魔刀、無形 |
 | 道具 | 力力的祝福、力力的禮物、兔二弟寵物蛋 |
 | 稱號 | 二弟認可的BRO |
-| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」 |
+| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」、朕的糖果罐 |
+| 只在小遊戲中出現 | 刁民糖（朕的糖果罐） |
 | 挑戰與關卡 | 二弟的試煉、地獄試煉、消滅月餅怪大作戰 |
-| 地圖 | 月糖森林（`mooncake_grove`） |
+| 地圖 | 主城廣場（`prontera_plaza`）、月糖森林（`mooncake_grove`） |
 
 ## 畫風（重要）
 
 所有糖果王國的新素材都以**月糖森林**和**諾亞**為標準。畫新東西前，先打開這兩份素材對照。
 
 - 月糖森林：[mooncake_scene.webp](assets-src/mooncake/mooncake_scene.webp)
+- 街道與城鎮：[六個時段的街道參照](#街道與城鎮的畫風)
 - 諾亞：[body_noah_bag_m.png](ro-survivors-frontend-2026-12-02/assets/parts/body_noah_bag_m.png)（要搭配同名的 `.pal.png` 調色盤看）、[職業圖示](ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png)
+
+**製作方法**：改畫風、套用到整份圖集、給繪圖 AI 的指令範本，都在[絨毛畫風教學](docs/plush-art-style.md)。
+
+**場景與建築**：審美觀念、格局規則、用色和檢查表，都在[場景美術教學](docs/candy-scene-style.md)。
 
 從這兩份素材整理出的重點：
 
 - **質感**：細緻像素畫。圓潤、柔軟、蓬鬆，像絨毛玩偶。
-- **輪廓**：用深玫瑰色（約 `#a54d68`）描邊，避免純黑和尖銳的線條。
+- **輪廓**：用角色主色的深色版描邊，避免純黑和尖銳的線條。粉紅角色用深玫瑰色（約 `#a54d68`），力力用深靛藍（`#2b2963`），月餅怪用焦糖棕（`#8a5522`）。
 - **角色與道具**：粉紅（約 `#f8b1bb`）配奶油白（約 `#fae2d7`），金色只當點綴。
 - **場景**：藍紫色草地（約 `#5c7ea1`、`#9394bc`）配粉紫樹叢，像夜晚的童話森林。粉紅主角站在上面會很顯眼。
 - **常用元素**：愛心、櫻花、蝴蝶結、蕾絲、棒棒糖、蘑菇、星星、微光。
 - **表情**：可愛但淡定，例如諾亞和兔二弟的瞇眼。
+
+### 街道與城鎮的畫風
+
+甜蜜之地的街道以下面六張圖為準，主城、建築和城鎮小物件都照這個風格畫。[主城廣場](#主城廣場)是第一個照這個風格做的地圖。
+
+六張圖是同一條街、同一個角度，只有天空、光線和燈光不同。色碼是從圖上取樣的中位數，對色調用，不必逐點照抄。
+
+| 時段 | 天空上方 | 天空下方 | 石板路 | 紫屋頂 | 粉屋頂 | 石牆 | 草木 | 木門 |
+|---|---|---|---|---|---|---|---|---|
+| [黎明前](assets-src/candy-street/pre-dawn.webp) | `#4a6ac9` | `#f2a9e2` | `#bda7e7` | `#b69ef1` | `#e2a6dc` | `#ecd0de` | `#809197` | `#cb99a1` |
+| [早晨](assets-src/candy-street/morning.webp) | `#f58fbd` | `#fdbbd4` | `#e1bedb` | `#c9a7f1` | `#f2add6` | `#fadfd8` | `#8e9c84` | `#d9a194` |
+| [上午](assets-src/candy-street/late-morning.webp) | `#be93e6` | `#fcbad8` | `#ddbcdd` | `#c6a7f2` | `#f0acd8` | `#f9ded9` | `#8b9a86` | `#daa094` |
+| [正午](assets-src/candy-street/noon.webp) | `#ccaefa` | `#e5c8fc` | `#d1b9f0` | `#ceb1fb` | `#f8b9e7` | `#fbe4e5` | `#93a58d` | `#daa89f` |
+| [下午](assets-src/candy-street/afternoon.webp) | `#6797f0` | `#cfb5f9` | `#c4aad9` | `#bca2f2` | `#eca7d3` | `#f8dad3` | `#859680` | `#dda08d` |
+| [夜晚](assets-src/candy-street/night.webp) | `#2c3ea8` | `#5d74de` | `#ae9ee8` | `#ab98f3` | `#daa0de` | `#e6cbe5` | `#798999` | `#c394a4` |
+
+- **整體色調**：粉、紫、奶油白為主，藍色和綠色是配角，木頭與燈光用暖色。
+- **建築**：圓潤厚實的瓦片屋頂、奶油色石牆、拱形木門和拱窗。每棟用不同的屋頂顏色區分，例如粉、紫、藍、綠。
+- **植物**：櫻花、紫藤、玫瑰、繡球花，開得茂密，成團成簇。
+- **裝飾**：蝴蝶結、愛心、兔子標誌、蕾絲、格紋。
+- **甜點藏在小地方**：例如餅乾踏石、茶點桌，不要整棟房子都變成糖果。
+- **天體**：太陽是黃寶石配水晶花瓣，月亮是粉彩水晶，星星是彩色糖果般的五角星。
+- **描邊**：用物件主色的深色版，和角色一樣避免純黑。
+
+做成遊戲素材時：
+
+- 這六張是街景透視圖，不能直接當地圖。主城要照這個風格另外做 3D 模型和貼圖，平面地圖則畫成和月糖森林相同視角的俯視圖。
+- 貼圖和底圖以**正午**的均勻光線為準，窗戶和路燈先畫成熄燈。長影子、月光和燈光不要畫死在底圖上，時段色調和發光另外疊上去。
+- 石板路要比參照圖暗一些，諾亞和其他淺色角色站上去才看得清楚。
 
 ## 角色
 
@@ -73,7 +108,7 @@
 躺在噴泉廣場的粉紅兔，自稱「朕」，把認可的人叫「BRO」。圍著白色毛領，胸前有一顆愛心。
 
 - **口頭禪**：「總有刁民想害朕！」
-- **廣場功能**：主持二弟的試煉和地獄試煉。鏡頭轉到後方時會看到他的背面。
+- **廣場功能**：主持二弟的試煉和地獄試煉，也能從他的對話進入小遊戲「朕的糖果罐」。鏡頭轉到後方時會看到他的背面。
 - **招式**：胡蘿蔔流星雨、兔兔震地波、蘿蔔飛彈連射、雷霆追擊、十字斬擊。
 
 **寵物兔二弟**　首次通過二弟的試煉後取得，設定上是「二弟分出的一道分身」。
@@ -88,6 +123,8 @@
 
 噴泉廣場的藍眼哈士奇，愛玩也愛決鬥，討厭吃月餅。
 
+- **外觀**：靛藍色毛配奶油粉臉和肚子，不穿衣服。[核准的四方向圖](assets-src/lili/standing.png)
+
 - **台詞**
   - 開始猜拳：「決鬥!!」
   - 猜拳輸給玩家：「你贏了!而我!輸了!!!」
@@ -96,7 +133,7 @@
   - 請玩家打月餅：「我不喜歡吃月餅，因為他們超派！！幫我解決他們！！！」
 - **廣場功能**：猜拳、神秘挑戰、消滅月餅怪大作戰、打開力力的禮物。
 
-來源：PR #2、#24、#36、#37　程式：[standalone-lili.js](ro-survivors-frontend-2026-12-02/standalone-lili.js)
+來源：PR #2、#24、#36、#37、#60　程式：[standalone-lili.js](ro-survivors-frontend-2026-12-02/standalone-lili.js)
 
 ### The☆Crystal兔
 
@@ -142,6 +179,73 @@
 
 來源：PR #24、#36　程式：[介面](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge.js)、[關卡與規則](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge-sim.js)、[積分榜](ro-survivors-frontend-2026-12-02/standalone-mystery-challenge-board.js)　素材：[minigames/mystery-challenge](ro-survivors-frontend-2026-12-02/minigames/mystery-challenge)
 
+### 朕的糖果罐
+
+單人的糖果合成遊戲，從兔二弟的對話選「🍬 朕的糖果罐」進入。諾亞坐在棉花糖雲上丟糖，兩顆一樣的糖碰在一起就合成下一級，一路合到戴皇冠的兔二弟。糖滿出罐口就結束。
+
+- **操作**：左右滑動瞄準、放開丟下。鍵盤用方向鍵、空白鍵、C（閻魔刀）、X（不要這顆）。
+- **合成順序**：星星糖 → 草莓軟糖 → 薄荷糖 → 蜜柑軟糖 → 汽水果凍 → 巧克力餅乾 → 愛心籃球 → 彩虹棒棒糖 → 諾亞 → 力力 → 兔二弟。兩隻兔二弟相碰會變成超新星。
+- **連鎖**：連續合成會提高倍率，8 連鎖進入「糖分爆發」，分數加倍。
+- **技能卡**：升級時三選一，共 20 張，名稱多取自諾亞、力力和兔二弟的原創技能。
+- **閻魔刀**：合成會充能，滿了可以劃一刀，斬掉沿路的糖。
+- **刁民糖**：混進罐子佔位置的搗蛋鬼，在牠旁邊合成就能趕走。
+- **局外成長**：糖晶、皇家糖果舖、任務、稱號和每日一罐，都只在這個小遊戲裡使用，不影響主遊戲數值，也不發主遊戲獎勵。
+- **排行榜**：前 10 名，上榜時可以自由登記名字（最多 12 個字）。只存在玩家自己的瀏覽器。
+
+#### 使用的素材
+
+取自現有的糖果王國素材：
+
+| 用在 | 原始素材 |
+|---|---|
+| 夜晚背景 | 月糖森林 [mooncake_scene.webp](assets-src/mooncake/mooncake_scene.webp) 的樹叢、蘑菇、棒棒糖、路燈、水晶和草地，重新拼成橫幅夜景 |
+| 諾亞（丟糖、各種動作） | [body_noah_m.png](ro-survivors-frontend-2026-12-02/assets/parts/body_noah_m.png) |
+| 兔二弟（躺著、起身、招式） | [npc_erdi.png](ro-survivors-frontend-2026-12-02/assets/sprites/npc_erdi.png)、[erdi.png](ro-survivors-frontend-2026-12-02/assets/sprites/erdi.png) |
+| 力力 | [npc_lili.png](ro-survivors-frontend-2026-12-02/assets/sprites/npc_lili.png) |
+| 閻魔刀 | [katana_art.png](assets-src/enma/katana_art.png)、[katana_icon.png](assets-src/enma/katana_icon.png) |
+| 技能卡上的諾亞 | [job_noah.png](ro-survivors-frontend-2026-12-02/assets/icons/job_noah.png) |
+| 超新星的碎裂音效 | [enma_shatter.wav](ro-survivors-frontend-2026-12-02/assets/sounds/enma_shatter.wav)（二弟的閻魔刀，轉成 MP3） |
+
+為這個小遊戲新做的素材：
+
+| 素材 | 內容 |
+|---|---|
+| 糖果 | 8 種有表情的糖果，以及諾亞、力力、兔二弟的圓滾滾版本（平靜、開心、驚訝、擠壓表情，附耳朵與皇冠） |
+| 特別的糖 | 彩虹糖、包盜賊頭巾的甘草糖「刁民糖」（得意與驚慌表情） |
+| 場景道具 | 蕾絲糖果罐、蕾絲墊、緞帶、棉花糖雲 |
+| 圖示 | 20 張技能卡圖、糖晶、禮物、胡蘿蔔、閃電、愛心、星星、花瓣等特效小圖 |
+| 標題字 | 糖霜質感的「朕的糖果罐」，直式與橫式各一：[logo1.png](assets-src/candy-jar/logo1.png)、[logo2.png](assets-src/candy-jar/logo2.png) |
+| 音樂與音效 | 由程式即時合成，沒有音檔（碎裂音效除外） |
+| 字型 | Chiron GoRound TC 的子集，SIL OFL 1.1 授權：[授權全文](ro-survivors-frontend-2026-12-02/minigames/candy-jar/FONT-LICENSE.txt) |
+
+所有圖片收在 [atlas.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/atlas.webp) 和 [scene.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/scene.webp)，用 [build-candy-jar.py](scripts/build-candy-jar.py) 可以重新產生。
+
+來源：PR #57　程式：[入口](ro-survivors-frontend-2026-12-02/standalone-candy-jar.js)、[規則](ro-survivors-frontend-2026-12-02/standalone-candy-jar-sim.js)、[畫面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-view.js)、[介面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-main.js)、[排行榜](ro-survivors-frontend-2026-12-02/standalone-candy-jar-board.js)　素材：[minigames/candy-jar](ro-survivors-frontend-2026-12-02/minigames/candy-jar)
+
+## 主城廣場
+
+整座城市的格局、分區和製作順序在[城市規劃](docs/candy-city-plan.md)。這一節只講已經完成的廣場。
+
+玩家進入遊戲後的噴泉廣場，地圖代號沿用 `prontera_plaza`。地形、建築、貼圖、碰撞和小地圖全部重做，不含 RO 場景素材。NPC 的外觀和位置沒有改。
+
+| 方位 | 內容 |
+|---|---|
+| 道路系統 | 淺色小石板鋪設的南北大道（`|x|≤13`）、東西大道（`|z|≤12`）與噴泉環道（半徑 `31～57`），兩側帶連續路緣石、交會處相通，道路全段淨空不放擺設，和紫色廣場鋪面清楚區隔 |
+| 中央 | 三層噴泉，頂端是戴皇冠的粉紅兔玩偶；外圈環道淨空，北側對稱設 2 座半徑 15 的圓形櫻花樹島（矮石圈配繡球花）與背靠樹島、面向噴泉的 2 張長椅 |
+| 北 | 大台階前對稱 1 對路燈，通往城堡前庭（兩側各 1 張面向中央的長椅與 1 棵柏樹），南北大道直抵愛心大門（目前不能進入） |
+| 西 | 東西大道經 1 對路燈、小河拱橋與跨路玫瑰拱門通往對岸；河岸內側有 1 張面向河流的長椅，對岸兩棟小屋以餅乾踏石小徑連到西側道路 |
+| 東 | 東西大道經 1 對路燈通往東側跨路玫瑰拱門；藍色茶館前方偏北處有 1 組半徑 14 以內的陽傘茶座，不伸進東西大道 |
+| 南 | 南半部保留給 NPC 活動與留白；南北大道上設可踩踏的愛心地磚，兩側分設 2 對對稱路燈，盡頭為跨路玫瑰拱門 |
+| 四周 | 八棟瓦頂小屋（都不能進入），每棟門口都有寬約 6 的餅乾踏石與石板小徑直連廣場鋪面或西側道路；籬笆只圍院子、遇門前小徑開口，繡球花沿籬笆內側、屋牆兩側與河岸成排種植 |
+
+- 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
+- **BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒，可循環。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)
+- 外觀重點：櫻花樹由亮、中、暗三層花簇組成；道路用暖奶油色小石塊，廣場用薰衣草、長春花藍、玫瑰紫三種圓石；噴泉環道有玫瑰與淡紫色環紋、蕾絲石圈；南側兩塊空地各有一朵可踩踏的櫻花地磚；屋頂有老虎窗；台階鋪玫瑰色地毯。
+- 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
+- 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
+- 遊戲把玩家限制在八角形範圍內（`main` 裡的 `inPlaza`），格局與自動檢查（[candy-plaza.test.mjs](tests/candy-plaza.test.mjs)）配合這個範圍設計：道路碰撞格全可走、出生點可達全部 17 位 NPC 與四方地標、10 盞路燈成對對稱且同側間距 ≥ 40、道具外緣距 NPC ≥ 10、總面數低於 85,000。
+- 修改格局：編輯 [build.py](scripts/candy-plaza/build.py) 的 `layout()`、`paint_ground()` 與 `walk_mask()`，再依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、scipy、opencv 和 Pillow。貼圖畫法在 [textures.py](scripts/candy-plaza/textures.py)。
+
 ## 挑戰與關卡
 
 ### 二弟的試煉
@@ -177,9 +281,11 @@
 | 中毒特殊月餅 | 紫色身體加綠色光環，體型較大 | 1 件傳說或聖物裝備 |
 | 月餅大王 | 最終頭目 | 1 件傳說或聖物裝備、1 個力力的禮物，另有 3% 機率掉隨機卡片 |
 
+外觀：奶油金的圓月餅，花邊餅皮、短手短腳、珊瑚粉腮紅，背面有「菜」字。四種敵人共用同一份圖集。[核准的八方向圖](assets-src/mooncake/standing.png)
+
 月餅大王的招式：月牙掌、圓月滾滾、滿月印（會在地上蓋出「菜」字）、流沙蛋黃砲、分你一塊（召喚月餅怪）。
 
-來源：PR #37、#38、#39　程式：[關卡](ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js)、[月餅大王](ro-survivors-frontend-2026-12-02/extensions/mooncake/king.js)
+來源：PR #37、#38、#39、#61　程式：[關卡](ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js)、[月餅大王](ro-survivors-frontend-2026-12-02/extensions/mooncake/king.js)
 
 ## 武器與道具
 

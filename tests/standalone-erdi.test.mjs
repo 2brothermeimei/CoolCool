@@ -169,11 +169,11 @@ test("the plaza dialog offers 取消 / 地獄試煉 / 確定; 取消 closes, 確
   npcs[0].onTalk();
   const d = dialogs[0];
   assert.match(d.html, /總有刁民想害朕! 如果你能通過我的考驗二弟我就承認你是個BRO!/);
-  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "🔒 地獄試煉", "確定"]);
+  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "🍬 朕的糖果罐", "🔒 地獄試煉", "確定"]);
   assert.match(d.html, /被技能擊中 6 次即失敗/);
   assert.match(d.html, /data-erdi-hell="locked"/);
   assert.equal(d.buttons[0].run, undefined);
-  d.buttons[2].run();
+  d.buttons[3].run();
   assert.equal(launched, 1);
   assert.equal(erdiPetAllowed({}, "erdi"), false, "pet effects are off while the trial runs");
   character.erdiBro = { at: 1, last: 1, clears: 1 };
@@ -193,7 +193,7 @@ test("hell trial: locked until the pet trial is cleared, then launches in hell m
     getCharacter: () => character, saveCharacter() {}, launch: () => { launched++; } });
   assert.equal(erdiHellUnlocked(character), false);
   handle.open();
-  dialogs.at(-1).buttons[1].run();                      // 🔒 地獄試煉
+  dialogs.at(-1).buttons[2].run();                      // 🔒 地獄試煉
   assert.match(dialogs.at(-1).html, /data-erdi-hell="locked"/);
   assert.match(dialogs.at(-1).html, /先通過朕的普通試煉/);
   assert.deepEqual(dialogs.at(-1).buttons.map(b => b.label), ["返回"]);
@@ -202,9 +202,9 @@ test("hell trial: locked until the pet trial is cleared, then launches in hell m
   character.erdiBro = { at: 1, last: 1, clears: 1 };
   assert.equal(erdiHellUnlocked(character), true);
   handle.open();
-  assert.equal(dialogs.at(-1).buttons[1].label, "🔥 地獄試煉");
+  assert.equal(dialogs.at(-1).buttons[2].label, "🔥 地獄試煉");
   assert.match(dialogs.at(-1).html, /data-erdi-hell="open"/);
-  dialogs.at(-1).buttons[1].run();
+  dialogs.at(-1).buttons[2].run();
   const ask = dialogs.at(-1);
   assert.match(ask.html, /只要被朕碰到一下就出局/);
   assert.deepEqual(ask.buttons.map(b => b.label), ["取消", "🔥 挑戰"]);
