@@ -51,10 +51,15 @@ export const CHRONO_TREES = [
     [n("paw_might","爪勁",5,r=>`近戰物理威力 +${2*r}%。`),
      n("light","輕步",5,r=>`移動速度 +${r}%。`),
      n("moon","月半月半斬",1,()=>"持近戰劍才可裝配。240°、半徑五個力力身寬；0.4 秒後合弧，只結算一次傷害。",[],{skill:CHRONO_MOON,weapons:["검","양손검"]})],
-    [n("sweep","橫掃爪",1,()=>"前方 180°、68 px 單次橫掃，造成 85% 近戰物理傷害；冷卻 4 秒。",["paw_might"],{skill:CHRONO_SWEEP}),
-     n("guard","護時步",1,()=>"70 px 內至少有三名敵人時，自身減傷 20%、持續 1 秒；冷卻 8 秒，不位移、不無敵。",["light"],{skill:CHRONO_GUARD})],
+    [n("sweep","橫掃爪",1,()=>"前方 180°、88 px 單次橫掃，造成 85% 近戰物理傷害；冷卻 4 秒。",["paw_might"],{skill:CHRONO_SWEEP}),
+     n("guard","護時步",1,()=>"70 px 內有頭目或至少三名敵人時，自身減傷 20%、持續 1 秒；冷卻 8 秒，不位移、不無敵。",["light"],{skill:CHRONO_GUARD})],
     [n("sweep_arc","開弧",4,r=>`橫掃爪角度 +${5*r}°，左右均分。`,["sweep"]),
      n("guard_time","穩息",4,r=>`護時步時間 +${I(.1*r)} 秒，不改減傷值。`,["guard"])],
+    [n("sword_paw","破甲爪",5,r=>`持劍並裝配月斬時，出爪對菁英與頭目傷害 +${4*r}%。`,["moon","paw_might"],{icon:CHRONO_PAW}),
+     n("sword_sweep","裂風",5,r=>`持劍並裝配月斬時，橫掃爪傷害 +${4*r}%。`,["moon","sweep"],{icon:CHRONO_SWEEP}),
+     n("sword_guard","守劍",4,r=>`持劍並裝配月斬時，護時步基礎冷卻 −${I(.25*r)} 秒。`,["moon","guard"],{icon:CHRONO_GUARD})],
+    [n("sword_moon","破月",5,r=>`持劍並裝配月斬時，月斬對菁英與頭目傷害 +${4*r}%。`,["sword_paw"],{icon:CHRONO_MOON}),
+     n("sword_flow","迴爪",4,r=>`持劍並裝配月斬時，橫掃爪基礎冷卻 −${I(.15*r)} 秒。`,["sword_sweep"],{icon:"chrono_sweep_arc"})],
   ]},
 ];
 
@@ -63,7 +68,7 @@ const paths = {
   "chrono.final.utility": {name:"戰術終端", desc:"此分支終端二選一。"},
 };
 export const CHRONO_KEYS = CHRONO_TREES.flatMap((tree, branch) => tree.rows.flatMap((row, index) =>
-  row.map((node, col) => ({ ...node, branch, row: index, col, id:`${CHRONO_JOB}.${branch}.${node.key}`, icon: node.skill ?? `chrono_${node.key}` }))));
+  row.map((node, col) => ({ ...node, branch, row: index, col, id:`${CHRONO_JOB}.${branch}.${node.key}`, icon: node.icon ?? node.skill ?? `chrono_${node.key}` }))));
 const activeNodes = CHRONO_KEYS.filter(node=>node.skill);
 export const CHRONO_SKILLS = [CHRONO_PAW, ...activeNodes.map(node=>node.skill)];
 export function chronoRanks(raw) {

@@ -1,7 +1,7 @@
 /** First-job playable slice. This module owns the prototype's rule and FX
  * definitions; the adapters in the shipped bundles only join the registries. */
 import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, CHRONO_SWEEP, isChronoSword } from "./standalone-chrono-talents.js";
-import { chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, resolveChronoPawHit, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
+import { swordRank, chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, resolveChronoPawHit, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
 export { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword };
 export const CHRONO_SWORD_BODY = "chrono_walker_1_sword";
 export const chronoBody = type => isChronoSword(type) ? CHRONO_SWORD_BODY : CHRONO_JOB;
@@ -11,7 +11,7 @@ export const chronoBody = type => isChronoSword(type) ? CHRONO_SWORD_BODY : CHRO
 const bodyWidth = 44;
 const baseMelee = 36; // standard reference hit, scaled by native skill power
 export const PAW = Object.freeze({ radius: 60, halfAngle: Math.PI / 4, cooldown: .9, windup: .2, damage: 1 });
-export const SWEEP = Object.freeze({ radius:68, halfAngle:Math.PI/2, cooldown:4, windup:0, damage:.85 });
+export const SWEEP = Object.freeze({ radius:88, halfAngle:Math.PI/2, cooldown:4, windup:0, damage:.85 });
 export const MOON = Object.freeze({ radius: 5 * bodyWidth, halfAngle: 2 * Math.PI / 3, cooldown: 6, windup: .2, delay: .4, slow: .35, damage: 1.35 });
 
 export function inChronoSector(origin, angle, radius, halfAngle, target) {
@@ -80,7 +80,7 @@ export function registerChronoSkills(registry, Weapon, adapters) {
   registerChronoOthers(registry,Weapon,fx);
   for (const [id, name, desc, spec] of [
     [CHRONO_PAW, "踏步出爪", "向前方最近的一名敵人出爪，造成一次 100% 近戰物理傷害。", PAW],
-    [CHRONO_SWEEP, "橫掃爪", "前方 180°、68 px 橫掃一次，造成 85% 近戰物理傷害。", SWEEP],
+    [CHRONO_SWEEP, "橫掃爪", "前方 180°、88 px 橫掃一次，造成 85% 近戰物理傷害。", SWEEP],
     [CHRONO_MOON, "月半月半斬", "持劍時，第一道半月緩速範圍內普通敵人，0.4 秒後在原地對 240° 扇區內敵人造成一次 135% 近戰物理傷害。", MOON],
   ]) {
     const lunar = spec === MOON, sweep = spec === SWEEP;
@@ -101,6 +101,12 @@ export function registerChronoSkills(registry, Weapon, adapters) {
       }
       aspects() { return ["dmg","cd",type==="single"?"reach":"area"]; }
       cooldown() { return spec.cooldown; }
+      finalCooldown(game) {
+        if (!sweep) return super.finalCooldown(game);
+        const previous = this.cdBase;
+        this.cdBase = spec.cooldown - .15 * swordRank(game,"sword_flow");
+        try { return super.finalCooldown(game); } finally { this.cdBase = previous; }
+      }
       // Generic extra-target buffs cannot alter the designed hit count.
       usesTargetCharge() { return false; }
       targetInfo() { return lunar || sweep ? "area" : { n: 1, grows: false }; }
@@ -155,8 +161,9 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         game.player.castLock = lunar ? 1000 : sweep ? 350 : 500;
         game.player.chronoPose = { x: Math.cos(facing), y: Math.sin(facing), restore };
         this.cdExtra = spec.windup; // interval measured from the first visible slash
+        const swordBonus = .04 * swordRank(game, sweep ? "sword_sweep" : lunar ? "sword_moon" : "sword_paw");
         const damage = this.cfg.dmg() * (1 + mod.dmg);
-        const hit = (point, enemy, bonus=0) => game.damageEnemy(enemy, damage*(1+bonus), {
+        const hit = (point, enemy, bonus=0) => game.damageEnemy(enemy, damage*(1+bonus+((sweep || enemy.elite || enemy.def?.boss) ? swordBonus : 0)), {
           ...mod.hit, src: id, power: this.power(game), fromX: point.x, fromY: point.y,
         });
         const active = () => !game.player.dead && game.state !== "over" && game.state !== "cutscene";

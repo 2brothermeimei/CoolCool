@@ -124,7 +124,7 @@ async function smoke() {
   const start = hero=>yg(hero).starts.map(item=>item.skill).join();
   check(start(equipped)===[CHRONO_PAW,CHRONO_MOON,"chrono_sweep","chrono_guard"].join(),
     "The actual four-slot selection persisted");
-  check(e5(CHRONO_JOB).length===37,"37 native talent nodes plus starting paw");
+  check(e5(CHRONO_JOB).length===42,"42 native talent nodes plus starting paw");
   const blade = key=>It[CHRONO_JOB+".0."+key];
   const twenty={ [blade("mark").id]:5,[blade("tip").id]:3,[blade("field").id]:1,
     [blade("field_area").id]:4,[blade("edge").id]:5,[blade("heavy").id]:5,
@@ -133,6 +133,10 @@ async function smoke() {
   twenty[blade("hunt").id]=1;
   check(!ob(blade("linger"),CHRONO_JOB,50,twenty),"Opposite capstone blocked");
   check(!Bk(blade("mark"),twenty),"Cannot refund a required talent");
+  const swordRaw=Object.fromEntries(e5(CHRONO_JOB).filter(n=>n.id.includes(".3.")||n.id.endsWith(".tip")||n.id.endsWith(".stride")).map(n=>[n.id,n.maxRank]));
+  check(Object.values(swordRaw).reduce((a,b)=>a+b,0)===50,"Sword build uses 50 points");
+  const legalSword=PE(Object.entries(swordRaw),CHRONO_JOB,50);
+  check(Object.entries(swordRaw).every(([key,r])=>legalSword[key]===r),"Sword talents survive native save validation");
   const inflated=Object.fromEntries(e5(CHRONO_JOB).map(n=>[n.id,n.maxRank]));
   const sanitized=PE(Object.entries(inflated),CHRONO_JOB,80);
   check(Object.values(sanitized).reduce((a,b)=>a+b,0)===50,"50-point cap even with excess Job levels");

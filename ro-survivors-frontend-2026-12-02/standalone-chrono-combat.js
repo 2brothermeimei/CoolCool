@@ -1,4 +1,4 @@
-import { CHRONO_JOB, CHRONO_FIELD, CHRONO_WHEEL, CHRONO_CHIME, CHRONO_GUARD } from "./standalone-chrono-talents.js";
+import { CHRONO_MOON, isChronoSword, CHRONO_JOB, CHRONO_FIELD, CHRONO_WHEEL, CHRONO_CHIME, CHRONO_GUARD } from "./standalone-chrono-talents.js";
 // Weapon.mod folds in skill upgrades, equipment effects and the native soft caps.
 // Global area/reach still use the same multipliers as other melee attacks.
 export function chronoSize(game, mod, key="area") {
@@ -26,6 +26,7 @@ const ordinary = e=>!e.def?.boss && !e.elite;
 const around = (g,p,r)=>unique(g.enemiesInRadius(p.x,p.y,r)).filter(e=>dist(p,e)<=r+1e-8 && valid(g,p,e));
 const get = game=>{let s=state.get(game);if(!s){s={};state.set(game,s)}return s;};
 const wearing = (game,id)=>game.weapons?.some(w=>w.id===id)&&!game.disabledSkills?.has(id);
+export const swordRank = (g,key)=>isChronoSword(g.loadout?.weapon?.wtype) && wearing(g,CHRONO_MOON) ? chronoRank(g,key) : 0;
 const markOwners = new WeakMap();
 const weakened = new WeakMap();
 export const chronoOutgoing = (enemy,time)=>{
@@ -219,7 +220,7 @@ export function clearChronoCombat(game) { state.delete(game); }
 export function registerChronoOthers(registry,Weapon,fx) {
   const definitions = [
     [CHRONO_FIELD,"定刻","普通怪 22、菁英 35、頭目 45～60 內觸發，形成 2 秒緩速圈。", "control",["area","ground"],4],
-    [CHRONO_GUARD,"護時步","附近至少三敵時短暫減傷。","buff",[],8],
+    [CHRONO_GUARD,"護時步","70 px 內有頭目或至少三敵時短暫減傷。","buff",[],8],
     [CHRONO_WHEEL,"擺針","去程較弱，回程追向你並打得更痛。","projectile",["physical","melee","projectile","pierce","return","neutral"],3.2],
     [CHRONO_CHIME,"鳴刻","集滿三拍後，在當前位置釋放一圈時波。","aoe",["magic","area","neutral"],0],
   ];
@@ -242,7 +243,7 @@ export function registerChronoOthers(registry,Weapon,fx) {
         // Reuse native haste, including its existing caps and card scaling,
         // but start from the talent-adjusted base interval.
         const previous=this.cdBase;
-        this.cdBase=cd-(id===CHRONO_FIELD?.25*chronoRank(g,"field_cd"):id===CHRONO_WHEEL?.15*chronoRank(g,"wheel_cd"):0);
+        this.cdBase=cd-(id===CHRONO_FIELD?.25*chronoRank(g,"field_cd"):id===CHRONO_WHEEL?.15*chronoRank(g,"wheel_cd"):id===CHRONO_GUARD?.25*swordRank(g,"sword_guard"):0);
         try{return super.finalCooldown(g);}finally{this.cdBase=previous;}
       }
       aim(g){
@@ -252,7 +253,8 @@ export function registerChronoOthers(registry,Weapon,fx) {
           const m=s.mark;
           if(!m||m.arm>g.time||m.until<=g.time||s.zone?.until>g.time||!touchesMark(g,m))return null;
         }else if(id===CHRONO_GUARD){
-          if(around(g,p,70).length<3)return null;
+          const nearby=around(g,p,70);
+          if(nearby.length<3&&!nearby.some(e=>e.def?.boss))return null;
         }else if(id===CHRONO_WHEEL){
           if(s.wheel)return null;
           const [target]=around(g,p,160).sort((a,b)=>dist(p,a)-dist(p,b)||Number(!!(b.def?.boss||b.elite))-Number(!!(a.def?.boss||a.elite)));

@@ -142,8 +142,8 @@ function full(type="검",ranks={}) {
   return {...s,buff,weapon:id=>g.weapons.find(w=>w.id===id)};
 }
 test("every tree node has rank metadata, approved icon, and valid native prerequisite", () => {
-  assert.equal(CHRONO_KEYS.length,37);
-  assert.deepEqual(CHRONO_TREES.map(t=>t.rows.flat().length),[10,10,10,7]);
+  assert.equal(CHRONO_KEYS.length,42);
+  assert.deepEqual(CHRONO_TREES.map(t=>t.rows.flat().length),[10,10,10,12]);
   const icons=json("manifest.json").icons;
   for(const node of CHRONO_KEYS) {
     assert.ok(readFileSync(new URL(icons[node.icon],root)).length);
@@ -163,7 +163,7 @@ test("every tree node has rank metadata, approved icon, and valid native prerequ
 });
 test("sweep reaches both sides but is one immediate hit; guard requires three nearby enemies",()=>{
   const {game,weapon,enemies,hits,buff}=full("검",{sweep_arc:4,guard_time:4});
-  enemies.push(enemy(53,0),enemy(-7,45),enemy(-7,-45),enemy(-20,0),enemy(73,0));
+  enemies.push(enemy(53,0),enemy(-7,45),enemy(-7,-45),enemy(-20,0),enemy(89,0));
   assert.ok(weapon(CHRONO_SWEEP).fire(game));
   assert.deepEqual(hits.map(h=>h.target),enemies.slice(0,3));
   assert.ok(hits.every(hit=>hit.effects.src===CHRONO_SWEEP&&Math.abs(hit.damage-30.6)<1e-8));
@@ -237,7 +237,7 @@ test("paw reach, normal damage card and passive bonuses are each applied once",(
 });
 
 test("moon and sweep use upgraded sectors without expanding their rear angles",()=>{
-  for(const [id,radius] of [[CHRONO_MOON,220],[CHRONO_SWEEP,68]]){
+  for(const [id,radius] of [[CHRONO_MOON,220],[CHRONO_SWEEP,88]]){
     const {game,weapon,enemies,hits,advance}=full();
     const skill=weapon(id);
     enemies.push(enemy(radius*1.1,0),enemy(radius*1.13,0),enemy(-10,0));
@@ -790,4 +790,53 @@ test("paw retains original target through normal high-speed retreat but not a lo
     advance(.21);
     assert.deepEqual(hits.map(h=>h.target),c.hit?[target]:[],JSON.stringify(c));
   }
+});
+
+test("sword build spends all 50 points and gates each bonus on sword and equipped moon",()=>{
+  const nodes=CHRONO_KEYS.filter(n=>n.branch===3||["tip","stride"].includes(n.key));
+  const raw=Object.fromEntries(nodes.map(n=>[n.id,n.cap]));
+  assert.equal(Object.values(raw).reduce((a,b)=>a+b),50);
+  const ranks=chronoRanks(raw);
+  for(const [type,moonOn,active] of [["검",true,true],["양손검",true,true],["검",false,false],["단검",true,false]]){
+    for(const id of [CHRONO_PAW,CHRONO_SWEEP,CHRONO_MOON]){
+      if(id===CHRONO_MOON&&!moonOn)continue;
+      const {game,weapon,enemies,hits,advance}=full(type,ranks);
+      if(!moonOn)game.weapons=game.weapons.filter(w=>w.id!==CHRONO_MOON);
+      assert.equal(weapon(CHRONO_GUARD).finalCooldown(game),active?7:8);
+      assert.equal(weapon(CHRONO_SWEEP).finalCooldown(game),active?3.4:4);
+      enemies.push(enemy(40,0,{def:{boss:"mvp"}}),enemy(45,0));
+      const skill=weapon(id);
+      if(id===CHRONO_MOON&&!active){assert.equal(skill.fire(game),false);continue;}
+      assert.ok(skill.fire(game));
+      advance(1);
+      const expected=id===CHRONO_PAW?36*(1.12+(active?.2:0)):(id===CHRONO_SWEEP?30.6:48.6)*(active?1.2:1);
+      assert.ok(Math.abs(hits[0].damage-expected)<1e-8);
+      assert.equal(hits.length,id===CHRONO_PAW?1:2);
+      if(id===CHRONO_MOON)assert.ok(Math.abs(hits[1].damage-48.6)<1e-8);
+    }
+  }
+});
+
+test("guard accepts a lone visible boss at 70 and ignores blocked or dead bosses",()=>{
+  const {game,weapon,enemies,buff}=full();
+  const guard=weapon(CHRONO_GUARD);
+  const boss=enemy(71,0,{def:{boss:"mini"}});
+  enemies.push(boss);
+  assert.equal(guard.fire(game),false);
+  boss.x=70;
+  game.walk={lineClear:()=>false};
+  assert.equal(guard.fire(game),false);
+  game.walk=null;
+  boss.dead=true;
+  assert.equal(guard.fire(game),false);
+  boss.dead=false;
+  assert.ok(guard.fire(game));
+  assert.deepEqual(buff.chronoGuard,{val:.2,time:1});
+});
+
+test("sweep covers 88 units without hitting behind or beyond the arc",()=>{
+  const {game,weapon,enemies,hits}=full();
+  enemies.push(enemy(88,0),enemy(89,0),enemy(-1,0));
+  assert.ok(weapon(CHRONO_SWEEP).fire(game));
+  assert.deepEqual(hits.map(h=>h.target),[enemies[0]]);
 });
