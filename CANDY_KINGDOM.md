@@ -1,6 +1,6 @@
 # 糖果王國設定集
 
-糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57、#60、#61、#75 和現有程式，只收已經做出來的東西。
+糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57、#60、#61、#76 和現有程式，只收已經做出來的東西。
 
 - 新增或修改糖果王國內容時，請在同一個 PR 更新這份文件。
 - 沒列在這裡的內容，不代表可以刪除或替換，請先確認。
@@ -247,7 +247,7 @@
 | [audio](ro-survivors-frontend-2026-12-02/minigames/candy-match3/audio) | 聖誕 8-bit 配樂，以及消除、落地、特殊球、過關等音效 |
 | 字型 | Fusion Pixel 12px（介面）和 Chiron GoRound TC（連消的字），都是 SIL OFL 1.1 授權，[授權全文](assets-src/candy-match3/fonts) |
 
-來源：PR #75　原始碼：[關卡與數值](assets-src/candy-match3/src/data.js)、[規則與介面](assets-src/candy-match3/src/main.js)、[連消的字](assets-src/candy-match3/src/pops.js)、[封面](assets-src/candy-match3/src/cover.js)、[聲音](assets-src/candy-match3/src/audio.js)　改完執行 [build-candy-match3.py](scripts/build-candy-match3.py) 重新產生頁面　入口：[standalone-candy-match3.js](ro-survivors-frontend-2026-12-02/standalone-candy-match3.js)
+來源：PR #76　原始碼：[關卡與數值](assets-src/candy-match3/src/data.js)、[規則與介面](assets-src/candy-match3/src/main.js)、[連消的字](assets-src/candy-match3/src/pops.js)、[封面](assets-src/candy-match3/src/cover.js)、[聲音](assets-src/candy-match3/src/audio.js)　改完執行 [build-candy-match3.py](scripts/build-candy-match3.py) 重新產生頁面　入口：[standalone-candy-match3.js](ro-survivors-frontend-2026-12-02/standalone-candy-match3.js)
 
 ## 主城廣場
 
