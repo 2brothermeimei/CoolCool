@@ -29,12 +29,18 @@
 | --- | --- | --- |
 | 待機 3 格 | ![待機](sword/idle-1x.gif) | [呼吸時的握點與劍尖](sword/idle-4x.gif) |
 | 走路 8 格 | ![走路](sword/walk-1x.gif) | [握劍手臂與步伐](sword/walk-4x.gif) |
-| 普攻 5 格 | ![普攻](sword/attack-1x.gif) | [第 3 格出劍與柄尾的位置](sword/attack-4x.gif) |
-| 施法 6 格 | ![施法](sword/cast-1x.gif) | [右爪持劍，第 4 格左爪伸出](sword/cast-4x.gif) |
+| 普攻斜劈 5 格 | ![普攻斜劈](sword/attack-1x.gif) | [肩旁舉劍，轉身斜劈](sword/attack-4x.gif) |
+| 持劍施法 6 格 | ![持劍施法](sword/cast-1x.gif) | [劍尖畫弧，第 4 格左爪推出](sword/cast-4x.gif) |
 
 [逐格檢查](sword/frames.png) · [原尺寸對照](sword/compare.png) · [作者提供的原始 WebP](../../sprite-src/chrono_walker/1/sword/approved-8dir.webp)
 
 待機三格都睜眼，遊戲依頭部朝向選格。走路每格 95 ms，其餘預覽每格 100 ms。持劍普攻和施法沿用正右與右下的共用索引，因此 22 幀覆蓋 33 個播放位置。持劍版另保留 EA 的第 14 個動作 `chrono_moon_cast`，月斬仍使用原有 10 格序列。
+
+### 斜劈與施法
+
+- 普攻從近側肩旁舉劍，屈肘轉身讓劍尖越過胸前，重心再壓向前腳，劍刃斜落至右下。原本的刺擊保留成備案，可看[原尺寸](sword/alternates/thrust-1x.gif)或[四倍預覽](sword/alternates/thrust-4x.gif)。試作圖集只載入斜劈。
+- 施法開頭看向懷錶，右爪把劍平舉再斜抬。第 4 格劍尖朝上，左爪同時向外推出，接著沿斜線落劍回到身側。保留原本首尾兩格，起手和收勢能接回原動作。
+- 這次只更換持劍圖集的 9 幀。走路、待機、空手動作與技能判定維持原樣。
 
 ## 尺寸與場景檢查
 
