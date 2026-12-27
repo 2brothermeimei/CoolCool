@@ -37,7 +37,7 @@ function fixture(job = "knight", branch = 0) {
   }
   const catalog = Object.fromEntries(Object.values(nodes).map(node => [node.id, node]));
   const context = {
-    Js: catalog, JT: 5, cK: 4, XK: { 1: 50, 2: 50 },
+    CHRONO_JOB: "chrono_walker_1", Js: catalog, JT: 5, cK: 4, XK: { 1: 50, 2: 50 },
     $n: () => ({ rank: 2 }), Wd: id => ["swordsman", id],
   };
   vm.createContext(context);

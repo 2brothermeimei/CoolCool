@@ -8,7 +8,7 @@ const nativeTalent=source.slice(source.indexOf('function gm('),source.indexOf('f
 const nativeStat=name=>source.match(new RegExp(`function ${name}\\([^]*?\\}(?=function)`))[0];
 function fixture(storage=new Map()){
  const catalog={basic:{id:'basic',job:'swordsman',branch:0,row:0,maxRank:5},second:{id:'second',job:'knight',branch:0,row:0,maxRank:5},gate:{id:'gate',job:'swordsman',branch:0,row:2,maxRank:5,req:'basic'}};
- const ctx={Js:catalog,JT:5,cK:4,XK:{1:50,2:50},$n:id=>({rank:id==='knight'?2:1}),Wd:id=>id==='knight'?['swordsman','knight']:[id],HP:PVP_ATTRIBUTES.map(id=>({id})),nU:1,iU:48};
+ const ctx={CHRONO_JOB:"chrono_walker_1",Js:catalog,JT:5,cK:4,XK:{1:50,2:50},$n:id=>({rank:id==='knight'?2:1}),Wd:id=>id==='knight'?['swordsman','knight']:[id],HP:PVP_ATTRIBUTES.map(id=>({id})),nU:1,iU:48};
  vm.createContext(ctx);vm.runInContext(['NP','lU','dU','cU'].map(nativeStat).join('')+nativeTalent,ctx);
  const adapter={jobs:()=>['swordsman','knight','mage'],validSpec:(job,spec)=>job==='knight'||spec===null,
   statLeft:stats=>ctx.cU(99,stats),weapons:()=>[{id:1,twoHanded:false},{id:2,twoHanded:true}],defaultShield:()=>false,

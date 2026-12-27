@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "e5363a6df3019a9842e3fb8875ab67b54e28d3353595604692803bb18aec756f",
+  "manifestHash": "1b9f973c40e343adf96bb86daa89b6cde2bdd64a3dfd45420ef4f76bd771f35e",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -1410,8 +1410,8 @@
     },
     "selection": {
       "roster": {
-        "file": "packs/entry-roster-9cdf091f36314446.bin",
-        "sha256": "9cdf091f36314446d763af643afd355272f7a51fa522845e411b14cfe15e165b",
+        "file": "packs/entry-roster-727362f35581a357.bin",
+        "sha256": "727362f35581a357544f9566f0a896a6d12a1a364aa17f15a4c6a1e73596ec1a",
         "keys": [
           "parts"
         ]
@@ -1469,6 +1469,20 @@
         "champion": {
           "file": "packs/entry-pose-740e1ff310a3e1da.bin",
           "sha256": "740e1ff310a3e1da4e11c60f865752b88bc1fc49b2b9d748da8bbb4b77030916",
+          "keys": [
+            "parts"
+          ]
+        },
+        "chrono_walker_1": {
+          "file": "packs/entry-pose-3cfc5c6e4edf4123.bin",
+          "sha256": "3cfc5c6e4edf4123f7a6f3bd699c728495e63eaa358283600eda4a3b575ae908",
+          "keys": [
+            "parts"
+          ]
+        },
+        "chrono_walker_1_sword": {
+          "file": "packs/entry-pose-c7af8ebbf3385413.bin",
+          "sha256": "c7af8ebbf33854137c89ef4fc7521961b5172d7056d700ed3006bee217f3a006",
           "keys": [
             "parts"
           ]
@@ -1799,11 +1813,11 @@
     ]
   },
   "battle": {
-    "entries": 111,
+    "entries": 118,
     "packs": [
       {
-        "file": "packs/startup-a9cf8ceba36f60e3.bin",
-        "sha256": "a9cf8ceba36f60e31eae983fb08aff79d7b5b1bc488df6cdd0acb007bfdce4f4"
+        "file": "packs/startup-43a12717ec216f6b.bin",
+        "sha256": "43a12717ec216f6bf2972e718afd90aa06a7aab424e5d559222802660bec173d"
       },
       {
         "file": "packs/startup-63df4a2c75c33f46.bin",

@@ -1,6 +1,12 @@
 {
   "main": [
     {
+      "id": "chrono-hud-face-framing",
+      "find": "function jC(a,e){a.width=a.height=96;const t=a.getContext(\"2d\");t.clearRect(0,0,a.width,a.height),t.imageSmoothingEnabled=!1;if(e.custom?.portrait){t.drawImage(e.custom.portrait,0,0,a.width,a.height);return}",
+      "replace": "function jC(a,e){a.width=a.height=96;const t=a.getContext(\"2d\");t.clearRect(0,0,a.width,a.height),t.imageSmoothingEnabled=!1;if(e.custom?.portrait){t.drawImage(e.custom.portrait,0,0,a.width,a.height);return}\n  // Lili's head is baked into the body atlas. Frame the bare front-facing face,\n  // not the full sprite (whose anchor includes the cloak and equipped sword).\n  if (e.chronoPortraitBody) {\n    const portrait = { body: e.chronoPortraitBody, headgear: [] };\n    const layer = RE(portrait,\"idle\",0,0,0).layers.find(l => l.role === \"body\");\n    const frame = layer?.sheet.frames[layer.frame];\n    if (frame && frame.h >= 37) {\n      const top = 9, scale = 1.9, faceHeight = 37;\n      t.save();\n      t.beginPath();\n      t.rect(0, top, a.width, faceHeight * scale);\n      t.clip();\n      Ui(t,portrait,\"idle\",0,0,a.width/2-(layer.x-frame.ox+frame.w/2)*scale,top-(layer.y-frame.oy)*scale,scale);\n      t.restore();\n      return;\n    }\n  }\n  ",
+      "marker": "function jC(a,e){a.width=a.height=96;const t=a.getContext(\"2d\");t.clearRect(0,0,a.width,a.height),t.imageSmoothingEnabled=!1;if(e.custom?.portrait){t.drawImage(e.custom.portrait,0,0,a.width,a.height);return}\n  // Lili's head is baked into the body atlas. Frame the bare front-facing face,\n  // not the full sprite (whose anchor includes the cloak and equipped sword).\n  if (e.chronoPortraitBody) {\n    const portrait = { body: e.chronoPortraitBody, headgear: [] };\n    const layer = RE(portrait,\"idle\",0,0,0).layers.find(l => l.role === \"body\");\n    const frame = layer?.sheet.frames[layer.frame];\n    if (frame && frame.h >= 37) {\n      const top = 9, scale = 1.9, faceHeight = 37;\n      t.save();\n      t.beginPath();\n      t.rect(0, top, a.width, faceHeight * scale);\n      t.clip();\n      Ui(t,portrait,\"idle\",0,0,a.width/2-(layer.x-frame.ox+frame.w/2)*scale,top-(layer.y-frame.oy)*scale,scale);\n      t.restore();\n      return;\n    }\n  }\n  "
+    },
+    {
       "id": "main-01",
       "find": "presets.js\";\nimport { cr",
       "replace": "presets.js\";\nimport { mountLili, liliStatBonus } from \"../standalone-lili.js\";\nimport { petTransmogLook, mountPetTransmog } from \"../standalone-pet-transmog.js\";\nimport { petDisplayName } from \"../standalone-pet-names.js\";\nimport { CHUNG_E_ID, CHUNG_E_EGG, CHUNG_E_PET, chungEBonuses, isChungEPet } from \"../standalone-chung-e-pet.js\";\nimport { ERDI_STAGE, ERDI_EGG, ERDI_BONUSES, ERDI_PET, ERDI_SCRIPT, ERDI_MONSTER, mountErdi, erdiTick, erdiGuard, erdiBlocksHurt, erdiPetAllowed, erdiSettlementExpMult, erdiDropRate } from \"../standalone-erdi.js\";\nimport { mountErdiSkill, erdiRoarBuffInfo, erdiSkillLabel, ERDI_SKILL } from \"../standalone-erdi-skill.js\";\nimport { ENMA_ID, registerEnmaGear, makeEnmaItem, armEnma, enmaTick, enmaName } from \"../standalone-enma.js\";\nimport { ENMA_FORMLESS, enmaFormlessName, enmaFormlessDesc } from \"../standalone-enma-formless.js\";\nimport { NOAH_JOB_ID, NOAH_UNLOCK_COST, isNoahJob, isNoahCharacter, noahStatBonus, noahJobCap, noahTier, isNoahUnlocked, unlockNoahWithKafra, noahLangText, noahBanishLabel, noahBanishTitle, canNoahBanishCard, performNoahBanish, hasVisibleNoahAura, drawNoahCanvasAura, createNoahPixiAura, syncNoahTownAura, mountNoahAuraToggles, noahSlotDraw, armNoah, noahTick, registerNoahSecondPassiveHooks } from \"../standalone-noah.js\";\nimport { cr",
@@ -184,7 +190,7 @@
       "id": "main-31",
       "find": "k)A(this,e);this.time>=t",
       "replace": "k)A(this,e);this.stageId===ERDI_STAGE&&erdiTick(this,e,{strFx:xt,Sprite:cs,Container:be,assets:re,audio:H});this.time>=t",
-      "marker": "k)A(this,e);this.stageId===ERDI_STAGE&&erdiTick(this,e,{strFx:xt,Sprite:cs,Container:be,assets:re,audio:H});this.time>=t"
+      "marker": "k)A(this,e);}this.stageId===ERDI_STAGE&&erdiTick(this,e,{strFx:xt,Sprite:cs,Container:be,assets:re,audio:H});this.time>=t"
     },
     {
       "id": "main-32",
@@ -557,6 +563,90 @@
       "find": "I===\"cos\"?(us=void 0,yl()):Wh()",
       "replace": "I===\"cos\"?(us=void 0,yl()):(clearJobCosmeticPreview(),Wh())",
       "marker": "(clearJobCosmeticPreview(),Wh())"
+    },
+    {
+      "id": "chrono-first-rules-import",
+      "find": "import { MOONCAKE_STAGE,",
+      "replace": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword, chronoSlowFactor, registerChronoSkills } from \"../standalone-chrono-walker.js\";\nimport { MOONCAKE_STAGE,",
+      "marker": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword, chronoSlowFactor, registerChronoSkills } from \"../standalone-chrono-walker.js\";"
+    },
+    {
+      "id": "chrono-first-equip",
+      "find": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (!item.jobs) return true;",
+      "replace": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (character.job === CHRONO_JOB && item.slot === \"weapon\") return isChronoSword(item.wtype);\n  if (!item.jobs) return true;",
+      "marker": "  if (item.gender && item.gender !== character.look?.gender) return false;\n  if (character.job === CHRONO_JOB && item.slot === \"weapon\") return isChronoSword(item.wtype);\n  if (!item.jobs) return true;"
+    },
+    {
+      "id": "chrono-first-starter",
+      "find": "function rC(a){for(const e of zu[a.job]??zu[_e(a.job).base??\"\"]??[])",
+      "replace": "function rC(a){for(const e of (a.job===CHRONO_JOB?[1101,2301]:zu[a.job]??zu[_e(a.job).base??\"\"]??[]))",
+      "marker": "function rC(a){for(const e of (a.job===CHRONO_JOB?[1101,2301]:zu[a.job]??zu[_e(a.job).base??\"\"]??[]))"
+    },
+    {
+      "id": "chrono-first-register",
+      "find": "registerAdvancedTalents(It, za, glastText);",
+      "replace": "registerChronoSkills(we, ActiveWeapon, { Graphics: no, Sprite: ja, atlas:id=>re.fxTextures.get(id) });\nregisterAdvancedTalents(It, za, glastText);",
+      "marker": "registerChronoSkills(we, ActiveWeapon, { Graphics: no, Sprite: ja, atlas:id=>re.fxTextures.get(id) });\nregisterAdvancedTalents(It, za, glastText);"
+    },
+    {
+      "id": "chrono-first-start",
+      "find": "  return{applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "replace": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:",
+      "marker": "  const chronoBuild=a.job===CHRONO_JOB?chronoRanks(a.talents):null;\n  if(chronoBuild){\n    o.push(stats=>{stats.powerMelee+=.02*chronoBuild.paw_might;stats.powerMagic+=.02*chronoBuild.focus;stats.speedMult+=.01*(chronoBuild.light+chronoBuild.stride)});\n    s.push(...chronoLoadout(a.chronoSlots,a.talents,g?.wtype).map(skill=>({skill,level:1})));\n  }\n  return{chronoRanks:chronoBuild,applyStats:v=>o.forEach(x=>x(v)),mods:e,skillTalents:t,starts:s,learned:n,advancedSkills,advancedCatalog,missingWeapon:"
+    },
+    {
+      "id": "chrono-first-slow",
+      "find": "*(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1)*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)",
+      "replace": "*(Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,chronoSlowFactor(p,this.time)))*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)",
+      "marker": "*(Math.min(p.slowUntil>this.time?.5:p.zoneSlowUntil>this.time?i7:1,chronoSlowFactor(p,this.time)))*(p.poisonUntil>this.time?1-this.stats.poisonSlow:1)"
+    },
+    {
+      "id": "chrono-full-modules",
+      "find": "import { MOONCAKE_STAGE,",
+      "replace": "import { chronoLoadout, chronoRanks, chronoTalentEntries, mountChronoLoadout } from \"../standalone-chrono-talents.js\";\nimport { tickChronoCombat, clearChronoCombat, chronoOutgoing } from \"../standalone-chrono-combat.js\";\nimport { MOONCAKE_STAGE,",
+      "marker": "import { chronoLoadout, chronoRanks, chronoTalentEntries, mountChronoLoadout } from \"../standalone-chrono-talents.js\";\nimport { tickChronoCombat, clearChronoCombat, chronoOutgoing } from \"../standalone-chrono-combat.js\";\nimport { MOONCAKE_STAGE,"
+    },
+    {
+      "id": "chrono-full-draft",
+      "find": "freshChoices(){var t;const e=[];",
+      "replace": "freshChoices(){if(this.classDef.id===CHRONO_JOB)return [];var t;const e=[];",
+      "marker": "freshChoices(){if(this.classDef.id===CHRONO_JOB)return [];var t;const e=[];"
+    },
+    {
+      "id": "chrono-full-panel",
+      "find": "    specReset.classList.toggle(\"hidden\",future||job!==hero.job||!chosenSpecializations(hero).length);",
+      "replace": "    if(!locked&&!siege&&hero.job===CHRONO_JOB&&job===hero.job){\n      mountChronoLoadout(board,hero,T1(hero),()=>{close();onChange();},id=>re.icons.get(id));\n    }\n    specReset.classList.toggle(\"hidden\",future||job!==hero.job||!chosenSpecializations(hero).length);",
+      "marker": "    if(!locked&&!siege&&hero.job===CHRONO_JOB&&job===hero.job){\n      mountChronoLoadout(board,hero,T1(hero),()=>{close();onChange();},id=>re.icons.get(id));\n    }\n    specReset.classList.toggle(\"hidden\",future||job!==hero.job||!chosenSpecializations(hero).length);"
+    },
+    {
+      "id": "chrono-full-advance",
+      "find": "this.updateRunWeapons(e);if(!n&&!timeStopped)for(const A of ns.tick)A(this,e);",
+      "replace": "this.updateRunWeapons(e);if(!n&&!timeStopped){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}",
+      "marker": "this.updateRunWeapons(e);if(!n&&!timeStopped){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}"
+    },
+    {
+      "id": "chrono-full-clear",
+      "find": "clearCombatFx(){var e,t,s;",
+      "replace": "clearCombatFx(){clearChronoCombat(this);var e,t,s;",
+      "marker": "clearCombatFx(){clearChronoCombat(this);var e,t,s;"
+    },
+    {
+      "id": "chrono-full-debuff",
+      "find": "t&&t.weakUntil>this.time&&(e*=1-t.weak),this.endless",
+      "replace": "e*=1-Math.max(t&&t.weakUntil>this.time?t.weak:0,chronoOutgoing(t,this.time)),this.endless",
+      "marker": "e*=1-Math.max(t&&t.weakUntil>this.time?t.weak:0,chronoOutgoing(t,this.time)),this.endless"
+    },
+    {
+      "id": "chrono-full-guard",
+      "find": "this.buffValue(\"soulWard\")+this.buffValue(\"advancedWard\")+brace+this.monsterCardResistance(t,fire));",
+      "replace": "this.buffValue(\"soulWard\")+this.buffValue(\"advancedWard\")+Math.max(this.buffValue(\"chronoGuard\"),this.buffValue(\"chronoToneGuard\"))+brace+this.monsterCardResistance(t,fire));",
+      "marker": "this.buffValue(\"soulWard\")+this.buffValue(\"advancedWard\")+Math.max(this.buffValue(\"chronoGuard\"),this.buffValue(\"chronoToneGuard\"))+brace+this.monsterCardResistance(t,fire));"
+    },
+    {
+      "id": "chrono-full-normalize",
+      "find": "talents:RI(a.talents,a.job),stats:DI(a.stats)",
+      "replace": "talents:a.job===\"chrono_walker_1\"?PE(chronoTalentEntries(a.talents),a.job,a.jobLevel??1):RI(a.talents,a.job),stats:DI(a.stats)",
+      "marker": "talents:a.job===\"chrono_walker_1\"?PE(chronoTalentEntries(a.talents),a.job,a.jobLevel??1):RI(a.talents,a.job),stats:DI(a.stats)"
     }
   ],
   "soul_linker": [
@@ -564,7 +654,7 @@
       "id": "soul_linker-01",
       "find": "import { isProgressKey, progress",
       "replace": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress",
-      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
+      "marker": "import { isNoahJob, noahBodyForWeapon, noahSkillPool, registerNoahTalentTrees, noahHeadpatCooldown } from \"../standalone-noah.js\";\nimport { CHRONO_SKILLS, registerChronoTalents } from \"../standalone-chrono-talents.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas, syncSakuraSprite } from \"../standalone-enma-formless.js\";\nimport { isProgressKey, progress"
     },
     {
       "id": "soul_linker-02",
@@ -660,13 +750,13 @@
       "id": "soul_linker-17",
       "find": "return a===t?e:Wd(t).includes(a)?XK[$n(a).rank??1]:0}",
       "replace": "return a===t?e:Wd(t).includes(a)?((a===\"noah\"||a===\"rabbit_walker\")?70:XK[$n(a).rank??1]):0}",
-      "marker": "return a===t?e:Wd(t).includes(a)?((a===\"noah\"||a===\"rabbit_walker\")?70:XK[$n(a).rank??1]):0}"
+      "marker": "return a===t?(t===CHRONO_JOB?Math.min(50,e):e):Wd(t).includes(a)?((a===\"noah\"||a===\"rabbit_walker\")?70:XK[$n(a).rank??1]):0}"
     },
     {
       "id": "soul_linker-18",
       "find": "branch,row){\n  // These ",
       "replace": "branch,row){\n  if(job===\"noah\"||job===\"rabbit_walker\")return 0;\n  // These ",
-      "marker": "branch,row){\n  if(job===\"noah\"||job===\"rabbit_walker\")return 0;\n  // These "
+      "marker": "branch,row){\n  if(job===CHRONO_JOB&&branch===3)return 0;\n  if(job===\"noah\"||job===\"rabbit_walker\")return 0;\n  // These "
     },
     {
       "id": "soul_linker-19",
@@ -703,6 +793,72 @@
       "find": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n  ) : undefined;",
       "replace": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;",
       "marker": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;"
+    },
+    {
+      "id": "chrono-first-rules-import-registry",
+      "find": "import { isNoahJob,",
+      "replace": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, chronoBody } from \"../standalone-chrono-walker.js\";\nimport { isNoahJob,",
+      "marker": "import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, chronoBody } from \"../standalone-chrono-walker.js\";"
+    },
+    {
+      "id": "chrono-first-class",
+      "find": "{id:\"mage\",name:\"Mage\",",
+      "replace": "{id:CHRONO_JOB,name:\"力力・時序行者\",desc:\"以出爪留下時序，持劍時可施展月半月半斬。\",hp:130,speed:150,armor:1,start:CHRONO_PAW,castAction:\"attack\",tier:\"extended\",scaling:\"melee\"},{id:\"mage\",name:\"Mage\",",
+      "marker": "{id:CHRONO_JOB,name:\"力力・時序行者\",desc:\"以出爪留下時序，持劍時可施展月半月半斬。\",hp:130,speed:150,armor:1,start:CHRONO_PAW,castAction:\"attack\",tier:\"extended\",scaling:\"melee\"},{id:\"mage\",name:\"Mage\","
+    },
+    {
+      "id": "chrono-first-skill-pool",
+      "find": "XT={swordsman:",
+      "replace": "XT={[CHRONO_JOB]:CHRONO_SKILLS,swordsman:",
+      "marker": "XT={[CHRONO_JOB]:CHRONO_SKILLS,swordsman:"
+    },
+    {
+      "id": "chrono-first-registered-tree",
+      "find": "cr(\"swordsman\",[{name:\"Armas\",",
+      "replace": "registerChronoTalents(cr);\ncr(\"swordsman\",[{name:\"Armas\",",
+      "marker": "registerChronoTalents(cr);\ncr(\"swordsman\",[{name:\"Armas\","
+    },
+    {
+      "id": "chrono-first-sword-look",
+      "find": "async function nJ(job, look, equip = {}, loadPart = C0) {\n",
+      "replace": "async function nJ(job, look, equip = {}, loadPart = C0) {\n  if (job === CHRONO_JOB) {\n    const wtype = equip.weapon ? af(equip.weapon) : undefined;\n    const bodyJob = chronoBody(wtype);\n    const original = await loadPart(_1(CHRONO_JOB, \"m\").json, 0);\n    const body = bodyJob === CHRONO_JOB ? original : await loadPart(_1(bodyJob, \"m\").json, 0);\n    return { body, chronoPortraitBody: original, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };\n  }\n",
+      "marker": "async function nJ(job, look, equip = {}, loadPart = C0) {\n  if (job === CHRONO_JOB) {\n    const wtype = equip.weapon ? af(equip.weapon) : undefined;\n    const bodyJob = chronoBody(wtype);\n    const original = await loadPart(_1(CHRONO_JOB, \"m\").json, 0);\n    const body = bodyJob === CHRONO_JOB ? original : await loadPart(_1(bodyJob, \"m\").json, 0);\n    return { body, chronoPortraitBody: original, ...(body !== original ? { chronoPawBody: original } : {}), weaponType: wtype, hideShield: true, headgear: [] };\n  }\n"
+    },
+    {
+      "id": "chrono-first-pose-guard",
+      "find": "pose(e){this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}",
+      "replace": "pose(e){if(this.chronoPose&&this.castLock>0)return;this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}",
+      "marker": "pose(e){if(this.chronoPose&&this.castLock>0)return;this.dead||(this.sprite.play(e,!1,!0),wr(this.sprite,350),this.castLock=350)}"
+    },
+    {
+      "id": "chrono-first-pose-facing",
+      "find": ",this.sprite.dir=yl(this.facingX,this.facingY),this.rushLeft>0",
+      "replace": ";if(this.chronoPose&&this.castLock<=0){if(this.chronoPose.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null}\n    this.sprite.dir=this.chronoPose?yl(this.chronoPose.x,this.chronoPose.y):yl(this.facingX,this.facingY),this.rushLeft>0",
+      "marker": ";if(this.chronoPose&&this.castLock<=0){if(this.chronoPose.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null}\n    this.sprite.dir=this.chronoPose?yl(this.chronoPose.x,this.chronoPose.y):yl(this.facingX,this.facingY),this.rushLeft>0"
+    },
+    {
+      "id": "chrono-first-pose-on-death",
+      "find": "die(){this.dead=!0,this.sprite.play(\"dead\",!1,!0)",
+      "replace": "die(){if(this.chronoPose?.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null;this.dead=!0,this.sprite.play(\"dead\",!1,!0)",
+      "marker": "die(){if(this.chronoPose?.restore)this.sprite.setSheets(this.chronoPose.restore);this.chronoPose=null;this.dead=!0,this.sprite.play(\"dead\",!1,!0)"
+    },
+    {
+      "id": "chrono-full-data-import",
+      "find": "import { ENMA_FORMLESS, drawSakuraCanvas,",
+      "replace": "import { CHRONO_SKILLS, registerChronoTalents } from \"../standalone-chrono-talents.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas,",
+      "marker": "import { CHRONO_SKILLS, registerChronoTalents } from \"../standalone-chrono-talents.js\";\nimport { ENMA_FORMLESS, drawSakuraCanvas,"
+    },
+    {
+      "id": "chrono-full-base-row",
+      "find": "function talentRowRequirement(job,branch,row){\n",
+      "replace": "function talentRowRequirement(job,branch,row){\n  if(job===CHRONO_JOB&&branch===3)return 0;\n",
+      "marker": "function talentRowRequirement(job,branch,row){\n  if(job===CHRONO_JOB&&branch===3)return 0;\n"
+    },
+    {
+      "id": "chrono-full-budget",
+      "find": "function t5(t,e,a=t){return a===t?e:",
+      "replace": "function t5(t,e,a=t){return a===t?(t===CHRONO_JOB?Math.min(50,e):e):",
+      "marker": "function t5(t,e,a=t){return a===t?(t===CHRONO_JOB?Math.min(50,e):e):"
     }
   ]
 }

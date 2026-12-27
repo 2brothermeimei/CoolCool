@@ -14,6 +14,8 @@ const {c5:stages, cH:tile, bG:cards, bw:monsters, J:first,c:second, g:skills, d:
   equipmentBaseStats,offhandTypes} =
   await import(new URL("build/soul_linker-JI7_ZzFw.js",root));
 
+// ACS-R's own classes do not join the guild war.
+const customJobs=new Set(["noah","rabbit_walker","chrono_walker_1"]);
 const jobs={}, actions={}, sockets={}, mobs={}, nodes={};
 const neutral = data => new Proxy(data,{get:(o,k)=>Object.hasOwn(o,k)?o[k]:0});
 // Keep existing wire indices. For each class use the first legal representative
@@ -46,7 +48,7 @@ const defense=Object.fromEntries(["headgear","shield","armor","garment","shoes"]
 // A new weapon family in the native registry must not silently disappear
 // from siege play. Check both gender-specific performer pools as well.
 const nativeWeapons=Object.values(items).filter(item=>item.slot==="weapon");
-for(const {id:job} of [...first,...second])if(job!=="noah"&&job!=="rabbit_walker")for(const gender of ["m","f"]){
+for(const {id:job} of [...first,...second])if(!customJobs.has(job))for(const gender of ["m","f"]){
   const fits=item=>!item.gender||item.gender===gender;
   const types=new Set(nativeWeapons.filter(w=>fits(w)&&itemJobs(w).includes(job)).map(w=>w.wtype));
   const available=weapons.filter(w=>fits(w)&&w.jobs.includes(job));
@@ -80,7 +82,7 @@ for(const {id:job} of second){
 }
 registerAdvancedTalents(talents,second,(_,zh)=>zh);
 for(const t of Object.values(talents)){
-  if(t.job==="noah"||t.job==="rabbit_walker")continue;
+  if(customJobs.has(t.job))continue;
   if(t.learn)unlock.set(t.learn,t.id);
   if(t.advanced){
     const skill=advanced.get(t.mod.skill);
@@ -114,7 +116,7 @@ if(process.argv.includes("--check")){
 }
 if(tile!==64)throw Error("Update the throne-room walk grid for the new tile size.");
 for(const job of [...first,...second]) {
-  if(job.id==="noah"||job.id==="rabbit_walker")continue;
+  if(customJobs.has(job.id))continue;
   const learned=[...unlock].filter(([,id])=>nodes[id].job===job.id).map(([skill])=>skill);
   const ids=[...new Set([...pool(job.id).map(s=>s.id),...learned])];
   if(!ids.includes(job.start)) throw Error(job.id);

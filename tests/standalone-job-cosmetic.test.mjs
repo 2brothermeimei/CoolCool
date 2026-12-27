@@ -14,7 +14,7 @@ const hero = (job, extra = {}) => ({ id: "c1", job, look: { gender: "m", hair: 1
 const advanced = (job, advancedJob, extra = {}) => hero(job, { advancedJob, ...extra });
 
 test("JOB_BODY_SPRITES matches the shipped body manifest", () => {
-  const shipped = Object.keys(bodies).filter(id => !id.endsWith("_peco") && !id.startsWith("noah_")).sort();
+  const shipped = Object.keys(bodies).filter(id => !id.endsWith("_peco") && !id.startsWith("noah_") && !id.startsWith("chrono_walker_")).sort();
   assert.deepEqual([...JOB_BODY_SPRITES].sort(), shipped);
   assert.equal(bodies.novice, undefined);
 });

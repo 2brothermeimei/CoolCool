@@ -1729,6 +1729,7 @@ export const modifiers = {
 };
 export const classes = {
   "swordsman": {"armor":1,"hp":130,"rank":1,"pace":195},
+  "chrono_walker_1": {"armor":1,"hp":130,"rank":1,"pace":195},
   "mage": {"armor":0,"hp":80,"rank":1,"pace":188.5},
   "archer": {"armor":0,"hp":95,"rank":1,"pace":214.5},
   "acolyte": {"armor":1,"hp":105,"rank":1,"pace":195},
