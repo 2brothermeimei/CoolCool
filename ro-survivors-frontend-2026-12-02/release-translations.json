@@ -1,4 +1,54 @@
 {
+  "2.13.0": {
+    "en": [
+      "[New] Ice Dungeon (T4, Lv. 90–95): defeat the Turtle General on Turtle Island with your chosen character and reach GS 730 to face Ktullanux solo or in a party. Taking 3 hits from a single Storm Gust freezes you for 3 seconds.",
+      "[New] Ice Dungeon drops: collect 4 new cards from Ktullanux, Gazeti, Siroma and Sasquatch. Siroma can drop T4 Studded Knuckles, and Sasquatch can drop a T4 Scapulare.",
+      "[New] In the guild menu’s chest tab, leaders can spend 25 guild merit points to open 1 Artifact Material Chest or 250 to open 10. You can skip the animation. The materials received are announced in guild chat.",
+      "[New] Guild artifacts: the leader can forge 5 types of artifacts. Each member can borrow 1 at a time for 2 hours free of charge. Bonuses apply in regular expeditions and, after battle server verification, in guild wars and the PK Arena. In fair PvP, artifacts are cosmetic only.",
+      "[Change] Regular expeditions: you can now set “Number of enemies” up to 500% solo or 350% in a party. With all difficulty sliders at maximum, the loot multiplier is ×2.65 solo or ×2.10 in a party.",
+      "[Change] Guild war (requires the updated battle server): skill upgrade cards bring the damage bonus up to +25% for second-job skills and +50% for advanced skills. When the castle changes hands, everyone’s accumulated respawn delay resets.",
+      "[Change] HP regeneration from pets now uses the same diminishing returns as cards when calculating Gearscore. Actual healing is unchanged. Zealotus, Aliza and Alice now look closer in height when following you.",
+      "[Improvement] At the South Gate, click the gear or press Esc to open settings. Set “Effect quality” to “Off” to hide skill and hit effects and damage numbers. Ground warnings, enemy arrows and loot stay visible.",
+      "[Improvement] Loot is now saved to your device as soon as you pick it up, even as a guest. When you sign in, “Saved on device” and “Cloud synced” appear as separate notices.",
+      "[Fix] Fixed an issue where using Double Strafe in the Gothic Rose costume froze your character and the monsters while the timer kept running."
+    ],
+    "es": [
+      "[Nuevo] Cueva de Hielo (T4, nv. 90–95): derrota al General Tortuga en Isla Tortuga con el personaje que vayas a usar y alcanza 730 GS para enfrentarte a Ktullanux a solas o en grupo. Si te golpea 3 veces la misma Ráfaga de tormenta, quedarás congelado 3 segundos.",
+      "[Nuevo] Botín de la Cueva de Hielo: consigue las 4 nuevas cartas de Ktullanux, Gazeti, Siroma y Sasquatch. Siroma puede soltar Studded Knuckles de T4 y Sasquatch, Scapulare de T4.",
+      "[Nuevo] En la pestaña de cofres del gremio, el líder puede gastar 25 puntos de mérito para abrir 1 cofre de materiales de artefactos o 250 para abrir 10. La animación se puede omitir. Los materiales obtenidos se anuncian en el chat del gremio.",
+      "[Nuevo] Artefactos del gremio: el líder puede forjar 5 tipos de artefactos. Cada miembro puede pedir prestado 1 a la vez, gratis, durante 2 horas. Los efectos se aplican en expediciones normales y, tras la verificación del servidor de combate, en la guerra de gremios y la Arena PK. En el PvP equilibrado solo cambia la apariencia.",
+      "[Cambio] Expediciones normales: el límite de «Número de enemigos» sube al 500% en solitario y al 350% en grupo. Con todos los ajustes de dificultad al máximo, el multiplicador de botín es de ×2,65 en solitario y ×2,10 en grupo.",
+      "[Cambio] Guerra de gremios (requiere el servidor de combate actualizado): las cartas de mejora aumentan el daño hasta un +25% en habilidades de segunda clase y un +50% en las avanzadas. Cuando el castillo cambia de manos, se reinicia para todos el tiempo de espera acumulado para reaparecer.",
+      "[Cambio] La regeneración de HP de las mascotas ahora aporta GS con el mismo rendimiento decreciente que la de las cartas. La curación real no cambia. Zealotus, Aliza y Alice ahora tienen una altura más parecida cuando te siguen.",
+      "[Mejora] En la Puerta Sur, pulsa el engranaje o la tecla Esc para abrir los ajustes. Elige «No» en «Calidad de los efectos» para ocultar los efectos de habilidades e impactos y las cifras de daño. Seguirás viendo los avisos del suelo, las flechas enemigas y el botín.",
+      "[Mejora] El botín se guarda en tu dispositivo en cuanto lo recoges, incluso si juegas como invitado. Con la sesión iniciada, «Guardado local» y «Nube sincronizada» aparecen por separado.",
+      "[Arreglo] Corregimos un error al usar Doble ráfaga con el traje Rosa Gótica que dejaba inmóviles a tu personaje y a los monstruos mientras el reloj seguía avanzando."
+    ],
+    "pt-BR": [
+      "[Novo] Caverna de Gelo (T4, Nv. 90–95): derrote o General Tartaruga na Ilha das Tartarugas com o personagem que vai usar e alcance 730 de GS para enfrentar Ktullanux a sós ou em grupo. Se a mesma Nevasca atingir você 3 vezes, você ficará congelado por 3 segundos.",
+      "[Novo] Saque da Caverna de Gelo: colete as 4 novas cartas de Ktullanux, Gazeti, Siroma e Sasquatch. Siroma pode deixar um Soco Inglês T4 e Sasquatch, um Escapulário T4.",
+      "[Novo] Na aba de baús do clã, o líder pode gastar 25 pontos de mérito para abrir 1 baú de materiais de artefatos ou 250 para abrir 10. Dá para pular a animação. Os materiais obtidos são anunciados no chat do clã.",
+      "[Novo] Artefatos do clã: o líder pode forjar 5 tipos de artefatos. Cada membro pode pegar 1 por vez, de graça, por 2 horas. Os bônus valem nas expedições normais e, após a verificação do servidor de combate, no Cerco e na Arena PK. No PvP equilibrado, só muda a aparência.",
+      "[Ajuste] Expedições normais: o limite de “Número de inimigos” subiu para 500% no modo solo e 350% em grupo. Com todos os controles de dificuldade no máximo, o multiplicador de saque é de ×2,65 no modo solo e ×2,10 em grupo.",
+      "[Ajuste] Cerco (requer o servidor de combate atualizado): as cartas de melhoria aumentam o bônus de dano até +25% nas habilidades de segunda classe e +50% nas avançadas. Quando o castelo muda de mãos, o tempo de espera acumulado para renascer volta a zero para todos.",
+      "[Ajuste] A recuperação de HP dos mascotes agora rende GS com o mesmo retorno decrescente das cartas. A cura real continua a mesma. Zealotus, Aliza e Alice agora têm alturas mais parecidas ao seguir você.",
+      "[Melhoria] No Portão Sul, toque na engrenagem ou pressione Esc para abrir as configurações. Selecione “Desl.” em “Qualidade dos efeitos” para ocultar efeitos de habilidades e impactos e os números de dano. Os avisos no chão, as flechas inimigas e o saque continuam visíveis.",
+      "[Melhoria] O saque é salvo no dispositivo assim que você o recolhe, mesmo jogando como visitante. Ao entrar na conta, os avisos “Salvo no dispositivo” e “Nuvem sincronizada” aparecem separadamente.",
+      "[Correção] Corrigimos um erro que deixava seu personagem e os monstros parados ao usar Rajada de Flechas com o traje Rosa Gótica, enquanto o cronômetro continuava avançando."
+    ],
+    "ja": [
+      "[新規] 氷の洞窟（T4、Lv 90–95）：出撃するキャラクターでタートルアイランドのタートルジェネラルを倒し、GS 730 に達すると、ソロでもパーティーでもクトルラナックスに挑めます。同じストームガストに3回当たると3秒間凍結します。",
+      "[新規] 氷の洞窟のドロップ：クトルラナックス、ガジェティ、シロマ、サスカッチのカード4種を追加しました。シロマからは T4 のスタデッドナックル、サスカッチからは T4 のスカプラリオが手に入ることがあります。",
+      "[新規] 神器素材の宝箱：「ギルド → 宝箱」でギルドマスターが戦功25ポイントで1箱、または250ポイントで10箱開けられます。演出はスキップでき、獲得した素材はギルドチャットに表示されます。",
+      "[新規] ギルド神器：ギルドマスターは5種類の神器を鍛造できます。メンバーは同時に1個まで、2時間無料で借りられます。通常遠征ではボーナスが適用され、ギルド戦とPKアリーナでは戦闘サーバーの認証後に有効になります。公平PvPでは見た目だけが変わります。",
+      "[調整] 通常遠征：「敵の数」の上限がソロで500%、パーティーで350%になりました。難易度のスライダーをすべて最大にすると、戦利品倍率はソロで×2.65、パーティーで×2.10になります。",
+      "[調整] ギルド戦（更新済みの戦闘サーバーが必要）：スキル強化カードによるダメージボーナスは二次職スキルで最大+25%、上位二次職スキルで最大+50%です。城の占領ギルドが変わると、全員の復活待ち時間の累積がリセットされます。",
+      "[調整] ペットの毎秒HP回復量をGSに換算する際も、カードと同じ逓減式を使うようになりました。実際の回復量は変わりません。ジェルツシュ、エリザ、アリスがついてくるときの身長もほぼ同じにそろえました。",
+      "[改善] 南門の設定：歯車をタップするかEscキーを押すと設定が開きます。「エフェクトの品質」を「オフ」にすると、スキルとヒットの演出、ダメージ数値を非表示にできます。地面の警告、敵の矢、ドロップは引き続き表示されます。",
+      "[改善] セーブ：ゲストでも戦利品を拾うとすぐに端末に保存されます。ログイン中は「端末に保存済み」と「クラウド同期済み」が別々に表示されます。",
+      "[修正] 衣装「ゴシックローズ」でダブルストレイフィングを使うと、タイマーは進んでいるのにキャラクターとモンスターが動かなくなる問題を修正しました。"
+    ]
+  },
   "2.12.0": {
     "en": [
       "[New] In South Gate chat on mobile, tap the blue paper plane to the right of the emoji button to send a message. You can still send it from the keyboard.",
