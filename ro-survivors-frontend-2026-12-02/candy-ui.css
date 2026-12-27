@@ -124,6 +124,17 @@
   --candy-dps-stripe: rgb(207 176 242 / 18%);
   --candy-minimap-bg: #231530;
 
+  /* 階段 5 手機版擴充色票（全部集中於此，下方規則一律引用變數） */
+  --candy-phone-dark-top: rgb(88 52 118 / 93%);
+  --candy-phone-dark-bottom: rgb(54 30 78 / 95%);
+  --candy-phone-bg-top: #f7e6f7;
+  --candy-phone-bg-bottom: #e5cff2;
+  --candy-phone-slot-empty: rgb(64 36 92 / 72%);
+  --candy-phone-pedestal-in: rgb(226 100 154 / 28%);
+  --candy-phone-pedestal-mid: rgb(255 243 224 / 72%);
+  --candy-phone-pedestal-out: rgb(255 251 248 / 88%);
+  --candy-phone-shadow-dark: rgb(52 26 76 / 45%);
+
   /* === 覆蓋原介面 --ro-* 變數 === */
   --ro-blue-1: #b58fe6;
   --ro-blue-2: #7a55b8;
@@ -2411,4 +2422,549 @@ body:has(> main #pair-code) #status.info {
 
 :root[data-game-mode] #dps .ro-title::after {
   display: none;
+}
+
+/* ==========================================================================
+   階段 5：手機版（standalone-phone.css 去藍與糖果王國化，觸控目標 >= 44×44）
+   所有規則僅引用頂部 --candy-* 變數，不另寫硬編碼色碼。
+   ========================================================================== */
+
+:root[data-game-mode].phone-ui {
+  --ph-ink: var(--candy-ink);
+  --ph-chrome: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  --ph-blue: linear-gradient(180deg, var(--candy-violet-top) 0%, var(--candy-violet) 55%, var(--candy-violet-bottom) 100%);
+  --ph-dark: linear-gradient(180deg, var(--candy-phone-dark-top), var(--candy-phone-dark-bottom));
+  --ph-shadow: inset 0 1px 0 var(--candy-white-soft), inset 0 -2px 0 var(--candy-btn-shadow), 0 2px 6px var(--candy-shadow-soft);
+  --ph-panel: linear-gradient(180deg, var(--candy-cream) 0%, var(--candy-blush) 100%);
+  --ph-meadow: linear-gradient(180deg, var(--candy-phone-bg-top), var(--candy-phone-bg-bottom));
+  --ph-zoom-row: 44px;
+}
+
+/* --- 1. 手機主要 CTA 紫色圓潤按鈕 --- */
+:root[data-game-mode].phone-ui :is(#sp-play, #charselect #btn-play, #charselect #btn-create, body:not(.in-south-gate-town) #lobby-ui #lobby-prompt) {
+  background: var(--ph-blue);
+  color: var(--candy-white);
+  border: 1.5px solid var(--candy-violet-deep);
+  border-radius: 16px;
+  box-shadow:
+    inset 0 1px 0 var(--candy-white-hi),
+    inset 0 -3px 0 var(--candy-violet-deep),
+    0 4px 10px var(--candy-shadow-ink);
+  text-shadow: 0 1px 2px var(--candy-violet-shadow);
+  outline: 1px solid var(--candy-gold);
+  outline-offset: -4px;
+}
+
+:root[data-game-mode].phone-ui :is(#sp-play, #btn-play, body:not(.in-south-gate-town) #lobby-ui #lobby-prompt)::after {
+  color: var(--candy-gold);
+}
+
+/* --- 2. 標題畫面（#splash）去藍與糖果街道融合 --- */
+:root[data-game-mode].phone-ui #splash:not(.menu, .sp-checking, .sp-updating, .sp-maint-on) .sp-logo {
+  filter: drop-shadow(0 3px 6px var(--candy-shadow-ink));
+}
+
+:root[data-game-mode].phone-ui #splash .sp-tabs button:not(.active) {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui #splash #sp-cloud-identity,
+:root[data-game-mode].phone-ui #splash .cloud-sync-status,
+:root[data-game-mode].phone-ui #splash #sp-version,
+:root[data-game-mode].phone-ui #splash .sp-foot :is(.sp-legal, .sp-meta, .sp-meta a) {
+  color: var(--candy-white);
+  text-shadow: 0 1px 3px var(--candy-hud-text-outline), 0 0 6px var(--candy-hud-text-outline);
+}
+
+:root[data-game-mode].phone-ui #splash .cloud-sync-status[data-error] {
+  color: var(--candy-gold-soft);
+}
+
+:root[data-game-mode].phone-ui #splash .sp-account-pane:not([hidden]) {
+  background: var(--ph-panel);
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 16px;
+  box-shadow: 0 6px 16px var(--candy-shadow-ink);
+}
+
+:root[data-game-mode].phone-ui #splash .sp-start-actions #sp-cloud {
+  background: var(--ph-dark);
+  color: var(--candy-white);
+  border: 1.5px solid var(--candy-edge-outer);
+  box-shadow: 0 3px 8px var(--candy-phone-shadow-dark);
+}
+
+:root[data-game-mode].phone-ui #sp-top :is(.sp-lang-btn, .sp-news-btn, .sp-top-links a) {
+  background: var(--ph-chrome);
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-btn-edge);
+  border-radius: 12px;
+  box-shadow: var(--ph-shadow);
+  text-shadow: none;
+}
+
+:root[data-game-mode].phone-ui #sp-top .sp-top-links .discord {
+  background: var(--ph-blue);
+  color: var(--candy-white);
+  border-color: var(--candy-violet-deep);
+  box-shadow: inset 0 1px 0 var(--candy-white-hi), inset 0 -2px 0 var(--candy-violet-deep), 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode].phone-ui #splash #sp-today {
+  background: var(--ph-panel);
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 16px;
+  box-shadow: 0 4px 12px var(--candy-shadow-soft), inset 0 1px 0 var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui #sp-today .sp-today-heading {
+  color: var(--candy-ink);
+  border-bottom: 1px dashed var(--candy-line);
+  padding-bottom: 4px;
+}
+
+:root[data-game-mode].phone-ui #sp-today .sp-today-heading::before {
+  background: var(--candy-heart);
+}
+
+:root[data-game-mode].phone-ui #sp-today .sp-today-meta {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui #sp-today .sp-today-body {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #sp-today .sp-today-list strong {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode].phone-ui #sp-today #sp-today-more::after {
+  color: var(--candy-violet);
+}
+
+/* --- 3. 手機選角畫面（#charselect）背景、標題列、工具列與卡片 --- */
+:root[data-game-mode].phone-ui body #charselect {
+  background: var(--ph-meadow);
+}
+
+:root[data-game-mode].phone-ui #charselect::before {
+  background: url("./splash/candy-street.webp") center/cover no-repeat;
+}
+
+:root[data-game-mode].phone-ui #charselect .brand {
+  filter: drop-shadow(0 3px 5px var(--candy-shadow-ink));
+}
+
+:root[data-game-mode].phone-ui #charselect .phone-toolbar button,
+:root[data-game-mode].phone-ui #charselect .phone-scene button {
+  color: var(--candy-ink);
+  background: var(--ph-chrome);
+  border: 1.5px solid var(--candy-btn-edge);
+  box-shadow: var(--ph-shadow);
+}
+
+:root[data-game-mode].phone-ui .phone-scene::before {
+  background: radial-gradient(
+    ellipse,
+    var(--candy-phone-pedestal-in) 8%,
+    var(--candy-phone-pedestal-mid) 52%,
+    var(--candy-phone-pedestal-out) 74%
+  );
+  outline: 1.5px solid var(--candy-white-soft);
+  box-shadow: inset 0 0 10px var(--candy-pink-top);
+}
+
+:root[data-game-mode].phone-ui #charselect .select-window {
+  background: var(--ph-panel);
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px var(--candy-shadow-ink), inset 0 0 0 2px var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui :is(.phone-manage, .phone-dismiss) {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui .phone-count {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui .phone-identity {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode].phone-ui .phone-identity strong {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui .phone-identity small {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui #slots .slot {
+  background: linear-gradient(180deg, var(--candy-slot-top), var(--candy-slot-bottom));
+  border: 1.5px solid var(--candy-slot-border);
+  border-radius: 12px;
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #slots .slot.empty {
+  background: var(--candy-slot-empty-bg);
+  border-style: dashed;
+  border-color: var(--candy-slot-empty-border);
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui #slots:not(:has(.slot:not(.empty))) .slot.empty.selected {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-pink-top));
+  border: 1.5px dashed var(--candy-pink-edge);
+}
+
+:root[data-game-mode].phone-ui #slots .slot.selected {
+  border-color: var(--candy-pink-edge);
+  box-shadow: 0 0 0 2px var(--candy-pink-edge);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-cream) 72%, var(--candy-pink) 100%);
+}
+
+:root[data-game-mode].phone-ui #slots .slot.selected::after {
+  background-color: var(--candy-heart);
+}
+
+:root[data-game-mode].phone-ui #charselect .btn-row :is(#btn-town, #btn-vendor) {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode].phone-ui #charselect .btn-row #btn-town {
+  border-left: 1px solid var(--candy-line);
+}
+
+:root[data-game-mode].phone-ui #charselect .phone-sheet:not([hidden]) {
+  background: var(--candy-scrim);
+}
+
+:root[data-game-mode].phone-ui #charselect .phone-content :is(.sp-news-btn, .sp-lang-btn, #save-code-actions button, #save-transfer-actions button) {
+  background: var(--ph-chrome);
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-btn-edge);
+  border-radius: 12px;
+  box-shadow: var(--ph-shadow);
+}
+
+:root[data-game-mode].phone-ui .phone-content #btn-delete {
+  color: var(--candy-rose);
+}
+
+/* --- 4. 手機廣場（#lobby-ui）深藍按鈕與底部五鍵選單 --- */
+:root[data-game-mode].phone-ui #lobby-place #lobby-quick,
+:root[data-game-mode].phone-ui #lobby-place #lobby-pvp-build {
+  background: var(--ph-blue);
+  color: var(--candy-white);
+  border: 1.5px solid var(--candy-violet-deep);
+  border-radius: 14px;
+  box-shadow:
+    inset 0 1px 0 var(--candy-white-hi),
+    inset 0 -2px 0 var(--candy-violet-deep),
+    0 3px 8px var(--candy-shadow-ink);
+  text-shadow: 0 1px 2px var(--candy-violet-shadow);
+}
+
+:root[data-game-mode].phone-ui body:not(.in-south-gate-town) #lobby-actions {
+  background: var(--ph-panel);
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 18px;
+  box-shadow: 0 4px 14px var(--candy-shadow-hud), inset 0 1px 0 var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui #lobby-actions .ro-btn,
+:root[data-game-mode].phone-ui body:not(.in-south-gate-town) #lobby-ui #chat-toggle {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #lobby-actions .ro-btn:active,
+:root[data-game-mode].phone-ui body:not(.in-south-gate-town) #lobby-ui #chat-toggle:active {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode].phone-ui #lobby-actions .phone-icon,
+:root[data-game-mode].phone-ui #chat-toggle .phone-icon {
+  color: var(--candy-violet);
+}
+
+:root[data-game-mode].phone-ui #lobby-ui #chat-toggle.on .phone-icon {
+  color: var(--candy-heart);
+}
+
+:root[data-game-mode].phone-ui #lobby-actions #lobby-options {
+  background: var(--ph-chrome);
+  border: 1.5px solid var(--candy-btn-edge);
+  box-shadow: var(--ph-shadow);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #lobby-actions #lobby-char::before {
+  background-position: center 10%;
+  background-size: 46px auto;
+}
+
+/* --- 5. 手機戰鬥 HUD（血條、計時器、小地圖、暫停、技能列、道具列、自動列、組隊聊天） --- */
+:root[data-game-mode].phone-ui #basic-info .hud-portrait {
+  border-color: var(--candy-white);
+  box-shadow: 0 0 0 1.5px var(--candy-edge), 0 2px 6px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode].phone-ui #basic-info .hud-bars {
+  background: var(--ph-panel);
+  border: 1.5px solid var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+:root[data-game-mode].phone-ui #basic-info #hud-name {
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui #hud-name small {
+  color: var(--candy-muted);
+}
+
+:root[data-game-mode].phone-ui #basic-info .bar.hp {
+  background: linear-gradient(180deg, var(--candy-bar-track-top), var(--candy-bar-track-bottom));
+  border: 1px solid var(--candy-bar-track-border);
+}
+
+:root[data-game-mode].phone-ui #hud #timer-box {
+  background: var(--ph-dark);
+  color: var(--candy-white);
+  border: 1.5px solid var(--candy-edge-outer);
+  border-radius: 12px;
+  box-shadow: 0 2px 8px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode].phone-ui #hud #timer-box #timer:is(.mvp, .loot) {
+  color: var(--candy-pink-top);
+}
+
+:root[data-game-mode].phone-ui #hud #timer-box :is(#kills, #zeny)::before {
+  background: var(--candy-edge-outer);
+}
+
+:root[data-game-mode].phone-ui #hud #timer-box :is(#weather, #chest-cost) {
+  background: var(--candy-hud-pill-dark);
+  color: var(--candy-white);
+  border: 1px solid var(--candy-edge-outer);
+  border-radius: 8px;
+}
+
+:root[data-game-mode].phone-ui #hud #minimap {
+  background: var(--ph-chrome);
+  border: 1.5px solid var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode].phone-ui #minimap:not(.phone-expanded) .mm-zoom button {
+  color: var(--candy-violet-deep);
+  min-height: 44px;
+}
+
+:root[data-game-mode].phone-ui #minimap:not(.phone-expanded) .mm-zoom::before {
+  background: var(--candy-line);
+}
+
+:root[data-game-mode].phone-ui #minimap:not(.phone-expanded) .mm-zoom button:active {
+  background: var(--candy-pink-top);
+}
+
+:root[data-game-mode].phone-ui #minimap:not(.phone-expanded) .mm-close {
+  background: var(--candy-hud-pill-dark);
+  border: 1.5px solid var(--candy-white);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui #minimap-toggle {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+:root[data-game-mode].phone-ui #touch-ui .tc-pause {
+  background: var(--ph-chrome);
+  color: var(--candy-violet-deep);
+  border: 1.5px solid var(--candy-btn-edge);
+  box-shadow: var(--ph-shadow);
+}
+
+:root[data-game-mode].phone-ui #hud #skillbar {
+  background: var(--ph-dark);
+  border: 1.5px solid var(--candy-edge-outer);
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--candy-white-hi), 0 3px 10px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode].phone-ui #hud #skillbar .skill-slot {
+  background: var(--ph-chrome);
+  border: 1.5px solid var(--candy-btn-edge);
+}
+
+:root[data-game-mode].phone-ui #hud #skillbar .skill-slot.empty {
+  background: var(--candy-phone-slot-empty);
+  border: 1.5px dashed var(--candy-edge-outer);
+  color: var(--candy-lilac-top);
+}
+
+:root[data-game-mode].phone-ui #runitems::before {
+  background: var(--ph-dark);
+  box-shadow: inset 0 0 0 1.5px var(--candy-edge-outer), 0 3px 8px var(--candy-shadow-hud);
+  border-radius: 13px;
+}
+
+:root[data-game-mode].phone-ui #runitems .run-slot .lvl {
+  background: var(--candy-violet-deep);
+  border: 1px solid var(--candy-white);
+  color: var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui #runitems .run-slot.empty:not(.pending) {
+  background: var(--candy-phone-slot-empty);
+  border: 1px solid var(--candy-edge-outer);
+  color: var(--candy-lilac-top);
+}
+
+:root[data-game-mode].phone-ui #runitems .run-slot.pending {
+  background: linear-gradient(180deg, var(--candy-gold-soft), var(--candy-gold));
+  border: 1.5px solid var(--candy-white);
+}
+
+:root[data-game-mode].phone-ui #runitems .run-slot.pending span {
+  color: var(--candy-gold-ink);
+}
+
+:root[data-game-mode].phone-ui #runitems #run-stats-btn {
+  min-width: 44px;
+  min-height: 44px;
+  background: var(--ph-chrome);
+  color: var(--candy-ink);
+  border: 1.5px solid var(--candy-btn-edge);
+  border-radius: 12px;
+  box-shadow: var(--ph-shadow);
+}
+
+:root[data-game-mode].phone-ui #runitems #run-stats-btn.on {
+  background: var(--ph-blue);
+  color: var(--candy-white);
+  border-color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode].phone-ui #hud #run-stats .rs-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+:root[data-game-mode].phone-ui #hud .phone-hint {
+  background: var(--candy-hud-pill-dark);
+  border: 1px solid var(--candy-edge-outer);
+  color: var(--candy-white);
+  border-radius: 10px;
+}
+
+:root[data-game-mode].phone-ui #battle-controls [data-battle-control=speed]::before {
+  background: var(--candy-line);
+}
+
+:root[data-game-mode].phone-ui #battle-controls .battle-auto-list:not([hidden]) {
+  box-shadow: inset 0 -1px var(--candy-line);
+}
+
+/* --- 6. 手機組隊戰鬥與南門聊天去藍 --- */
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #hud > #lobby-chat {
+  background: var(--ph-panel);
+  border: 1.5px solid var(--candy-edge);
+  border-radius: 14px;
+  box-shadow: 0 4px 14px var(--candy-shadow-hud);
+}
+
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #chat-tabs {
+  background: var(--ph-blue);
+}
+
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #chat-tabs .chat-tab {
+  color: var(--candy-white);
+  text-shadow: 0 1px 2px var(--candy-violet-shadow);
+}
+
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #chat-tabs .chat-tab.on {
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+}
+
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #chat-form {
+  background: var(--candy-surface-2);
+}
+
+:root[data-game-mode].phone-ui body.in-standalone-party-battle #chat-form .phone-send {
+  color: var(--candy-violet-deep);
+}
+
+:root[data-game-mode].phone-ui body.in-south-gate-town #chat-form .phone-send {
+  background: var(--ph-blue);
+  color: var(--candy-white);
+  border: 1px solid var(--candy-violet-deep);
+  box-shadow: inset 0 1px 0 var(--candy-white-hi);
+}
+
+:root[data-game-mode].phone-ui body.in-south-gate-town #chat-form .phone-send:active {
+  background: var(--candy-violet-deep);
+}
+
+/* --- 7. 手機視窗主要按鈕觸控目標 >= 44×44 --- */
+:root[data-game-mode].phone-ui :is(#pause, #result, #stages-overlay, #options-overlay, #charcreate) .btn-row .ro-btn,
+:root[data-game-mode].phone-ui #pause .ro-btn,
+:root[data-game-mode].phone-ui #result .ro-btn,
+:root[data-game-mode].phone-ui #picker .pk-act,
+:root[data-game-mode].phone-ui .dlg-actions .ro-btn,
+:root[data-game-mode].phone-ui #charpanel #cp-back {
+  min-height: 44px;
+}
+
+/* --- 8. 階段 5 交付前自我挑錯修正（3 項最不像糖果王國的細節 + 視窗按鈕觸控 >= 44px） --- */
+
+/* 修正 1：主按鈕移除舊 RO 鐵劍改為糖果四芒星芒，金色生硬細線改為柔和奶油內微光 */
+:root[data-game-mode].phone-ui :is(#sp-play, #charselect #btn-play, #charselect #btn-create, body:not(.in-south-gate-town) #lobby-ui #lobby-prompt) {
+  outline: 1px solid var(--candy-white-hi);
+}
+
+:root[data-game-mode].phone-ui :is(#sp-play, #btn-play)::before {
+  content: "✦";
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin-right: 8px;
+  background: none;
+  color: var(--candy-gold);
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 1px 2px var(--candy-violet-shadow);
+}
+
+/* 修正 2：手機廣場底部「角色」按鈕力力頭像居中校正（避開持劍偏左造成重心右移） */
+:root[data-game-mode].phone-ui #lobby-actions #lobby-char::before {
+  background-position: 62% 8%;
+  background-size: 42px auto;
+}
+
+/* 修正 3：標題頁「訪客／登入／註冊」分頁列加上奶油糖果描邊與柔和陰影 */
+:root[data-game-mode].phone-ui #splash .sp-tabs {
+  background: var(--candy-cream);
+  border: 1.5px solid var(--candy-edge-outer);
+  border-radius: 14px;
+  padding: 3px;
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+}
+
+/* 補齊各系統視窗主要行動按鈕觸控高度 >= 44×44 */
+:root[data-game-mode].phone-ui :is(#gameover, #options, #stages, #npc-dialog, #charcreate, #pause) .btn-row .ro-btn,
+:root[data-game-mode].phone-ui #npc-dialog .ro-btn {
+  min-height: 44px;
 }
