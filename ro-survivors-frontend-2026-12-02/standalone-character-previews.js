@@ -80,7 +80,7 @@ export async function renderCharacterSlot(canvas, selected, previews, job, look,
     ctx.imageSmoothingEnabled = false;
     const frame = ms => {
       ctx.clearRect(0,0,canvas.width,canvas.height);
-      draw(ctx,parts,action,0,Math.floor(ms/110),canvas.width/2,canvas.height-4-box.y1);
+      draw(ctx,parts,action,0,Math.floor(ms/110),canvas.width/2,canvas.height-4-box.y1-(draw.lift??0));
     };
     frame(0);
     canvas.dataset.pose = action;

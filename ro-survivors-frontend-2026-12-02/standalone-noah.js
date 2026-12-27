@@ -572,388 +572,284 @@ export function registerNoahTalentTrees({ registerTree, firstSkillsByJob, second
 }
 
 // ---------------------------------------------------------------------------
-// 兔行者 (tier 2) aura, based on the user's reference art:
-//   pink scalloped lace ring with small hearts + a golden ornate ring with gold
-//   4-point stars on the ground (slowly rotating), pink/gold light ribbons
-//   swirling up around the lower body, and floating golden hearts + sparkles.
-// The geometry is shared by the PixiJS (battle/town) and Canvas (preview) drawers
-// through a tiny adapter so both look the same.
+// Noah's auras, drawn as pixel art at the same grain as the body sheet:
+//   兔行者光圈 (tier 2): heart-lace magic circle, pink and gold ribbons, gold hearts
+//   超新星光圈 (tier 3): lollipop-swirl nebula in a lace-edged gold halo, crystal
+//                      moon, five candy stars travelling round the band
+// Both sheets come from scripts/build-noah-aura.py, which prints this layout.
 // ---------------------------------------------------------------------------
-const RW_PINK = 0xff99cc, RW_PINK_LIGHT = 0xffc2e2, RW_PINK_PALE = 0xffe0f0;
-const RW_GOLD = 0xffd266, RW_GOLD_LIGHT = 0xffe699, RW_GOLD_PALE = 0xfff3c4;
+export const NOAH_AURA_SRC = new URL("./assets/noah_aura.png", import.meta.url).href;
+export const NOAH_AURA_FLOOR_SRC = new URL("./assets/noah_aura_floor.png", import.meta.url).href;
+export const NOAH_AURA_FRAMES = 16;
+// name: [x, y, width, height]. Everything above the moon is a strip of 16 frames, eight per line.
+export const NOAH_AURA_SHEET = Object.freeze({
+  flat: [0, 0, 112, 50],
+  flat_small: [0, 100, 88, 40],
+  ribbon_far: [0, 180, 104, 62],
+  ribbon_near: [0, 304, 104, 62],
+  ring0: [0, 428, 96, 96],
+  veil0: [0, 620, 96, 96],
+  ring45: [0, 812, 68, 96],
+  veil45: [0, 1004, 68, 96],
+  ring90: [0, 1196, 24, 96],
+  moon: [0, 1388, 17, 15],
+  star_pink: [18, 1388, 11, 11],
+  star_lilac: [30, 1388, 11, 11],
+  star_blue: [42, 1388, 11, 11],
+  star_mint: [54, 1388, 11, 11],
+  star_cream: [66, 1388, 11, 11],
+  heart: [78, 1388, 9, 8],
+  twinkle: [88, 1388, 9, 9],
+  spark: [98, 1388, 5, 5],
+  spark_lilac: [104, 1388, 5, 5],
+  dot: [110, 1388, 2, 1],
+});
+const NOAH_AURA_FPS = 10;
+const NOAH_AURA_STARS = ["star_pink", "star_cream", "star_lilac", "star_mint", "star_blue"];
+// Ring centre above the feet, the gold band's radius, and how far off Noah's middle it hangs.
+const NOAH_HALO = { y: -40, r: 32.4, back: 14 };
+// The halo hangs on Noah's back, so it turns with him. For each way he can face on screen
+// (0 = towards us, then clockwise: 2 = left, 4 = away, 6 = right): which drawing to use, its
+// apparent width, where his back is, and whether that puts the halo between us and him.
+const NOAH_HALO_VIEWS = [[0, 1, 0], [45, .72, .7], [90, .19, 1.2], [45, .72, .7, true], [0, 1, 0, true],
+  [45, .72, -.7, true], [90, .19, -1.2], [45, .72, -.7]];
+const noahAuraArt = { sheet: null, floor: null, loading: false, waiting: [] };
 
-function rwHeartPoints(cx, cy, size, rot = 0) {
-  const pts = [];
-  const c = Math.cos(rot), sn = Math.sin(rot);
-  for (let i = 0; i < 22; i++) {
-    const t = (i / 22) * Math.PI * 2;
-    const x = 16 * Math.sin(t) ** 3;
-    const y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
-    const px = (x / 17) * size, py = ((y + 2) / 17) * size;
-    pts.push(cx + px * c - py * sn, cy + px * sn + py * c);
-  }
-  return pts;
-}
-
-function rwStarPoints(cx, cy, r, rot = 0) {
-  const pts = [];
-  for (let i = 0; i < 8; i++) {
-    const a = rot + (i * Math.PI) / 4 - Math.PI / 2;
-    const rr = i % 2 === 0 ? r : r * 0.38;
-    pts.push(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr);
-  }
-  return pts;
-}
-
-function rwScallopPoints(cx, cy, rx, ry, rot, lobes = 18, amp = 0.07) {
-  const pts = [];
-  const n = lobes * 6;
-  for (let i = 0; i < n; i++) {
-    const a = (i / n) * Math.PI * 2;
-    const k = 1 + amp * Math.cos(lobes * (a - rot));
-    pts.push(cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k);
-  }
-  return pts;
-}
-
-function rwEllipsePoints(cx, cy, rx, ry, a0 = 0, a1 = Math.PI * 2, n = 48) {
-  const pts = [];
-  for (let i = 0; i <= n; i++) {
-    const a = a0 + ((a1 - a0) * i) / n;
-    pts.push(cx + Math.cos(a) * rx, cy + Math.sin(a) * ry);
-  }
-  return pts;
-}
-
-// Tapered ribbon: a spiral arc around the body whose width shrinks toward the tip.
-function rwRibbonPolygon(cx, baseY, rx, ry, height, a0, turns, width, steps = 26) {
-  const left = [], right = [];
-  for (let i = 0; i <= steps; i++) {
-    const u = i / steps;
-    const a = a0 + u * turns * Math.PI * 2;
-    const x = cx + Math.cos(a) * rx * (1 - 0.12 * u);
-    const y = baseY - u * height + Math.sin(a) * ry * 0.9;
-    const da = 0.01;
-    const tx = -Math.sin(a + da) * rx, ty = -height / (turns * Math.PI * 2) + Math.cos(a + da) * ry * 0.9;
-    const len = Math.hypot(tx, ty) || 1;
-    const nx = -ty / len, ny = tx / len;
-    const w = width * Math.sin(Math.PI * Math.min(1, 0.15 + u * 0.85)) * (1 - u * 0.75) + 0.3;
-    left.push(x + nx * w, y + ny * w);
-    right.unshift(y - ny * w);
-    right.unshift(x - nx * w);
-  }
-  return left.concat(right);
-}
-
-export function drawRabbitWalkerAura(d, cx, feetY, t, scale = 1) {
-  const S = scale;
-  const gy = feetY + 2 * S;
-  const spin = t * 0.55;
-  const pulse = 0.94 + 0.06 * Math.sin(t * 3.0);
-
-  // Soft warm pink/gold ground glow
-  d.ellipse(cx, gy, 60 * S * pulse, 24 * S * pulse, RW_PINK, 0.34);
-  d.ellipse(cx, gy, 46 * S * pulse, 18 * S * pulse, RW_GOLD_LIGHT, 0.34);
-  d.ellipse(cx, gy, 30 * S, 11 * S, 0xfff6dc, 0.18);
-
-  // Outer pink scalloped lace ring
-  d.poly(rwScallopPoints(cx, gy, 56 * S, 21 * S, spin, 20, 0.06), null, 0, [0xff7fbe, 1, 2.6 * S]);
-  d.poly(rwEllipsePoints(cx, gy, 50 * S, 18.5 * S), null, 0, [RW_PINK, 0.75, 1.2 * S]);
-  // Small pink hearts + lace petals spaced around the outer rim
-  for (let i = 0; i < 10; i++) {
-    const a = spin + (i * Math.PI * 2) / 10;
-    const x = cx + Math.cos(a) * 56 * S, y = gy + Math.sin(a) * 21 * S;
-    const depth = 0.7 + 0.3 * (Math.sin(a) * 0.5 + 0.5);
-    if (i % 2 === 0) d.poly(rwHeartPoints(x, y, 4.2 * S * depth), RW_PINK_PALE, 0.95);
-    else d.ellipse(x, y, 2.6 * S * depth, 1.8 * S * depth, RW_PINK_LIGHT, 0.9);
-  }
-
-  // Middle golden ornate ring with glowing gold 4-point stars
-  d.poly(rwEllipsePoints(cx, gy, 40 * S, 14.5 * S), null, 0, [0xffc94d, 1, 2.4 * S]);
-  d.poly(rwEllipsePoints(cx, gy, 34 * S, 12 * S), null, 0, [RW_GOLD, 0.7, 1.1 * S]);
-  for (let i = 0; i < 8; i++) {
-    const a = -spin * 1.3 + (i * Math.PI * 2) / 8 + Math.PI / 8;
-    const x = cx + Math.cos(a) * 37 * S, y = gy + Math.sin(a) * 13.2 * S;
-    const tw = 0.65 + 0.35 * Math.sin(t * 5 + i * 1.7);
-    d.poly(rwStarPoints(x, y, (2.2 + 1.4 * tw) * S, t * 0.8), RW_GOLD_PALE, 0.55 + 0.45 * tw);
-  }
-  for (let i = 0; i < 16; i++) {
-    const a = spin * 0.7 + (i * Math.PI * 2) / 16;
-    d.ellipse(cx + Math.cos(a) * 45 * S, gy + Math.sin(a) * 16.5 * S, 0.9 * S, 0.7 * S, 0xffffff, 0.7);
-  }
-
-  // Swirling pink and pale-gold light ribbons rising around the lower body
-  const baseY = gy - 1 * S;
-  const ribbons = [
-    { color: RW_PINK_LIGHT, phase: t * 1.4, turns: 0.85 },
-    { color: RW_GOLD_LIGHT, phase: t * 1.4 + Math.PI, turns: 0.8 },
-    { color: RW_PINK, phase: t * 1.4 + Math.PI * 0.5, turns: 0.7 },
-  ];
-  for (const rb of ribbons) {
-    const poly = rwRibbonPolygon(cx, baseY, 40 * S, 13 * S, 40 * S, rb.phase, rb.turns, 3.2 * S);
-    d.poly(poly, rb.color, 0.85);
-  }
-
-  // Floating golden hearts and twinkling sparkles on the left and right
-  const sides = [-1, 1];
-  for (let k = 0; k < sides.length; k++) {
-    const side = sides[k];
-    for (let j = 0; j < 2; j++) {
-      const bob = Math.sin(t * 2.2 + k * 1.3 + j * 2.1) * 3 * S;
-      const drift = ((t * 9 + j * 22 + k * 11) % 44) * S;
-      const fade = 1 - drift / (48 * S);
-      const x = cx + side * (46 + j * 7) * S + Math.sin(t * 1.7 + j + k) * 2 * S;
-      const y = feetY - (16 + j * 20) * S - drift + bob;
-      const hs = (j === 0 ? 4.6 : 3.6) * S;
-      d.poly(rwHeartPoints(x, y, hs * 1.35, side * 0.15), RW_GOLD, 0.35 * fade);
-      d.poly(rwHeartPoints(x, y, hs, side * 0.15), RW_GOLD_LIGHT, 0.95 * fade);
-    }
-    for (let j = 0; j < 3; j++) {
-      const tw = 0.5 + 0.5 * Math.sin(t * 6 + j * 2.3 + k * 0.9);
-      const x = cx + side * (38 + ((j * 9 + k * 4) % 22)) * S;
-      const y = feetY - (8 + j * 15) * S + Math.sin(t * 1.9 + j * 1.1 + k) * 2.5 * S;
-      d.poly(rwStarPoints(x, y, (1.6 + 2.2 * tw) * S, t * 0.6), j % 2 ? 0xffffff : RW_GOLD_PALE, 0.35 + 0.65 * tw);
-    }
+function loadNoahAuraArt() {
+  if (noahAuraArt.loading || typeof Image === "undefined") return;
+  noahAuraArt.loading = true;
+  for (const [key, src] of [["sheet", NOAH_AURA_SRC], ["floor", NOAH_AURA_FLOOR_SRC]]) {
+    const img = new Image();
+    img.onload = () => {
+      noahAuraArt[key] = img;
+      if (key === "sheet") for (const run of noahAuraArt.waiting.splice(0)) run();
+    };
+    img.onerror = () => { noahAuraArt.loading = false; };
+    img.src = src;
   }
 }
 
-function rwPixiAdapter(g) {
-  return {
-    ellipse(x, y, rx, ry, color, alpha) { g.ellipse(x, y, rx, ry).fill({ color, alpha }); },
-    poly(points, color, alpha, stroke) {
-      if (color != null && alpha > 0) g.poly(points).fill({ color, alpha });
-      if (stroke) g.poly(points).stroke({ width: stroke[2], color: stroke[0], alpha: stroke[1] });
-    },
+// Draws one side of an aura frame around the feet at 0,0; one unit is one pixel of Noah's
+// sheet. "back" goes under his body and "front" over it, so the ribbons and hearts circle him
+// and the halo stays on his back. Positions are whole pixels to match the body's grain.
+function paintNoahAura(ctx, flags, t, { side = "back", dir = 0, floor = "flat" } = {}) {
+  const art = noahAuraArt.sheet;
+  if (!art) return;
+  const front = side === "front", loop = Math.floor(t * NOAH_AURA_FPS);
+  const strip = (name, step, cx, cy) => {
+    const [sx, sy, w, h] = NOAH_AURA_SHEET[name], i = step % NOAH_AURA_FRAMES;
+    ctx.drawImage(art, sx + (i % 8) * w, sy + Math.floor(i / 8) * h, w, h, Math.round(cx - w / 2), Math.round(cy - h / 2), w, h);
   };
-}
-
-function rwCanvasAdapter(ctx) {
-  const path = (points) => {
-    ctx.beginPath();
-    ctx.moveTo(points[0], points[1]);
-    for (let i = 2; i < points.length; i += 2) ctx.lineTo(points[i], points[i + 1]);
-    ctx.closePath();
+  const stamp = (name, x, y) => {
+    const [sx, sy, w, h] = NOAH_AURA_SHEET[name];
+    ctx.drawImage(art, sx, sy, w, h, Math.round(x - w / 2), Math.round(y - h / 2), w, h);
   };
-  const rgba = (color, alpha) => "rgba(" + ((color >> 16) & 255) + ", " + ((color >> 8) & 255) + ", " + (color & 255) + ", " + alpha + ")";
-  return {
-    ellipse(x, y, rx, ry, color, alpha) {
-      ctx.fillStyle = rgba(color, alpha);
-      ctx.beginPath();
-      ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2);
-      ctx.fill();
-    },
-    poly(points, color, alpha, stroke) {
-      if (color != null && alpha > 0) { path(points); ctx.fillStyle = rgba(color, alpha); ctx.fill(); }
-      if (stroke) { path(points); ctx.strokeStyle = rgba(stroke[0], stroke[1]); ctx.lineWidth = stroke[2]; ctx.stroke(); }
-    },
+  // Small lights open, stay and close by changing sprite, not by turning transparent.
+  const light = (big, small, phase, x, y) => {
+    const p = phase - Math.floor(phase);
+    if (p < .1 || (p > .8 && p < .9)) stamp("dot", x, y);
+    else if (p < .22 || (p > .68 && p < .8)) stamp(small, x, y);
+    else if (p < .68) stamp(big, x, y);
   };
-}
-
-// 2D Canvas aura overlay for Character Creation / Select / Info previews
-export function drawNoahCanvasAura(ctx, cx, cy, tierOrChar, timeSec, scale = 1, options = null) {
-  if (!ctx) return;
-  const { rabbitWalker: showRW, supernova: showSN } = resolveNoahAuraFlags(tierOrChar, options);
-  if (!showRW && !showSN) return;
-  ctx.save();
-  if (scale !== 1) { ctx.translate(cx, cy); ctx.scale(scale, scale); ctx.translate(-cx, -cy); }
-  if (showRW) {
-    // 2nd job 兔行者 (and 超新星諾亞 when enabled): pink-and-gold heart-lace magic circle + swirling ribbons + floating hearts
-    drawRabbitWalkerAura(rwCanvasAdapter(ctx), cx, cy, timeSec, 1.45);
-  }
-  if (showSN) {
-    // Advanced job 超新星諾亞: breathing nebula glow + counter-rotating starry constellation halos + orbiting stars & rising starlight motes
-    const pulse = 0.88 + 0.12 * Math.sin(timeSec * 3.4);
-    const shimmer = 0.85 + 0.15 * Math.sin(timeSec * 5.2 + 0.7);
-    const hx = cx, hy = cy - 58 + Math.sin(timeSec * 2.1) * 2.5, R = 66;
-    const bodyGrad = ctx.createRadialGradient(hx, hy, 8, hx, hy, 82 * pulse);
-    bodyGrad.addColorStop(0, "rgba(255, 248, 220, " + (0.44 * shimmer).toFixed(3) + ")");
-    bodyGrad.addColorStop(0.5, "rgba(255, 150, 225, " + (0.30 * shimmer).toFixed(3) + ")");
-    bodyGrad.addColorStop(1, "rgba(130, 180, 255, 0)");
-    ctx.fillStyle = bodyGrad;
-    ctx.beginPath();
-    ctx.arc(hx, hy, 82 * pulse, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Outer golden halo ring with subtle breathing radius
-    const R1 = R * (0.97 + 0.03 * Math.sin(timeSec * 2.6));
-    ctx.strokeStyle = "rgba(255, 226, 140, " + (0.85 + 0.15 * shimmer).toFixed(3) + ")";
-    ctx.lineWidth = 3.0;
-    ctx.beginPath();
-    ctx.arc(hx, hy, R1, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Rotating luminous arc highlights along outer halo
-    ctx.save();
-    ctx.strokeStyle = "rgba(255, 252, 230, 0.9)";
-    ctx.lineWidth = 3.8;
-    for (let k = 0; k < 3; k++) {
-      const a0 = timeSec * 1.15 + (k * Math.PI * 2) / 3;
-      ctx.beginPath();
-      ctx.arc(hx, hy, R1, a0, a0 + 0.55);
-      ctx.stroke();
+  const halo = () => {
+    const [angle, width, shift, over = false] = NOAH_HALO_VIEWS[dir & 7];
+    if (over !== front) return;
+    const { y, r, back } = NOAH_HALO, x = Math.round(shift * back), step = Math.floor(loop / 2);
+    if (angle !== 90) {
+      // Seen from behind, the nebula is only a tint so that Noah shows through it.
+      ctx.globalAlpha = over ? .18 : 1;
+      strip("veil" + angle, step, x, y);
+      ctx.globalAlpha = 1;
     }
-    ctx.restore();
-
-    // Counter-rotating dashed celestial inner ring
-    ctx.save();
-    ctx.translate(hx, hy);
-    ctx.rotate(-timeSec * 0.75);
-    ctx.strokeStyle = "rgba(180, 225, 255, 0.72)";
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([7, 6]);
-    ctx.beginPath();
-    ctx.arc(0, 0, R - 8, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.restore();
-
-    // Orbiting twinkling 4-point stars + trailing stardust
-    for (let i = 0; i < 6; i++) {
-      const a = timeSec * 1.65 + (i * Math.PI * 2) / 6;
-      const sx = hx + Math.cos(a) * R1;
-      const sy = hy + Math.sin(a) * R1;
-      const r = 5.0 + 2.2 * Math.sin(timeSec * 5.2 + i * 1.1);
-      // Soft trailing motes behind each orbiting star
-      for (let tr = 1; tr <= 2; tr++) {
-        const ta = a - tr * 0.14;
-        const tx = hx + Math.cos(ta) * R1;
-        const ty = hy + Math.sin(ta) * R1;
-        ctx.fillStyle = i % 2 === 0 ? "rgba(255,246,204," + (0.55 - tr * 0.18) + ")" : "rgba(184,228,255," + (0.55 - tr * 0.18) + ")";
-        ctx.beginPath();
-        ctx.arc(tx, ty, 2.4 - tr * 0.6, 0, Math.PI * 2);
-        ctx.fill();
+    strip("ring" + angle, step, x, y);
+    NOAH_AURA_STARS.forEach((name, i) => {
+      const a = t * .35 + (i * Math.PI * 2) / NOAH_AURA_STARS.length;
+      stamp(name, x + Math.cos(a) * r * width, y + Math.sin(a) * r);
+    });
+    stamp("moon", x, y - r - 5 + Math.round(Math.sin(t * 1.6)));
+  };
+  const swirl = () => {
+    strip(front ? "ribbon_near" : "ribbon_far", loop, 0, -23);
+    for (let i = 0; i < 4; i++) {
+      const a = t * .8 + (i * Math.PI) / 2, p = (t * .12 + i * .25) % 1;
+      if (Math.sin(a) >= 0 === front) light("heart", "heart", p, Math.cos(a) * 50, -8 - p * 26 + Math.sin(a) * 13);
+    }
+  };
+  if (!front) {
+    if (flags.rabbitWalker) {
+      if (floor) strip(floor, Math.floor(loop / 2), 0, 2);
+      for (let i = 0; i < 6; i++) {
+        const edge = i % 2 ? 1 : -1;
+        light("twinkle", "spark", t * .3 + i * .37, edge * (42 + ((i * 11) % 23)), -10 - ((i * 17) % 52));
       }
-      ctx.fillStyle = i % 2 === 0 ? "#fff6cc" : "#b8e4ff";
-      ctx.beginPath();
-      ctx.moveTo(sx, sy - r);
-      ctx.lineTo(sx + r * 0.35, sy - r * 0.35);
-      ctx.lineTo(sx + r, sy);
-      ctx.lineTo(sx + r * 0.35, sy + r * 0.35);
-      ctx.lineTo(sx, sy + r);
-      ctx.lineTo(sx - r * 0.35, sy + r * 0.35);
-      ctx.lineTo(sx - r, sy);
-      ctx.lineTo(sx - r * 0.35, sy - r * 0.35);
-      ctx.closePath();
-      ctx.fill();
+      swirl();                              // the far half passes behind the halo as well
     }
-
-    // Rising starlight motes drifting upward around Noah
-    for (let m = 0; m < 6; m++) {
-      const cycle = ((timeSec * 0.45 + m * 0.167) % 1);
-      const fade = Math.sin(cycle * Math.PI);
-      const mx = hx + Math.sin(timeSec * 1.5 + m * 2.1) * (42 + (m % 3) * 10);
-      const my = (cy - 10) - cycle * 96;
-      const mr = 1.6 + 1.4 * fade;
-      ctx.fillStyle = m % 2 === 0 ? "rgba(255,244,196," + (0.75 * fade).toFixed(3) + ")" : "rgba(190,230,255," + (0.75 * fade).toFixed(3) + ")";
-      ctx.beginPath();
-      ctx.arc(mx, my, mr, 0, Math.PI * 2);
-      ctx.fill();
+    if (flags.supernova) {
+      for (let i = 0; i < 6; i++) {
+        const p = (t * .13 + i / 6) % 1;
+        light(i % 2 ? "spark_lilac" : "twinkle", "spark", p, ((i * 37) % 96) - 48 + Math.sin(t + i) * 2, -6 - p * 86);
+      }
+      halo();
     }
+    return;
   }
+  if (flags.supernova) halo();
+  if (flags.rabbitWalker) swirl();
+}
+
+function drawNoahAuraAt(ctx, x, y, flags, t, scale, view) {
+  ctx.save();
+  ctx.imageSmoothingEnabled = false;
+  ctx.translate(Math.round(x), Math.round(y));
+  ctx.scale(scale, scale);
+  paintNoahAura(ctx, flags, t, view);
   ctx.restore();
 }
 
-// PixiJS tier aura attached to player/town view container.
-// The battle/town world is drawn by the 3D billboard renderer, which only draws
-// sprites (and ellipse decals), not plain Graphics. So the aura is painted with the
-// same 2D drawing code as the previews onto a canvas, uploaded as a texture and
-// shown as a sprite behind Noah.
-const NOAH_AURA_CANVAS = { w: 300, h: 300, ax: 150, ay: 200 };
-// Preview canvases draw Noah at 2.2x with the canvas aura sized for that; in the
-// world Noah is drawn at 1x.
-const NOAH_AURA_WORLD_SCALE = 1 / 1.9;
-const NOAH_AURA_REDRAW_INTERVAL = 1 / 24;
+// 2D canvas aura for the character panels. The panels size Noah at about 1.9 times
+// this scale, in half steps (1.5x or 2x). Call it before the body, and again after it with
+// side "front"; dir is the way the body faces.
+export function drawNoahCanvasAura(ctx, cx, cy, tierOrChar, timeSec, scale = 1, view = {}) {
+  if (!ctx) return;
+  const flags = resolveNoahAuraFlags(tierOrChar, view);
+  if (!flags.rabbitWalker && !flags.supernova) return;
+  loadNoahAuraArt();
+  drawNoahAuraAt(ctx, cx, cy, flags, timeSec, Math.max(1, Math.round(scale * 3.8) / 2), view);
+}
 
+// PixiJS aura attached to the player's view. The battle/town world is drawn by the 3D
+// billboard renderer, which only draws sprites, so each frame is painted on two canvases,
+// one shown behind Noah and one in front of him. The magic circle itself lies on the ground: a billboard would sink
+// into the floor in front of his feet.
+const NOAH_AURA_CANVAS = { w: 144, h: 140, ax: 72, ay: 106 };
+const NEAREST = 1003, LINEAR = 1006;     // three.js filter constants
+const noahFloorTextures = new WeakMap();
+
+function noahFloorTexture(PIXI) {
+  if (!noahAuraArt.floor) return null;
+  let texture = noahFloorTextures.get(PIXI.Texture);
+  if (!texture) {
+    const canvas = document.createElement("canvas");
+    canvas.width = noahAuraArt.floor.naturalWidth; canvas.height = noahAuraArt.floor.naturalHeight;
+    canvas.getContext("2d").drawImage(noahAuraArt.floor, 0, 0);
+    texture = PIXI.Texture.from(canvas);
+    noahFloorTextures.set(PIXI.Texture, texture);
+  }
+  return texture;
+}
+
+// options.actor is the player object; its sprite.dir is the way the body faces on screen.
 export function createNoahPixiAura(PIXI, tierOrChar, options = null) {
   if (!PIXI) return null;
   const flags = resolveNoahAuraFlags(tierOrChar, options);
   if (!flags.rabbitWalker && !flags.supernova) return null;
+  loadNoahAuraArt();
   const root = new PIXI.Container();
   root.label = "noah-aura";
   let t = 0;
-  let accum = NOAH_AURA_REDRAW_INTERVAL;
 
   if (PIXI.Sprite && PIXI.Texture && typeof document !== "undefined") {
     const { w, h, ax, ay } = NOAH_AURA_CANVAS;
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    const texture = PIXI.Texture.from(canvas);
-    const sprite = new PIXI.Sprite(texture);
-    sprite.anchor.set(ax / w, ay / h);
-    sprite.label = "noah-aura-sprite";
-    root.addChild(sprite);
-    function syncThreeTexture(world3d) {
+    const actor = options?.actor;
+    const layer = side => {
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.imageSmoothingEnabled = false;
+      const texture = PIXI.Texture.from(canvas);
+      if (texture.source) texture.source.scaleMode = "nearest";
+      const sprite = new PIXI.Sprite(texture);
+      sprite.anchor.set(ax / w, ay / h);
+      sprite.label = "noah-aura-" + side;
+      // The renderer draws soft sprites after all bodies, so the thin nebula tints Noah
+      // instead of cutting a hole in him.
+      sprite.soft = side === "front";
+      return { side, ctx, texture, sprite };
+    };
+    const back = layer("back"), front = layer("front");
+    root.addChild(back.sprite);
+    let shown = "", floor = null, floorWorld = null;
+    function dropFloor() {
+      floor?.dispose();
+      floor = floorWorld = null;
+    }
+    function layFloor(world3d) {
+      if (!flags.rabbitWalker || !world3d?.addGroundSprite) return;
+      if (floorWorld !== world3d) {
+        dropFloor();
+        const art = noahFloorTexture(PIXI);
+        if (!art) return;
+        floor = world3d.addGroundSprite(art, false, false);
+        floorWorld = world3d;
+        floor.size = noahAuraArt.floor.naturalWidth;
+        const map = floor.mat?.map;
+        if (map && map.magFilter !== NEAREST) {
+          map.magFilter = NEAREST; map.minFilter = LINEAR; map.needsUpdate = true;
+        }
+      }
+      const view = root.parent;
+      floor.visible = !!view && view.visible !== false && root.visible !== false;
+      floor.alpha = view?.alpha ?? 1;
+      if (view) { floor.x = view.x; floor.y = view.y; }
+      floor.rotation = t * .3;
+    }
+    function syncThreeTexture(world3d, texture) {
       if (!world3d || !texture.source) return;
       const batch = world3d.batches?.get(texture.source) ?? world3d.softBatches?.get(texture.source);
       const threeTex = batch?.mesh?.material?.uniforms?.map?.value;
       if (threeTex) threeTex.needsUpdate = true;
     }
     function update(dt, world3d) {
-      const step = dt || 0;
-      t += step;
-      accum += step;
-      if (step > 0 && accum < NOAH_AURA_REDRAW_INTERVAL) return;
-      accum = 0;
-      ctx.clearRect(0, 0, w, h);
-      drawNoahCanvasAura(ctx, ax, ay, flags.supernova ? 3 : 2, t, NOAH_AURA_WORLD_SCALE, flags);
-      if (texture.source) texture.source.update();
-      else texture.update?.();
-      syncThreeTexture(world3d);
+      t += dt || 0;
+      layFloor(world3d);
+      // Children are drawn in order: keep the front layer after the body and anything added later.
+      const view = root.parent;
+      if (view?.children && view.children[view.children.length - 1] !== front.sprite) view.addChild(front.sprite);
+      const dir = actor && !actor.dead ? actor.sprite?.dir ?? 0 : 0;
+      const key = Math.floor(t * NOAH_AURA_FPS) + ":" + dir;
+      if (!noahAuraArt.sheet || key === shown) return;
+      shown = key;
+      for (const { side, ctx, texture } of [back, front]) {
+        ctx.clearRect(0, 0, w, h);
+        ctx.save();
+        ctx.translate(ax, ay);
+        paintNoahAura(ctx, flags, t, { side, dir, floor: floor ? null : "flat" });
+        ctx.restore();
+        if (texture.source) texture.source.update();
+        else texture.update?.();
+        syncThreeTexture(world3d, texture);
+      }
     }
     function destroy() {
+      dropFloor();
+      front.sprite.parent?.removeChild?.(front.sprite);
+      front.sprite.destroy?.();
       root.parent?.removeChild?.(root);
       root.destroy?.({ children: true });
-      texture.destroy?.(true);
+      back.texture.destroy?.(true);
+      front.texture.destroy?.(true);
     }
     update(0);
     return { view: root, update, destroy, flags };
   }
 
-  // Fallback (no Sprite/Texture available): plain Graphics, as before.
+  // Without sprites there is only plain Graphics: two simple rings.
   const ring = new PIXI.Graphics();
   root.addChild(ring);
-  const stars = [];
-  if (flags.supernova) {
-    for (let i = 0; i < 7; i++) {
-      const g = new PIXI.Graphics();
-      root.addChild(g);
-      stars.push(g);
-    }
+  if (flags.rabbitWalker) {
+    ring.ellipse(0, 2, 50, 20).stroke({ width: 2, color: 0xe58dab, alpha: 1 });
+    ring.ellipse(0, 2, 28, 11).stroke({ width: 2, color: 0xe8b456, alpha: 1 });
   }
-  function update(dt) {
-    t += dt || 0.016;
-    ring.clear();
-    if (flags.rabbitWalker) {
-      drawRabbitWalkerAura(rwPixiAdapter(ring), 0, 0, t, 1);
-    }
-    if (flags.supernova) {
-      const p = 0.92 + 0.08 * Math.sin(t * 4.2);
-      ring.circle(0, -34, 44 * p).fill({ color: 0xffe4b5, alpha: 0.16 });
-      ring.circle(0, -34, 30 * p).fill({ color: 0xffa6de, alpha: 0.2 });
-      ring.ellipse(0, 2, 34 * p, 13 * p).stroke({ width: 1.8, color: 0xffdf99, alpha: 0.72 });
-      const cy = -38, R = 40;
-      ring.circle(0, cy, R).stroke({ width: 2.2, color: 0xfff0b8, alpha: 0.9 });
-      ring.circle(0, cy, R - 6).stroke({ width: 1.4, color: 0xaad8ff, alpha: 0.68 });
-      for (let i = 0; i < stars.length; i++) {
-        const a = t * 1.8 + (i * Math.PI * 2) / stars.length;
-        const sx = Math.cos(a) * R;
-        const sy = cy + Math.sin(a) * R;
-        const sz = 3.5 + 1.6 * Math.sin(t * 5.5 + i * 1.3);
-        const col = i % 2 === 0 ? 0xfff7cc : 0xbce6ff;
-        const g = stars[i];
-        g.clear();
-        g.position.set(sx, sy);
-        g.poly([0, -sz, sz * 0.35, -sz * 0.35, sz, 0, sz * 0.35, sz * 0.35, 0, sz, -sz * 0.35, sz * 0.35, -sz, 0, -sz * 0.35, -sz * 0.35]).fill({ color: col, alpha: 0.95 });
-      }
-    }
-  }
-  function destroy() {
-    root.parent?.removeChild?.(root);
-    root.destroy?.({ children: true });
-  }
-  update(0);
-  return { view: root, update, destroy, flags };
+  if (flags.supernova) ring.circle(0, NOAH_HALO.y, NOAH_HALO.r).stroke({ width: 3, color: 0xf3c878, alpha: 1 });
+  return {
+    view: root,
+    update(dt) { t += dt || 0; },
+    destroy() {
+      root.parent?.removeChild?.(root);
+      root.destroy?.({ children: true });
+    },
+    flags,
+  };
 }
 
 export function syncNoahTownAura(lobby, PIXI, character) {
@@ -963,7 +859,7 @@ export function syncNoahTownAura(lobby, PIXI, character) {
     lobby._noahTownAura = null;
   }
   if (!PIXI || !lobby.player?.view || !hasVisibleNoahAura(character)) return null;
-  const aura = createNoahPixiAura(PIXI, character);
+  const aura = createNoahPixiAura(PIXI, character, { actor: lobby.player });
   if (aura) {
     lobby.player.view.addChildAt(aura.view, 0);
     lobby._noahTownAura = aura;
@@ -973,10 +869,31 @@ export function syncNoahTownAura(lobby, PIXI, character) {
 
 export function noahSlotDraw(draw, character) {
   if (!hasVisibleNoahAura(character)) return draw;
-  return (ctx, parts, action, dir, frame, x, y, scale = 1) => {
-    drawNoahCanvasAura(ctx, x, y, character, frame * 0.11, 0.52 * scale);
-    return draw(ctx, parts, action, dir, frame, x, y, scale);
+  loadNoahAuraArt();
+  const drawWithAura = (ctx, parts, action, dir, frame, x, y, scale = 1) => {
+    const flags = noahAuraSettings(character);
+    const paint = side => drawNoahAuraAt(ctx, x, y, flags, frame * 0.11, scale, { side, dir, floor: "flat_small" });
+    if (noahAuraArt.sheet) paint("back");
+    else if (!noahAuraArt.waiting.some(run => run.ctx === ctx)) {
+      // Unselected slots are drawn once. If that was before the art arrived, slip the
+      // back of the aura in behind the finished picture and the front on top.
+      const matrix = ctx.getTransform();
+      noahAuraArt.waiting.push(Object.assign(() => {
+        ctx.save();
+        ctx.setTransform(matrix);
+        ctx.globalCompositeOperation = "destination-over";
+        paint("back");
+        ctx.globalCompositeOperation = "source-over";
+        paint("front");
+        ctx.restore();
+      }, { ctx }));
+    }
+    const drawn = draw(ctx, parts, action, dir, frame, x, y, scale);
+    if (noahAuraArt.sheet) paint("front");
+    return drawn;
   };
+  drawWithAura.lift = 12;     // room under the feet for the front of the circle
+  return drawWithAura;
 }
 
 function escNoahHtml(text) {
@@ -1154,7 +1071,7 @@ export function armNoah(game, basicWeapon, weaponDef, { PIXI, character } = {}) 
   // 1. Attach tier aura on player sprite (Tier 2 pink ring, Tier 3 glow + starry ring), respecting character toggles
   const target = character ?? { job, advancedJob: game?.loadout?.advancedCatalog?.length ? SUPERNOVA_NOAH_ID : undefined };
   if (hasVisibleNoahAura(target) && PIXI && game?.player?.view) {
-    const aura = createNoahPixiAura(PIXI, target);
+    const aura = createNoahPixiAura(PIXI, target, { actor: game.player });
     if (aura) {
       game.player.view.addChildAt(aura.view, 0);
       game._noahAura = aura;
