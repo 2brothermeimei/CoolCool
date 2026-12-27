@@ -770,7 +770,23 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await chest(a).getByText("可用戰功 25",{exact:true}).waitFor();
     await buy(a,1).click();
     await click(a,"確認開箱");
+    // The fixture requests reduced motion. Show the single result immediately.
+    const draw=guild(a).locator(".guild-draw");
+    const verifyDraw=async count=>{
+      const {history,pool}=guildDB.rpc("ro_guild_snapshot",alice).guild.artifact_chest;
+      const drops=history[0].drops;
+      assert.equal(drops.length,count);
+      assert.deepEqual(await draw.locator(".landed b").allTextContents(),
+        drops.map(id=>pool.find(item=>item.id===id).name));
+      assert.deepEqual(await draw.locator(".landed .fe-reel > img").evaluateAll(
+        icons=>icons.map(img=>Number(img.src.split("/").pop().split(".")[0]))),drops);
+      assert.equal(await draw.locator(".rare").count(),drops.filter(id=>[7058,7086].includes(id)).length);
+      assert.equal(await guild(b).locator(".guild-draw").count(),0);
+      await click(a,"完成");
+    };
     await guild(a).locator("#guild-status").filter({hasText:/本次獲得 .+ ×1。/}).waitFor();
+    assert.equal(await draw.locator(".fe-strip").count(),0);
+    await verifyDraw(1);
     for (const p of [a,b]) {
       await chest(p).getByText("可用戰功 0",{exact:true}).waitFor();
       await chest(p).getByText("累積戰功 25",{exact:true}).waitFor();
@@ -778,10 +794,17 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     }
     guildDB.reportProgress({...battle,captures:150,kills:5,settled:true});
     await chest(a).getByText("可用戰功 755",{exact:true}).waitFor();
+    await a.emulateMedia({reducedMotion:"no-preference"});
     await buy(a,10).click();
     await guild(a).getByText(/花費 250 點公會戰功開啟 10 箱/).waitFor();
     await click(a,"確認開箱");
+    await draw.waitFor();
+    assert.equal(await draw.locator(".fe-strip").count(),10);
+    assert.equal(await draw.evaluate(e=>e.getAnimations({subtree:true}).filter(a=>a.animationName==="fe-spin").length),10);
+    await click(a,"略過動畫");
     await guild(a).locator("#guild-status").filter({hasText:/本次獲得 .*魔法鐵鏈 ×/}).waitFor();
+    await verifyDraw(10);
+    await a.emulateMedia({reducedMotion:"reduce"});
     for (const p of [a,b]) {
       await chest(p).getByText("可用戰功 505",{exact:true}).waitFor();
       await chest(p).getByText("累積戰功 780",{exact:true}).waitFor();
