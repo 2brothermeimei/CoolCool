@@ -338,27 +338,34 @@ function kw(id, kills, account = Ln()) {
 }
 function G_(a,e){const t=Ln();return kw(a,e,t)?!1:(t.pets[a]={intimacy:D5,at:Date.now()},ww(t),!0)}function Aa(a){var e;return a==="maya"?d("Maya"):$n[a]?.petName?d($n[a].petName):((e=Xe[a])==null?void 0:e.name)??a}function Zn(a){return a.pet&&mg(a.pet,a.pvpPets??Ln())?a.pet:null}const z5=new Set(["poring","lunatic","drops","picky","savage_babe","baby_desert_wolf","rocker","whisper","spore","poison_spore","poporing","smokie","dokebi","munak","bon_gun","sohee","petite"]);function oo(a,e=Ln()){var t;return(t=e.pets[a])!=null&&t.acc&&z5.has(a)?`${a}_acc`:a}function Wo(a){return a.endsWith("_acc")?a:`${a}_pet`}function fg(a){const e=a.endsWith("_acc")?a.slice(0,-4):a;return $n[e]&&(e===a||z5.has(e))?e:null}function U_(a=Ln()){return Fo.filter(e=>a.pets[e.id]).map(e=>e.id)}const H5={damageMult:250,speedMult:120,areaMult:100,extraProjectiles:30,armor:4,damageReduction:250,maxHp:.25,maxHpPct:180,regen:12,regenStill:6,regenMoving:6,regen5:2,lifesteal:300,discovery:80,dotDmg:80,critChance:150,pierceChance:60,critMult:50,doubleChance:150,flee:220,expMult:60,zenyMult:30,potionMult:20,bossUndeadMult:70,bossEliteMult:70,lowHpDamage:40,lowHpBleed:50,endureReduction:60,endureReflect:40,berserk:20,bleedLifesteal:50,petrifyChance:80,stunChance:120,revives:60,castHaste:60,haste:250,basicAttackSpeed:100,atk:.3,matk:.3,str:1,agi:2.1,vit:1.5,int:1,dex:1.5,luk:1.5},K_={melee:{atk:1.2,str:3,dex:1.5,reachMult:80,critChance:180,castHaste:40},ranged:{atk:1.2,dex:3,str:1,projSpeedMult:40,extraProjectiles:50,critChance:180,pierceChance:150,castHaste:40},magic:{matk:1.2,int:3,dex:2.5,atk:.2,str:.3,castHaste:180,critChance:180,doubleChance:40}},V_={pickupRadius:40},ax=20,W_=H5.damageReduction*(Jr(ax+1)-Jr(ax)),sx=new Map;function G5(a){let e=sx.get(a);return e||sx.set(a,e={...H5,...K_[_e(a).scaling]}),e}
 const bonusScores = new WeakMap();
-function gg(source, job, isCard = false) {
-  // Card objects and individual gear, pet and jewel bonuses have distinct cache keys.
+function gg(source, job, kind = "bonus", scale = 1) {
+  // Pet intimacy and accessories change HP/s before diminishing returns.
+  const key = kind === "pet" ? `${job}:${scale}` : job;
   let scores = bonusScores.get(source);
   if (!scores) bonusScores.set(source, scores = new Map());
-  if (scores.has(job)) return scores.get(job);
+  if (scores.has(key)) return scores.get(key);
   const definition = _e(job);
   const before = Ia(definition), after = Ia(definition);
-  if (isCard) {
+  if (kind === "bonus") source.apply(after, 1);
+  else {
     for (const bonus of source.bonuses) bonus.apply(after, 1);
-    if (after.ext.rideword) applyRidewordBonus(after, ao(job));
-  } else source.apply(after, 1);
-  const score = scoreStatChanges(before, after, G5(job), V_, isCard, we);
-  scores.set(job, score);
+    if (kind === "card" && after.ext.rideword) applyRidewordBonus(after, ao(job));
+  }
+  const score = scoreStatChanges(before, after, G5(job), V_, kind === "card" || kind === "pet", we, scale);
+  scores.set(key, score);
   return score;
 }
 function Y_(a,e){const t=kn(a),s=G5(e);return(s.atk??0)*t.atk+(s.matk??0)*t.matk+W_*t.def}const xw=60;function J_(a,e){const t=EL(e);return ME(a.affixes,ed(a.refine)).reduce((s,n)=>s+(n.skill===CL||t.includes(n.skill)?n.dmg*xw:0),0)}const Wu=a=>Math.max(0,Math.round(a));
 function Wl(cardOrId, job) {
   const card = typeof cardOrId === "number" ? Zt[cardOrId] : cardOrId;
-  return card ? Wu(gg(card, job, true)) : 0;
+  return card ? Wu(gg(card, job, "card")) : 0;
 }
-const Q_=3,Z_=.25;function eI(a){const e=Ae[a.itemId];return!e||e.starter?0:Q_*En(a)*(1+Z_*(a.quality??0))}function tI(a,e){const t=Ae[a.itemId];if(!t)return 0;const s=[...t.bonuses,...ng(a.itemId,En(a)),...Vv(a.affixes)].reduce((n,o)=>n+gg(o,e),0)*ed(a.refine);return Wu(Y_(a,e)+s+J_(a,e)+eI(a))}function aI(a,e){const t=Zn(a);return t?U5(t,e):0}function U5(a,e){const t=mg(a);return t?Wu($n[a].bonuses.reduce((s,n)=>s+gg(n,e),0)*O5(t)):0}const sI=xw/2;function nI(a,e,t=1,character={job:e}){const s=na(a);if(!s)return 0;const n=pg(s,t);if(s.color!=="r"&&s.color!=="y"){const i=bc[s.what];return i?Wu(gg(i(n),e)):0}return !skillJewels.canUse(character,s)?0:Wu(n*(s.color==="r"?xw:sI))}const oI=1.6;
+const Q_=3,Z_=.25;function eI(a){const e=Ae[a.itemId];return!e||e.starter?0:Q_*En(a)*(1+Z_*(a.quality??0))}function tI(a,e){const t=Ae[a.itemId];if(!t)return 0;const s=[...t.bonuses,...ng(a.itemId,En(a)),...Vv(a.affixes)].reduce((n,o)=>n+gg(o,e),0)*ed(a.refine);return Wu(Y_(a,e)+s+J_(a,e)+eI(a))}function aI(a,e){const t=Zn(a);return t?U5(t,e):0}
+function U5(id, job) {
+  const pet = mg(id);
+  return pet ? Wu(gg($n[id], job, "pet", O5(pet))) : 0;
+}
+const sI=xw/2;function nI(a,e,t=1,character={job:e}){const s=na(a);if(!s)return 0;const n=pg(s,t);if(s.color!=="r"&&s.color!=="y"){const i=bc[s.what];return i?Wu(gg(i(n),e)):0}return !skillJewels.canUse(character,s)?0:Wu(n*(s.color==="r"?xw:sI))}const oI=1.6;
 // Keep all sockets intact for saves, inspection and removal. For a unique
 // card, equipment order (main hand before offhand) then socket order wins.
 function activeCardSlots(item, character, compareSlot) {
@@ -3275,7 +3282,7 @@ tick(e){var t;hm(this.runCtx);const pyramidX=this.player.x,pyramidY=this.player.
     if(this.guildWar?.waiting)return;
     const n=this.player.dead,o=n&&!this.coop&&!this.guildWar&&!this.modScene;if(o?this.state==="paused":this.state==="over"||this.state==="paused"||this.state==="levelup"&&!this.livePicks||this.state==="reveal"||this.state==="partywait"){this.state==="over"&&this.player.update(e,0,0);return}
     if (this.glastStory?.checkVictory()) return;
-    if(o&&this.state!=="over"&&(this.deathTimer-=e,this.deathTimer<=0&&(this.state="over",this.events.onGameOver(!1))),o||(this.time+=e),this.incenseNote!==null&&this.time>=B8&&(this.events.onLoot(d("{name} ha usado incienso.",{name:this.incenseNote})),(L=this.coop)==null||L.incenseUsed(),this.incenseNote=null),this.trapShotAt>=0&&this.time>=this.trapShotAt&&(this.trapShotAt=-1,this.world3d?this.world3d.requestShot(d6):u6()),this.trapAt>=0&&this.time>=this.trapAt&&(this.trapAt=-2,!this.player.dead)){this.revivesUsed=this.stats.revives,this.hp=0,this.player.die(),this.deathTimer=1.4,H.play("player_clothes",.6);const A=xt("str_devil",this.player.x,this.player.y);A&&this.addFx(A)}this.ticks++,this.deterministic&&this.ticks%$1===0&&this.checks.push(this.stateHash());const i=this.scheduled,r=this.dueNow;let l=0;for(let A=0;A<i.length;A++){const _=i[A];_.t-=e,_.t<=0?r.push(_.fn):i[l++]=_}i.length=l;for(let A=0;A<r.length;A++)r[A]();r.length=0;
+    if(o&&this.state!=="over"&&(this.deathTimer-=e,this.deathTimer<=0&&(this.state="over",this.events.onGameOver(!1))),o||(this.time+=e),this.incenseNote!==null&&this.time>=B8&&(this.events.onLoot(d("{name} ha usado incienso.",{name:this.incenseNote})),(L=this.coop)==null||L.incenseUsed(),this.incenseNote=null),this.trapShotAt>=0&&this.time>=this.trapShotAt&&(this.trapShotAt=-1,this.world3d?this.world3d.requestShot(d6):u6()),this.trapAt>=0&&this.time>=this.trapAt&&(this.trapAt=-2,!this.player.dead)){this.revivesUsed=this.stats.revives,this.hp=0,this.player.die(),this.deathTimer=1.4,H.play("player_clothes",.6);const A=xt("str_devil",this.player.x,this.player.y);A&&this.addFx(A)}this.ticks++,this.deterministic&&this.ticks%$1===0&&this.checks.push(this.stateHash());const i=this.scheduled,r=this.dueNow;let l=0;for(let A=0;A<i.length;A++){const _=i[A];_.t-=e,_.t<=0?r.push(_.fn):i[l++]=_}i.length=l;if(r.length)for(const run of r.splice(0))run();/* Emptied first: one that fails must not run again every frame. */
     if (this.timeStopUntil && releaseTimeStop(this)) Fe(this,"dust",this.player.x,this.player.y,48,true);
     const timeStopped = this.timeStopUntil > this.time;
     let c=0,u=0;(this.keys.has("a")||this.keys.has("arrowleft"))&&(c-=1),(this.keys.has("d")||this.keys.has("arrowright"))&&(c+=1),(this.keys.has("w")||this.keys.has("arrowup"))&&(u-=1),(this.keys.has("s")||this.keys.has("arrowdown"))&&(u+=1);const h=ye(c,u),m=this.touchMove.x||this.touchMove.y?this.touchMove:_t.move,f=ye(m.x,m.y);if(h>0)[c,u]=Gm(c/h,u/h);else if(f>0){const A=Math.min(1,f*1.3)/f;[c,u]=Gm(m.x*A,m.y*A)}if(n||timeStopped)c=0,u=0,this.movePath=null;else if(h>0||f>0)this.movePath=null;else if(this.movePath){const A=this.player;let _=this.movePath[0];for(;_&&ye(_.x-A.x,_.y-A.y)<6;)this.movePath.shift(),_=this.movePath[0];if(!_)this.movePath=null;else{const F=ye(_.x-A.x,_.y-A.y);c=(_.x-A.x)/F,u=(_.y-A.y)/F}}if(this.deterministic){const A=this.moveTicks++*2;if(this.replayMoves)c=(this.replayMoves[A]??0)/_l,u=(this.replayMoves[A+1]??0)/_l;else{const _=Math.round(c*_l),F=Math.round(u*_l);this.moves.push(_,F),c=_/_l,u=F/_l}}[c,u]=xmasIceStep(this,c,u,e);xmasBlindStep(this)&&this.events.onAnnounce(d("¡Vuelves a ver!"));const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(this.punkUntil>this.time?1+(this.stats.ext.punkSpeed??0):1)*(1-this.buffValue("slow"))*(this.hiddenUntil>this.time&&this.buffValue("advancedChase")<=0?1.3:1),y=this.player,moveDistance=timeStopped?0:pyramidMoveDistance(this,y.x,y.y,g*e),p=vo(y.x+c*moveDistance,this.bounds.x0,this.bounds.x1),b=vo(y.y+u*moveDistance,this.bounds.y0,this.bounds.y1);[y.x,y.y]=this.walk?(usesSweptMovement(this)?this.walk.resolveSwept(y.x,y.y,p,b):this.walk.resolve(y.x,y.y,p,b)):[p,b];const v=(T=this.walk)==null?void 0:T.warpAt(y.x,y.y);v&&([y.x,y.y]=v,this.movePath=null,H.play("ef_portal",.6,2),this.gate&&this.walk.lastWarp===this.gate.down&&this.crossGate()),(q=this.walk)==null||updatePyramidPartyFlow(this)||q.updateFlow(y.x,y.y),(j=this.gate)!=null&&j.crossed&&this.gate.open&&this.leaveUpperFloor(),this.warpSwirls(),!timeStopped&&y.update(e,c,u),(N=this.pet)==null||N.update(e,y.x,y.y,this.walk?(A,_,F,V)=>this.walk.resolve(A,_,F,V):void 0);
