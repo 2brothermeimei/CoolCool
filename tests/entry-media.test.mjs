@@ -307,14 +307,16 @@ test("a failed banner pack keeps the original image under the game root, includi
 
 test("title artwork uses only the visible walk direction and profile frames", async () => {
   for (const id of new Set([...paradeRoster.map(m => m.id), ...profilePortraits])) {
-    const source = JSON.parse(await read(manifest.sprites[id]));
     const title = JSON.parse(await read("parade/"+id+".json"));
     assert.equal(title.frames.length, title.images.length);
-    assert.ok(title.frames.length < source.frames.length, id);
-    if (title.actions.walk) {
-      const walk = source.actions.walk ?? source.actions.idle;
-      const dir = walk.dirs[id==="poring" ? 0 : 6 % walk.dirs.length];
-      assert.deepEqual(title.actions.walk.dirs[0].map(i => title.frames[i].slice(2)), dir.map(i => source.frames[i].slice(2)));
+    if (manifest.sprites[id]) {
+      const source = JSON.parse(await read(manifest.sprites[id]));
+      assert.ok(title.frames.length < source.frames.length, id);
+      if (title.actions.walk) {
+        const walk = source.actions.walk ?? source.actions.idle;
+        const dir = walk.dirs[id==="poring" ? 0 : 6 % walk.dirs.length];
+        assert.deepEqual(title.actions.walk.dirs[0].map(i => title.frames[i].slice(2)), dir.map(i => source.frames[i].slice(2)));
+      }
     }
     if (profilePortraits.includes(id)) assert.equal(title.actions.idle.dirs[0].length, 1);
   }

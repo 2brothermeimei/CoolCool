@@ -441,3 +441,313 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+
+/* ==========================================================================
+   階段 2：第一印象（標誌、載入進度、載入畫面、存檔與登入視窗）
+   ========================================================================== */
+
+/* === 1. 標題與選角標誌（取代 RO 金字藍緞帶，附英文版切換） === */
+:root[data-game-mode] .sp-logo-name {
+  gap: 6px;
+  text-transform: none;
+}
+:root[data-game-mode] .sp-logo-name span {
+  font: 900 clamp(38px, 5.2vw, 68px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  line-height: 1.08;
+  letter-spacing: 0.06em;
+  padding: 0.14em 0.42em;
+  border-radius: 26px;
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-ink);
+  color: var(--candy-ink);
+  border: 3px solid var(--candy-edge);
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-pink), 0 8px 20px var(--candy-shadow-ink);
+  filter: none;
+  text-shadow: 0 2px 0 var(--candy-white);
+}
+:root[data-game-mode] .sp-logo-name b {
+  margin-top: -0.18em;
+  padding: 0.18em 1.25em;
+  border-radius: 999px;
+  clip-path: none;
+  font: 900 clamp(17px, 2.2vw, 28px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.22em;
+  text-indent: 0.22em;
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border: 2px solid var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+  box-shadow: 0 4px 12px var(--candy-shadow-ink), inset 0 1px 0 var(--candy-white-hi);
+}
+:root[data-game-mode] .sp-logo small,
+:root[data-game-mode] .brand small {
+  color: var(--candy-ink);
+  background: var(--candy-cream);
+  border: 1.5px solid var(--candy-edge-outer);
+  border-radius: 999px;
+  padding: 4px 14px;
+  box-shadow: 0 2px 8px var(--candy-shadow-soft);
+  text-shadow: none;
+}
+:root[data-game-mode] .sp-tag {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet));
+  color: var(--candy-white);
+  border: 1px solid var(--candy-violet-deep);
+}
+:root[data-game-mode] .sp-tag.light {
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+  border-color: var(--candy-edge-outer);
+}
+
+/* 選角畫面上方精簡標誌（含 body.sp-backdrop 高優先度覆蓋） */
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name,
+:root[data-game-mode] .brand-name {
+  flex-direction: row;
+  gap: 8px;
+  align-items: center;
+  text-transform: none;
+}
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name span,
+:root[data-game-mode] .brand span {
+  font: 900 clamp(24px, 3vw, 36px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.05em;
+  padding: 4px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-ink);
+  color: var(--candy-ink);
+  border: 2px solid var(--candy-edge);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+  filter: none;
+}
+:root[data-game-mode] body.sp-backdrop #charselect .brand-name b,
+:root[data-game-mode] .brand b {
+  margin-top: 0;
+  clip-path: none;
+  font: 900 clamp(15px, 1.8vw, 22px) "Nunito", "Noto Sans TC", "PingFang TC", sans-serif;
+  letter-spacing: 0.14em;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: var(--candy-white);
+  color: var(--candy-white);
+  border: 2px solid var(--candy-violet-deep);
+  box-shadow: 0 3px 10px var(--candy-shadow-soft);
+  filter: none;
+}
+
+/* 非中文語系自動切換為英文版 Candy Kingdom Survivors 標誌 */
+:root[data-game-mode]:not([lang^="zh"]) :is(.sp-logo-name span, .sp-logo-name b, .brand-name span, .brand-name b) {
+  font-size: 0;
+  letter-spacing: 0;
+  text-indent: 0;
+}
+:root[data-game-mode]:not([lang^="zh"]) .sp-logo-name span::after {
+  content: attr(data-en);
+  font-size: clamp(26px, 3.6vw, 48px);
+  letter-spacing: 0.04em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .sp-logo-name b::after {
+  content: attr(data-en);
+  font-size: clamp(14px, 1.8vw, 22px);
+  letter-spacing: 0.18em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .brand-name span::after {
+  content: attr(data-en);
+  font-size: clamp(18px, 2.2vw, 26px);
+  letter-spacing: 0.04em;
+}
+:root[data-game-mode]:not([lang^="zh"]) .brand-name b::after {
+  content: attr(data-en);
+  font-size: clamp(13px, 1.5vw, 18px);
+  letter-spacing: 0.14em;
+}
+
+/* === 2. 開始按鈕下載進度填色（載入中 30%） === */
+:root[data-game-mode] #sp-play {
+  position: relative;
+  overflow: hidden;
+}
+:root[data-game-mode] #sp-play > span {
+  position: relative;
+  z-index: 1;
+}
+:root[data-game-mode] #sp-play:disabled {
+  opacity: 1;
+  filter: none;
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  background: linear-gradient(180deg, var(--candy-bar-track-top), var(--candy-bar-track-bottom));
+  border-color: var(--candy-edge);
+  box-shadow: 0 2px var(--candy-btn-shadow), inset 0 1px var(--candy-white);
+}
+:root[data-game-mode] #sp-play:not(:disabled) .sp-fill {
+  display: none;
+}
+:root[data-game-mode] #sp-play:disabled .sp-fill {
+  display: block;
+  z-index: 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--candy-pink), var(--candy-lilac), var(--candy-violet-top));
+  transition: transform 0.18s ease-out;
+}
+
+/* === 3. 進入場景 #loading 糖果風轉圈與背景 === */
+:root[data-game-mode] #loading {
+  background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-blush) 55%, var(--candy-lilac));
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .loading-ring {
+  width: 48px;
+  height: 48px;
+  border: 4px solid var(--candy-edge-outer);
+  border-top-color: var(--candy-heart);
+  border-right-color: var(--candy-violet);
+  background: var(--candy-white-soft);
+  box-shadow: 0 4px 16px var(--candy-shadow-soft);
+}
+:root[data-game-mode] .loading-text {
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white);
+}
+
+/* === 4. 存檔傳輸與雲端存檔視窗（覆蓋 save-transfer.css、cloud-save.css） === */
+:root[data-game-mode] #save-code-actions .ro-btn {
+  color: var(--candy-ink);
+  border-color: var(--candy-edge);
+  box-shadow: inset 0 1px var(--candy-white), 0 1px var(--candy-btn-shadow);
+}
+:root[data-game-mode] #save-code-actions .ro-btn:focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+:root[data-game-mode] #save-transfer-actions #save-history {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .save-panel .save-note,
+:root[data-game-mode] .save-history-row time {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .save-panel .save-warning {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] .save-history-row {
+  border-color: var(--candy-line);
+  background: var(--candy-surface);
+  border-radius: 12px;
+}
+:root[data-game-mode] .save-history-row strong {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .cloud-sync-status,
+:root[data-game-mode] #sp-cloud-identity {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .cloud-sync-status[data-error] {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #sp-account-tabs button:focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: -2px;
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends)::backdrop {
+  background: var(--candy-scrim);
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends) > .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] :is(#cloud-save, #cloud-device, #game-friends, .sp-account-pane) .ro-btn.primary {
+  background: linear-gradient(var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+
+/* === 5. 獨立授權登入頁（authorize.html，覆蓋 official-auth.css） === */
+:root {
+  --candy-auth-ink: #5b3a63;
+  --candy-auth-muted: #755a80;
+  --candy-auth-cream: #fffbf8;
+  --candy-auth-blush: #fdf1f4;
+  --candy-auth-edge: #a77bbd;
+  --candy-auth-edge-outer: #d9b8e4;
+  --candy-auth-violet: #8259bd;
+  --candy-auth-violet-deep: #65429a;
+  --candy-auth-pink-top: #ffe3f1;
+  --candy-auth-white: #ffffff;
+  --candy-auth-shadow: rgb(91 58 99 / 20%);
+}
+body:has(> main #allow),
+body:has(> main #pair-code) {
+  background: linear-gradient(180deg, var(--candy-auth-cream), var(--candy-auth-blush));
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) main,
+body:has(> main #pair-code) main {
+  background: var(--candy-auth-cream);
+  border-color: var(--candy-auth-edge);
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px var(--candy-auth-cream), 0 0 0 5px var(--candy-auth-edge-outer), 0 12px 28px var(--candy-auth-shadow);
+}
+body:has(> main #allow) #site,
+body:has(> main #pair-code) #site {
+  background: var(--candy-auth-pink-top);
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) input,
+body:has(> main #pair-code) input {
+  border-color: var(--candy-auth-edge);
+  color: var(--candy-auth-ink);
+}
+body:has(> main #allow) button,
+body:has(> main #pair-code) button,
+body:has(> main #pair-code) #pair-open {
+  background: var(--candy-auth-violet);
+  border-color: var(--candy-auth-violet-deep);
+  color: var(--candy-auth-white);
+  border-radius: 14px;
+}
+body:has(> main #allow) button:hover,
+body:has(> main #pair-code) button:hover {
+  background: var(--candy-auth-violet-deep);
+}
+body:has(> main #allow) #cancel,
+body:has(> main #pair-code) #cancel,
+body:has(> main #allow) #change-email,
+body:has(> main #pair-code) #change-email {
+  color: var(--candy-auth-ink);
+  background: var(--candy-auth-cream);
+  border-color: var(--candy-auth-edge);
+}
+body:has(> main #allow) #cancel:hover,
+body:has(> main #pair-code) #cancel:hover {
+  background: var(--candy-auth-pink-top);
+}
+body:has(> main #pair-code) #pair-code,
+body:has(> main #allow) #status.info,
+body:has(> main #pair-code) #status.info {
+  color: var(--candy-auth-violet-deep);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-game-mode] .loading-ring,
+  :root[data-game-mode] .loading-text,
+  :root[data-game-mode] .sp-logo-name {
+    animation-duration: 0.001ms !important; /* 遵循系統 prefers-reduced-motion 停用載入與漂浮動畫 */
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* 手機選角左上訪客列預設頭像改為諾亞 */
+:root[data-game-mode].phone-ui .phone-account::before {
+  background: url("./assets/icons/job_noah.png") center/contain no-repeat;
+  image-rendering: pixelated;
+}
