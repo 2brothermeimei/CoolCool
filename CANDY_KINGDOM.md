@@ -244,7 +244,7 @@
 | [effects.png](assets-src/candy-match3/art/effects.png)、[gem.webp](assets-src/candy-match3/art/gem.webp) | 特效小圖、鑽石 |
 | [cover-tall.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/cover-tall.webp)、[cover-wide.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/cover-wide.webp) | 封面：聖誕雪地、薑餅屋、糖果城堡，以及 Iris 和 Rem |
 | [room-tall.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-tall.webp)、[room-wide.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-wide.webp)、[room-play.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-play.webp) | 選關和關卡背景：坐在蛋糕捲上的 Iris 和 Rem |
-| [audio](ro-survivors-frontend-2026-12-02/minigames/candy-match3/audio) | 聖誕 8-bit 配樂，以及消除、落地、特殊球、過關等音效 |
+| [audio](ro-survivors-frontend-2026-12-02/minigames/candy-match3/audio) | 聖誕 8-bit 配樂，以及消除、落地、特殊球、過關等音效。音效為專案原創 |
 | 字型 | Fusion Pixel 12px（介面）和 Chiron GoRound TC（連消的字），都是 SIL OFL 1.1 授權，[授權全文](assets-src/candy-match3/fonts) |
 
 來源：PR #76　原始碼：[關卡與數值](assets-src/candy-match3/src/data.js)、[規則與介面](assets-src/candy-match3/src/main.js)、[連消的字](assets-src/candy-match3/src/pops.js)、[封面](assets-src/candy-match3/src/cover.js)、[聲音](assets-src/candy-match3/src/audio.js)　改完執行 [build-candy-match3.py](scripts/build-candy-match3.py) 重新產生頁面　入口：[standalone-candy-match3.js](ro-survivors-frontend-2026-12-02/standalone-candy-match3.js)
