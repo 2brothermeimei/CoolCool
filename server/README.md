@@ -408,6 +408,16 @@ insert into ro_guard.guild_emblem_reviewers(owner_id) values (:'reviewer'::uuid)
 
 公開戰況的 `meritRules` 和排名列的 `merit` 表示戰功規則與該場戰功。結算城主的 `merit` 已包含 `winnerMerit`。帳號資料庫自行按戰績計算入帳金額，調整戰功單價時須同步更新戰鬥服務與 SQL。只有會員的 `ro_guild_snapshot` 會回傳 `guild.war_merit`，包含公會識別碼、累積總額 `total` 和可用餘額 `available`。備份帳號資料庫時請保留 `ro_guard.guilds` 與逐場紀錄 `ro_guard.guild_war_merit`。
 
+### 戰鬥服務的神器驗證
+
+1. 帳號資料庫已套用 `guild-artifact-chest.sql` 後，執行一次 [guild-battle-artifacts.sql](guild-battle-artifacts.sql)。維持原有一次性公會戰票券、徽章和職權檢查。
+2. 更新組隊與戰鬥服務。使用現有的 `GUILD_WAR=on`、帳號服務設定及 `GUILD_WAR_XP_SECRET`。機密只供後端使用。更新服務會中斷記憶體中的對戰，請選擇空場時段。
+3. 更新遊戲前端。舊前端或沒有可用票券的訪客仍能進入 PK 場與公平配點戰。沒有通過驗證時不套用神器。
+
+公會戰沿用入場票券。PK 場與公平配點戰在連線後向會員索取一次新票券。服務只接收自己向帳號服務兌換的身分，每個帳號在本服務同時只綁定一條戰鬥連線。替換遊玩工作階段或會籍會更新綁定碼。服務每 3 秒呼叫 `ro_guild_battle_artifacts`，每批最多 1,024 個綁定碼。查核失敗即移除效果，單次有效時間不超過租約剩餘時間、遊玩權限剩餘時間或 5.5 秒，並扣除查核所花時間。正常收回會在下次查核生效。
+
+公會戰和 PK 場以驗證後的裝備重新計算，按比例調整生命並沿用傷害上限。租約不寫入戰鬥存檔。公平配點戰只同步外觀，計分與戰鬥邏輯不讀取外觀欄位。公平配點戰的既有隊長運算模式和入口開關不變。
+
 ### 神器材料寶箱
 
 帳號資料庫完成公會戰功、公會研發及 [guild-application-chat.sql](guild-application-chat.sql) 後，執行一次 [guild-artifact-chest.sql](guild-artifact-chest.sql)，再更新遊戲前端。沿用原有公會讀寫 RPC 與結算服務。舊資料庫沒有 `guild.artifact_chest`，前端會隱藏寶箱分頁。
