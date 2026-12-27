@@ -4414,3 +4414,39 @@ body:has(> main #pair-code) #status.info {
     font-size: 21px;
   }
 }
+
+/* ==========================================================================
+   階段 8：收尾總體檢（3 項最不像糖果王國的細節）
+   所有規則僅引用頂部 --candy-* 變數，不另寫硬編碼色碼。
+   ========================================================================== */
+
+/* 修正 1：視窗底部按鈕列（.btn-row.pad）仍是原介面的冷灰藍底，改為暖奶油粉底配粉色分隔線 */
+:root[data-game-mode] .ro-window > .btn-row.pad {
+  background: var(--candy-surface-2);
+  border-top-color: var(--candy-line);
+}
+
+/* 修正 2：電腦版標題頁與選角頁右上角 Discord 鈕仍是 Discord 品牌藍，改為與手機版一致的糖果紫圓潤鈕 */
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord {
+  color: var(--candy-white);
+  background: linear-gradient(var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border: 1px solid var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+  box-shadow: 0 2px var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord:hover {
+  background: linear-gradient(var(--ro-blue-1), var(--candy-violet-top) 60%, var(--candy-violet));
+}
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord:active {
+  box-shadow: 0 0 var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+
+/* 修正 3：背包／卡片分類與排序鈕（.inv-chip）未選中文字仍是 RO 灰藍，改為糖果次要文字色，滑過轉深紫 */
+:root[data-game-mode] .inv-chip:not(.active) {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .inv-chip:hover:not(:disabled):not(.active) {
+  color: var(--candy-ink);
+  background: var(--candy-pink-top);
+  border-color: var(--candy-edge);
+}

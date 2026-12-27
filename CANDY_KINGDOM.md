@@ -387,3 +387,58 @@
 - 獨立模組與多語表：`standalone-ui-en.js`、`standalone-ui-es.js`、`standalone-ui-ja.js`、`standalone-ui-pt-br.js`、`standalone-town.js`、`standalone-town-banners.js`、`standalone-town-war-news.js`、`standalone-guilds.js`、`standalone-guild-war.js`、`standalone-friends.js`、`standalone-mystery-challenge.js`、`standalone-party-ui.js`、`standalone-content.js`、`standalone-mooncake-stage.js`、`standalone-battle-controls.js`、`standalone-support-mail.js`、`standalone-wiki-library.js`
 - 登入、轉移與網頁：`cloud-save.js`、`save-transfer.js`、`official-inbox.js`、`official-login.js`、`official-auth.js`、`official-challenge.html`、`authorize.html`、`talents.html`
 - 補丁與測試同步：`scripts/custom-bundle-patches.json`、`tests/standalone-mooncake-stage.test.mjs`、`tests/standalone-content.test.mjs`、`tests/standalone-revive-perk.test.mjs`、`tests/revive-perk-browser.mjs`、`tests/guild-war.test.mjs`、`tests/guild-war-browser-steps.mjs`、`tests/game-friends-browser.mjs`、`tests/guild-browser-steps.mjs`、`tests/standalone-wiki-browser.mjs`、`tests/official-login-browser.mjs`
+
+## 介面改版（介面去 RO 化，階段 0～8）
+
+介面改版的第一階段「介面去 RO 化」已完成：階段 0 建立截圖對照，階段 1 主題基礎，階段 2 第一印象，階段 3 選單和視窗，階段 4 戰鬥介面，階段 5 手機版，階段 6 其他系統與獨立網頁，階段 7 五語名稱，階段 8 收尾。
+
+- 介面樣式集中在 [candy-ui.css](ro-survivors-frontend-2026-12-02/candy-ui.css)，色票、元件、手機規則和踩過的坑整理在[介面規範](docs/candy-ui-style.md)。
+- 截圖工具：[scripts/candy-ui/preview.mjs](scripts/candy-ui/preview.mjs)。
+- 這次只換介面外觀和品牌。怪物、職業、技能圖示、道具圖、關卡圖和玩法都沒有動，下面列出還留著的 RO 內容。
+
+### 下一階段待處理的剩餘 RO 內容清單
+
+以下是階段 8 實際檢查 repo 後整理的清單。路徑以 `ro-survivors-frontend-2026-12-02/` 為準，另外註明的除外。
+
+#### 怪物、Boss、MVP 與地圖／關卡美術
+
+- 怪物、MVP 與寵物精靈圖：`assets/sprites/`（約 270 張 PNG，例如 `poring`、`drops`、`eddga`、`baphomet`、`angeling`）。
+- 地圖：`assets/maps/` 裡除了已重做的主城廣場 `prontera_plaza` 和月糖森林 `mooncake_grove`，其餘仍是原有場景，例如 `prontera`、`prontera_field`、`prt_sewer`、`prt_throne`、`gl_chyard`、`gl_knt01`、`gl_prison1`。
+- 遠征選單的關卡封面：`assets/stages/*.jpg`（例如 `prontera.jpg`、`sewer.jpg`、`glast_heim.jpg`）。
+- BGM：`assets/bgm/` 共 24 首，只有主城廣場的 `candy_plaza.mp3` 是原創；劇情和城堡關卡仍用 `prontera.mp3`。原曲名「普隆德拉進行曲」（`Marcha de Prontera`）在 `build/soul_linker-JI7_ZzFw.js`。
+
+#### 職業、技能圖示、道具與卡片圖示及名稱
+
+- RO 職業體系與角色圖：`assets/parts/`（`body_swordsman`、`body_mage`、`body_knight`、`body_lord` 等），選角和建立角色畫面仍顯示這些職業。
+- 技能圖示：`assets/icons/`（約 1,560 個）。道具圖：`assets/items/`（約 820 個）。卡片圖：`assets/cards/`（約 190 個）。
+- 名稱裡有舊地名的道具：「普隆德拉卷軸」（原文 `Prontera Patrol Badge`）與劇情中的「普隆德拉巡邏隊徽章」，都在 `build/soul_linker-JI7_ZzFw.js`。
+
+#### NPC 與人物／公司名稱
+
+- 廣場 NPC 的外觀和位置沒有改（見「主城廣場」），多數仍是 RO 角色圖：`assets/sprites/npc_*.png`（例如 `npc_kafra`、`npc_smith`、`npc_guard`、`npc_knight`、`npc_princess`）。已換成糖果王國角色的只有兔二弟（`npc_erdi`）和力力（`npc_lili`）。
+- 卡普拉人物與公司：「預設組合卡普拉」（`index.html`、`standalone-wiki-library.js`）、「卡普拉職員」「卡普拉公司」（`build/soul_linker-JI7_ZzFw.js`）。
+
+#### 劇情對白與劇情稱呼
+
+- `build/soul_linker-JI7_ZzFw.js` 譯表與 `build/main-B5fPZH1M.js` 的呼叫點：普隆德拉公主、普隆德拉菁英、向普隆德拉報告、普隆德拉巡邏隊徽章等劇情對白。
+- `standalone-glast-heim-story.js`（第 339～341 行，普隆德拉王冠）與 `standalone-biolab-story.js`（第 1 行註解提到在 Prontera 見公主）。
+- `standalone-ui-es.js`（第 1659 行）、`standalone-ui-ja.js`（第 1689 行）：同一句王冠劇情的西文、日文譯文。
+- 這些是 RO 的故事，之後整段重寫。
+
+#### 伺服器端 AI 圖書館員問答資料
+
+- `server/guide-corpus.json`：約 247 行含舊名稱（普隆德拉、Prontera、卡普拉、RO Survivors 等）。
+- `server/guide-model.mjs`（第 42、55、62、69、135 行）：提示詞裡的「RO Survivors」。
+- `server/guide-rag.mjs`（第 6、234、248 行）：拒答訊息與「卡普拉點數」。
+- `server/guide-lists.mjs`（第 223、302、324 行）：「卡普拉」「卡普拉點數」。
+
+#### 法律聲明、製作名單與歷史更新公告
+
+- `legal.html`、`credits.html`、標題頁下方的 Gravity 免責聲明（`index.html`）與「原作者為R大」。**只要遊戲仍含 RO 素材就必須保留**，而且要看得清楚。
+- 已發布的舊更新公告：`build/main-B5fPZH1M.js` 內嵌的歷史更新紀錄、`release.json`、`release-translations.json`。
+
+#### 程式內部代號與存檔／連線相容層
+
+- `ro-survivors.*`、`ro-survivors:` 開頭的儲存鍵、事件名稱、房間名稱與通訊協定。
+- 地圖代號 `prontera`、`prontera_plaza`、`prontera_field`，以及貨幣欄位 `kafra`。
+- 這些不是畫面文字。若未來要遷移，必須另外設計存檔遷移與相容計畫，不可直接改名。
