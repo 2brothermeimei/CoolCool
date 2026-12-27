@@ -47,6 +47,8 @@ let translate = (es, en, zh) => zh;
 const t = (...args) => translate(...args);
 export const erdiName = () => t("Conejo Erdi", "Bunny Erdi", "兔二弟", "Coelho Erdi", "ウサギ二弟");
 export const erdiHellName = () => t("Prueba infernal", "Hell trial", "地獄試煉", "Prova infernal", "地獄の試練");
+export const erdiGamesName = () => t("Minijuegos", "Minigames", "小遊戲", "Minijogos", "ミニゲーム");
+export const candyMatch3Name = () => t("Match-3 navideño", "Christmas Match-3", "聖誕三消", "Match-3 de Natal", "クリスマス3マッチ");
 export const candyJarName = () => t("Mi tarro de dulces", "Our Candy Jar", "朕的糖果罐", "Meu pote de doces", "朕のキャンディ瓶");
 export const erdiHellLine = () => t("¡Eres un BRO de verdad! Parece que necesitas más POWER, te presto esta arma divina.",
   "A true BRO! Looks like you need more POWER, so I'll lend you this divine weapon.",
@@ -581,7 +583,7 @@ function watchBack(npc, cameraYaw, win = globalThis) {
 // launch() leaves the plaza and starts the ERDI_STAGE battle; endBattle()
 // closes the battle and returns to the plaza; pets read/write the pet store.
 export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, translate: tr, launch, endBattle,
-  pets, pendingRun, dropRun, makeEnma, enmaName, cameraYaw, position = ERDI_NPC, audio = null, openCandyJar = null }) {
+  pets, pendingRun, dropRun, makeEnma, enmaName, cameraYaw, position = ERDI_NPC, audio = null, openCandyJar = null, openCandyMatch3 = null }) {
   if (tr) translate = tr;
   trialLaunching = false;
   removeHud();
@@ -621,20 +623,31 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
         "ソロ試練：{s}秒耐える。{n}回被弾で失敗。").replace("{s}", String(ERDI_TRIAL.seconds)).replace("{n}", String(ERDI_TRIAL.maxHits)) + "</p>" +
       title + hellNote(character) + "</div>", [
       { label: t("Cancelar", "Cancel", "取消", "Cancelar", "キャンセル") },
-      { label: "🍬 " + candyJarName(), run: launchCandyJar },
+      { label: "🎮 " + erdiGamesName(), run: () => gamesAsk() },
       { label: (erdiHellUnlocked(character) ? "🔥 " : "🔒 ") + erdiHellName(), run: () => hellAsk() },
       { label: t("Aceptar", "OK", "確定", "OK", "OK"), primary: true, run: () => begin(false) },
     ]);
   }
-  // 朕的糖果罐 (standalone-candy-jar.js), fetched only when it is picked.
-  function launchCandyJar() {
+  // The minigames he keeps; each is fetched only when it is picked.
+  function gamesAsk() {
+    if (destroyed) return;
+    stop();
+    showDialog(name, '<div class="erdi-talk"><p><b>' +
+      t("¿Vienes a jugar, BRO? Elige uno.", "Here to play, BRO? Pick one.", "來陪朕玩嗎，BRO？挑一個。", "Veio jogar, BRO? Escolha um.", "朕と遊ぶか、BRO？ひとつ選べ。") + "</b></p></div>", [
+      { label: t("Volver", "Back", "返回", "Voltar", "戻る"), run: open },
+      { label: "🍬 " + candyJarName(), run: launchCandyJar },
+      { label: "🎄 " + candyMatch3Name(), run: launchCandyMatch3 },
+    ]);
+  }
+  function launchMinigame(name, given, load) {
     if (destroyed) return;
     stop();
     const opts = { lobby, audio, translate: t, characterName: getCharacter?.()?.name ?? "" };
-    if (openCandyJar) return openCandyJar(opts);
-    return import("./standalone-candy-jar.js").then(mod => mod.openCandyJar(opts))
-      .catch(error => { console.error("[candy-jar]", error); });
+    if (given) return given(opts);
+    return load().then(open => open(opts)).catch(error => { console.error("[" + name + "]", error); });
   }
+  const launchCandyJar = () => launchMinigame("candy-jar", openCandyJar, () => import("./standalone-candy-jar.js").then(mod => mod.openCandyJar));
+  const launchCandyMatch3 = () => launchMinigame("candy-match3", openCandyMatch3, () => import("./standalone-candy-match3.js").then(mod => mod.openCandyMatch3));
   function hellNote(character) {
     return '<p class="erdi-hell-note" data-erdi-hell="' + (erdiHellUnlocked(character) ? "open" : "locked") + '">' + (erdiHellUnlocked(character)
       ? t("🔥 Prueba infernal: un solo toque de Erdi o de sus ataques y fuera. Supérala para que te preste un arma divina.",
@@ -675,7 +688,7 @@ export function mountErdi({ lobby, showDialog, getCharacter, saveCharacter, tran
     position.x, position.y, position.dir, open);
   const npc = lobby.npcs?.find(value => value.id === position.id) ?? null;
   const backView = watchBack(npc, cameraYaw);
-  return { npc, open, begin, hellAsk, launchCandyJar, backView, destroy() { destroyed = true; backView?.stop(); } };
+  return { npc, open, begin, hellAsk, gamesAsk, launchCandyJar, launchCandyMatch3, backView, destroy() { destroyed = true; backView?.stop(); } };
 }
 
 // Loyal (忠誠, MAX intimacy) 二弟 bonuses, only while 二弟 is the active pet:

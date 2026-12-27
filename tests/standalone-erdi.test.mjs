@@ -169,7 +169,7 @@ test("the plaza dialog offers 取消 / 地獄試煉 / 確定; 取消 closes, 確
   npcs[0].onTalk();
   const d = dialogs[0];
   assert.match(d.html, /總有刁民想害朕! 如果你能通過我的考驗二弟我就承認你是個BRO!/);
-  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "🍬 朕的糖果罐", "🔒 地獄試煉", "確定"]);
+  assert.deepEqual(d.buttons.map(b => b.label), ["取消", "🎮 小遊戲", "🔒 地獄試煉", "確定"]);
   assert.match(d.html, /被技能擊中 6 次即失敗/);
   assert.match(d.html, /data-erdi-hell="locked"/);
   assert.equal(d.buttons[0].run, undefined);

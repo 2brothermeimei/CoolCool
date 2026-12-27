@@ -1,6 +1,6 @@
 # 糖果王國設定集
 
-糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57、#60、#61 和現有程式，只收已經做出來的東西。
+糖果王國目前已在遊戲中的原創角色、道具、關卡與小遊戲。內容整理自 PR #1～#42、#57、#60、#61、#75 和現有程式，只收已經做出來的東西。
 
 - 新增或修改糖果王國內容時，請在同一個 PR 更新這份文件。
 - 沒列在這裡的內容，不代表可以刪除或替換，請先確認。
@@ -18,8 +18,8 @@
 | 武器與外觀 | 二弟的閻魔刀、無形 |
 | 道具 | 力力的祝福、力力的禮物、兔二弟寵物蛋 |
 | 稱號 | 二弟認可的BRO |
-| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」、朕的糖果罐 |
-| 只在小遊戲中出現 | 刁民糖（朕的糖果罐） |
+| 小遊戲 | 猜拳、神秘挑戰「一百層月餅塔」、朕的糖果罐、聖誕三消 |
+| 只在小遊戲中出現 | 刁民糖（朕的糖果罐）、Iris 和 Rem（聖誕三消） |
 | 挑戰與關卡 | 二弟的試煉、地獄試煉、消滅月餅怪大作戰 |
 | 地圖 | 主城廣場（`prontera_plaza`）、月糖森林（`mooncake_grove`） |
 
@@ -108,7 +108,7 @@
 躺在噴泉廣場的粉紅兔，自稱「朕」，把認可的人叫「BRO」。圍著白色毛領，胸前有一顆愛心。
 
 - **口頭禪**：「總有刁民想害朕！」
-- **廣場功能**：主持二弟的試煉和地獄試煉，也能從他的對話進入小遊戲「朕的糖果罐」。鏡頭轉到後方時會看到他的背面。
+- **廣場功能**：主持二弟的試煉和地獄試煉，也能從他的對話選「🎮 小遊戲」，進入「朕的糖果罐」和「聖誕三消」。鏡頭轉到後方時會看到他的背面。
 - **招式**：胡蘿蔔流星雨、兔兔震地波、蘿蔔飛彈連射、雷霆追擊、十字斬擊。
 
 **寵物兔二弟**　首次通過二弟的試煉後取得，設定上是「二弟分出的一道分身」。
@@ -181,7 +181,7 @@
 
 ### 朕的糖果罐
 
-單人的糖果合成遊戲，從兔二弟的對話選「🍬 朕的糖果罐」進入。諾亞坐在棉花糖雲上丟糖，兩顆一樣的糖碰在一起就合成下一級，一路合到戴皇冠的兔二弟。糖滿出罐口就結束。
+單人的糖果合成遊戲，從兔二弟的對話選「🎮 小遊戲」→「🍬 朕的糖果罐」進入。諾亞坐在棉花糖雲上丟糖，兩顆一樣的糖碰在一起就合成下一級，一路合到戴皇冠的兔二弟。糖滿出罐口就結束。
 
 - **操作**：左右滑動瞄準、放開丟下。鍵盤用方向鍵、空白鍵、C（閻魔刀）、X（不要這顆）。
 - **合成順序**：星星糖 → 草莓軟糖 → 薄荷糖 → 蜜柑軟糖 → 汽水果凍 → 巧克力餅乾 → 愛心籃球 → 彩虹棒棒糖 → 諾亞 → 力力 → 兔二弟。兩隻兔二弟相碰會變成超新星。
@@ -221,6 +221,33 @@
 所有圖片收在 [atlas.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/atlas.webp) 和 [scene.webp](ro-survivors-frontend-2026-12-02/minigames/candy-jar/scene.webp)，用 [build-candy-jar.py](scripts/build-candy-jar.py) 可以重新產生。
 
 來源：PR #57　程式：[入口](ro-survivors-frontend-2026-12-02/standalone-candy-jar.js)、[規則](ro-survivors-frontend-2026-12-02/standalone-candy-jar-sim.js)、[畫面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-view.js)、[介面](ro-survivors-frontend-2026-12-02/standalone-candy-jar-main.js)、[排行榜](ro-survivors-frontend-2026-12-02/standalone-candy-jar-board.js)　素材：[minigames/candy-jar](ro-survivors-frontend-2026-12-02/minigames/candy-jar)
+
+### 聖誕三消
+
+單人三消遊戲，全名「糖果王國 聖誕三消」，從兔二弟的對話選「🎮 小遊戲」→「🎄 聖誕三消」進入。在 8x8 的棋盤上拖曳糖果，三顆一樣連成一線就會消除。
+
+- **關卡**：18 關，在步數內完成目標就過關。目標有收集糖果、融冰、解開縫線、拆禮物。另有不限步數的療癒模式。
+- **三消糖果**：草莓愛心、蜂蜜星星、草莓蛋糕、薄荷糖果、紫藤花朵、薑餅月亮、巧克力餅乾。
+- **特殊球**：橫的四顆變橫線糖，直的四顆變直線糖，2x2 變紙飛機，L 或 T 型變炸彈，五顆一線變月光夢境糖。兩顆特殊球互換會有更大的效果。
+- **Iris**：白兔，紅色蝴蝶結、紅眼睛，抱著星星。能量集滿後送出一顆月光夢境糖。
+- **Rem**：巧克力色的兔兔，金色眼睛，抱著禮物。能量集滿後送出一顆炸彈。
+- **道具**：糖果槌、洗牌、加 5 步、提示、魔法棒、餵兔兔（馬卡龍）。
+- **獎勵**：過關得到鑽石和道具，都只在這個小遊戲裡使用，不影響主遊戲，也不發主遊戲獎勵。進度存在玩家自己的瀏覽器。
+- **連消的字**：「Q彈！」「好甜！」「超療癒！」「果凍大爆發！」「聖誕奇蹟！」，做成包奶油糖霜邊的果凍字，會像布丁一樣晃。
+
+#### 使用的素材
+
+| 素材 | 內容 |
+|---|---|
+| [candies.png](assets-src/candy-match3/art/candies.png) | 七種糖果、月光夢境糖、Iris、Rem、愛心禮物 |
+| [special.png](assets-src/candy-match3/art/special.png) | 特殊球和道具 |
+| [effects.png](assets-src/candy-match3/art/effects.png)、[gem.webp](assets-src/candy-match3/art/gem.webp) | 特效小圖、鑽石 |
+| [cover-tall.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/cover-tall.webp)、[cover-wide.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/cover-wide.webp) | 封面：聖誕雪地、薑餅屋、糖果城堡，以及 Iris 和 Rem |
+| [room-tall.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-tall.webp)、[room-wide.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-wide.webp)、[room-play.webp](ro-survivors-frontend-2026-12-02/minigames/candy-match3/img/room-play.webp) | 選關和關卡背景：坐在蛋糕捲上的 Iris 和 Rem |
+| [audio](ro-survivors-frontend-2026-12-02/minigames/candy-match3/audio) | 聖誕 8-bit 配樂，以及消除、落地、特殊球、過關等音效 |
+| 字型 | Fusion Pixel 12px（介面）和 Chiron GoRound TC（連消的字），都是 SIL OFL 1.1 授權，[授權全文](assets-src/candy-match3/fonts) |
+
+來源：PR #75　原始碼：[關卡與數值](assets-src/candy-match3/src/data.js)、[規則與介面](assets-src/candy-match3/src/main.js)、[連消的字](assets-src/candy-match3/src/pops.js)、[封面](assets-src/candy-match3/src/cover.js)、[聲音](assets-src/candy-match3/src/audio.js)　改完執行 [build-candy-match3.py](scripts/build-candy-match3.py) 重新產生頁面　入口：[standalone-candy-match3.js](ro-survivors-frontend-2026-12-02/standalone-candy-match3.js)
 
 ## 主城廣場
 
