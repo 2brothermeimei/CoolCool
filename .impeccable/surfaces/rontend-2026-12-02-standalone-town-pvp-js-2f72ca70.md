@@ -13,7 +13,7 @@ Operate: extend the existing player menu and native invitation window. User conf
 
 THESIS: A player challenges a chosen opponent in 1v1, or two existing two-person parties challenge each other in 2v2.
 
-OWN-WORLD: Inherit RO blue beveled windows, pale body panels, native buttons and pixel south-gate scenery. No replacement identity, raster assets or new motion.
+OWN-WORLD: Inherit Candy Kingdom UI windows (`candy-ui.css`), cream body panels, rounded buttons, and pixel south-gate scenery.
 
 STORY: Form a two-person co-op party; the captain clicks any member of another eligible pair and sends a challenge to its captain. The recipient captain accepts for the existing pair. Both original pairs remain connected until all four seats are prepared in a private PvP room; the existing server start becomes the handoff point. Refusal, expired requests, changed rosters and failed preparation leave original rooms in place. 1v1 uses the same flow for two ungrouped players. Quick PvP remains separate. Native skill chests and level-up card choices remain available within a match, without saving rewards.
 

@@ -13,7 +13,7 @@ Operate: current user request is 「血量 +10%、攻擊 +5%，可來回疊」 p
 
 THESIS: All PvP entry paths start the same Orc Village battle with explicit per-transfer stacking and timed chest rules.
 
-OWN-WORLD: Reuse the native gef_fild10 map, Orc Village residents and music, blue beveled RO windows and existing battle HUD. No new assets, identity, composition or motion.
+OWN-WORLD: Reuse the native gef_fild10 map, Orc Village residents and music, Candy Kingdom UI windows (`candy-ui.css`), and existing battle HUD layout.
 
 STORY: Create, quick-match or accept a named challenge; read Orc Village and the current rules; load the same map on both sides at its native walkable entrance, keeping the initial players clear of the central tree/roof cluster; fight native orcs, collect EXP and run chests. Natural spawn strength grows to at most 2x HP and 1.5x attack over ten minutes. Forwarded monsters multiply current HP by 1.10 and attack by 1.05 on every trip; speed and defenses do not compound. Preserve precise current strength and lineage through retransmission, replica sync and captain handoff. Every ten seconds after combat starts, each team receives one extra native run chest, with normal gold fees and team sharing. Deliveries are receipted and deduplicated across resends and handoffs; original kill drops remain. Mismatched frontend/backend PvP versions refuse safely, while ordinary co-op stays compatible.
 

@@ -11,7 +11,7 @@ Operate. Current follow-up: the user requested temporarily hiding the direct-due
 
 THESIS: Public party and player menus expose ordinary co-op and monster-transfer PvP while direct-duel entry stays hidden behind its default-off visibility switch.
 
-OWN-WORLD: Inherit the native RO blue beveled windows, card picker, character sprites, Orc Village and battle controls. No new raster assets, identity or visual-system change.
+OWN-WORLD: Inherit Candy Kingdom UI windows (`candy-ui.css`), card picker, character sprites, Orc Village, and battle controls.
 
 STORY: Open the party menu or a selected player menu. Direct-duel creation and invitation are absent, with no disabled placeholder or empty action slot. Existing co-op, 1v1 and 2v2 monster-transfer actions remain. The original duel core and its native 20 + 20 draft are retained for existing sessions and future re-enablement.
 
