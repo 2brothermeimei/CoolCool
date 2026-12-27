@@ -9,7 +9,7 @@ const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 
 // Runs inside the game's bundle, which is why it may use the bundle's names.
 // facts: lines added to a Wiki passage, by "chapter:key". docs: passages of their own.
-/* global extensions Lk Fi x$ k$ Rc L5 southGateServices uiText Zr xh Wl tI oI ki As G7 du KNIGHTS_ID KNIGHTS_HINT PRISON_ID PRISON_HINT ABYSS_ID ABYSS_HINT SPHINX_ID SPHINX_HINT TURTLE_ID TURTLE_HINT raidJobHint Ri sK eK o8 expeditionBossHpTags Ae Zt We pt Xe jr qi dg $n It we Ue Is d S kt jt uu kn ig ry un wn n8 e8 _u t8 TL Vo Jd ua _e La kl Dr An ej xn pV isRaidStage stageEnemyDefinition */
+/* global extensions Lk Fi x$ k$ Rc L5 southGateServices uiText Zr xh Wl tI oI ki As G7 du KNIGHTS_ID KNIGHTS_HINT PRISON_ID PRISON_HINT ABYSS_ID ABYSS_HINT SPHINX_ID SPHINX_HINT TURTLE_ID TURTLE_HINT ICE_ID ICE_HINT raidJobHint Ri sK eK o8 expeditionBossHpTags Ae Zt We pt Xe jr qi dg $n It we Ue Is d S kt jt uu kn ig ry un wn n8 e8 _u t8 TL Vo Jd ua _e La kl Dr An ej xn pV isRaidStage stageEnemyDefinition */
 export function gameData({ looks, squares }) {
   const facts = {}, docs = [];
   const fact = (id, ...lines) => { for (const line of lines) if (line) (facts[id] ??= []).push(line); };
@@ -277,7 +277,7 @@ export function gameData({ looks, squares }) {
   table("progress:job-exp", "progress", "職業等級每一級所需經驗", ["等級", "經驗表"], "兩種不同的等級", steps(50, level => xh(level, {})), ["經驗:職業"]);
 
   // What to bring to a stage, from the traits of everything that appears there.
-  const hints = { [KNIGHTS_ID]: KNIGHTS_HINT, [PRISON_ID]: PRISON_HINT, [ABYSS_ID]: ABYSS_HINT, [SPHINX_ID]: SPHINX_HINT, [TURTLE_ID]: TURTLE_HINT };
+  const hints = { [KNIGHTS_ID]: KNIGHTS_HINT, [PRISON_ID]: PRISON_HINT, [ABYSS_ID]: ABYSS_HINT, [SPHINX_ID]: SPHINX_HINT, [TURTLE_ID]: TURTLE_HINT, [ICE_ID]: ICE_HINT };
   for (const stage of stages) {
     const name = stageName(stage), here = inStage(stage).filter(id => jr[id]), mobs = here.filter(id => !Xe[id].boss), bosses = here.filter(id => Xe[id].boss);
     const count = (ids, keysOf, names) => [...Map.groupBy(ids.flatMap(id => keysOf(jr[id]).map(key => [key, id])), ([key]) => key)].sort((a, b) => b[1].length - a[1].length).map(([key, list]) => `${d(names[key])} ${list.length} 種（${list.map(([, id]) => uu(id)).join("、")}）`).join("；");
