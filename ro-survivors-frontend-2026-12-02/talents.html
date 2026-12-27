@@ -13,107 +13,175 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" />
     <style>
-      /* misma paleta clara que el juego y que legal.html / credits.html */
-      :root { --blue-1: #6f8fd8; --blue-2: #3a5bb4; --blue-3: #24418e; --panel: #f6f8fd; --panel-2: #eaeff9; --line: #d3dbef; --border: #6b7ba8; --text: #24304f; --muted: #6c7896; --green: #3f9a55; }
+      /* 糖果王國介面主題（天賦網頁） */
+      :root {
+        --candy-ink: #5b3a63;
+        --candy-muted: #755a80;
+        --candy-white: #ffffff;
+        --candy-white-soft: rgb(255 255 255 / 68%);
+        --candy-cream: #fffbf8;
+        --candy-blush: #fdf1f4;
+        --candy-surface-2: #fbeef5;
+        --candy-line: #ecd5e6;
+        --candy-edge: #a77bbd;
+        --candy-edge-outer: #d9b8e4;
+        --candy-edge-title: #b48cd6;
+        --candy-lilac-top: #e9d3fb;
+        --candy-lilac: #cfb0f2;
+        --candy-lilac-tint: #f3e8fc;
+        --candy-violet-top: #8a60c5;
+        --candy-violet: #8259bd;
+        --candy-violet-bottom: #7650ae;
+        --candy-violet-deep: #65429a;
+        --candy-violet-shadow: #4d2f7a;
+        --candy-pink-top: #ffe3f1;
+        --candy-pink: #f9c4e0;
+        --candy-pink-edge: #c0709f;
+        --candy-heart: #e2649a;
+        --candy-rose: #a54d68;
+        --candy-gold-soft: #fff8e6;
+        --candy-gold-line: #e0b861;
+        --candy-gold-ink: #8f5b12;
+        --candy-mint: #2c7a56;
+        --candy-mint-bg: #e7f6ee;
+        --candy-closed-bg: #f3ebf6;
+        --candy-bg-top: #f7e6f7;
+        --candy-bg-mid: #ecd8f5;
+        --candy-bg-bottom: #d9c0ec;
+        --candy-shadow: rgb(91 58 99 / 24%);
+        --candy-focus-ring: rgb(130 89 189 / 30%);
+        --candy-tree-t0: #fdf2ec;
+        --candy-tree-t1: #fceef4;
+        --candy-tree-t2: #f1ecfb;
+      }
       * { box-sizing: border-box; }
       body {
-        margin: 0; min-height: 100vh; font-family: Nunito, 'Segoe UI', Tahoma, sans-serif; font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--text);
-        background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(255, 255, 255, 0.6), transparent 70%), linear-gradient(180deg, #b9cdf2 0%, #8fa8de 55%, #6b86c6 100%) fixed;
-        padding: 24px 16px 48px;
+        margin: 0; min-height: 100vh; font-family: Nunito, 'Segoe UI', Tahoma, sans-serif; font-weight: 600; font-size: 15px; line-height: 1.5; color: var(--candy-ink);
+        background: radial-gradient(ellipse 80% 50% at 50% 0%, var(--candy-white-soft), transparent 70%), linear-gradient(180deg, var(--candy-bg-top) 0%, var(--candy-bg-mid) 55%, var(--candy-bg-bottom) 100%) fixed;
+        padding: 18px 12px 48px;
       }
-      main { max-width: 1180px; margin: 0 auto; background: linear-gradient(180deg, #fdfdff, var(--panel) 60%, #eef2fa); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 18px 50px rgba(36, 65, 142, 0.3); overflow: hidden; }
-      header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; color: #fff; background: linear-gradient(180deg, #97b1e6 0%, #7d9ad6 45%, #5f7fc0 55%, #3a559a 100%); }
-      header h1 { margin: 0; flex: 1; font-size: 20px; font-weight: 900; text-shadow: 0 1px 0 #2f4a8a; }
-      header a.home { color: #fff; font-weight: 900; text-decoration: none; font-size: 14px; padding: 4px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); }
-      .lang { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, 0.9); }
-      .lang button { border: 0; background: none; font: inherit; font-weight: 900; font-size: 13px; color: var(--muted); padding: 3px 10px; border-radius: 999px; cursor: pointer; }
-      .lang button.active { background: var(--blue-2); color: #fff; }
-      article { padding: 14px 20px 24px; }
-      .lead { margin: 4px 0 14px; color: var(--muted); }
-      .loading { padding: 40px; text-align: center; color: var(--muted); }
+      main {
+        max-width: 1180px; margin: 0 auto;
+        background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+        border: 1.5px solid var(--candy-edge); border-radius: 18px;
+        box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-edge-outer), 0 18px 46px var(--candy-shadow);
+        overflow: hidden;
+      }
+      header {
+        position: relative; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px 18px;
+        color: var(--candy-ink);
+        background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac));
+        border-bottom: 1px solid var(--candy-edge-title);
+      }
+      header::after {
+        content: ""; position: absolute; inset: auto 0 -1px; height: 6px; pointer-events: none;
+        background: radial-gradient(circle at 7px 7px, var(--candy-cream) 5.5px, transparent 6px) 0 0 / 14px 6px repeat-x;
+      }
+      header h1 {
+        margin: 0; flex: 1; font-size: 20px; font-weight: 900; color: var(--candy-ink);
+        text-shadow: 0 1px 0 var(--candy-white-soft);
+        display: flex; align-items: center; gap: 8px;
+      }
+      header h1::before {
+        content: ""; flex: none; width: 14px; height: 13px; background: var(--candy-heart);
+        clip-path: path("M7 13C2 9 0 6.5 0 4A3.7 3.7 0 0 1 7 2.3A3.7 3.7 0 0 1 14 4C14 6.5 12 9 7 13Z");
+      }
+      header a.home {
+        color: var(--candy-white); font-weight: 900; text-decoration: none; font-size: 14px; padding: 5px 14px;
+        border-radius: 999px; background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+        border: 1px solid var(--candy-violet-deep); box-shadow: 0 2px 0 var(--candy-violet-deep);
+        text-shadow: 0 1px 0 var(--candy-violet-shadow);
+      }
+      .lang { display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: var(--candy-cream); border: 1px solid var(--candy-edge-outer); }
+      .lang button { border: 0; background: none; font: inherit; font-weight: 900; font-size: 13px; color: var(--candy-muted); padding: 3px 10px; border-radius: 999px; cursor: pointer; }
+      .lang button.active { background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom)); color: var(--candy-white); }
+      article { padding: 16px 20px 24px; }
+      .lead { margin: 0 0 12px; color: var(--candy-muted); font-size: 14px; }
+      .loading { padding: 40px 0; text-align: center; color: var(--candy-muted); }
 
-      /* clases: cada 1st job con sus 2nd jobs */
+      /* selector de clases: cada línea en su tarjeta (1ª arriba, 2ªs debajo) */
       #jobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 8px; margin-bottom: 16px; }
-      /* arriba el 1st job; debajo, un poco metidos, sus 2nd jobs (siempre dos filas, aunque no tenga) */
-      .line { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 6px; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
-      .line .seconds { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; min-height: 32px; padding-left: 14px; border-left: 2px solid var(--line); margin-left: 15px; }
-      .line .none { font-size: 12px; color: var(--muted); padding: 0 6px; }
-      .job { flex: none; align-self: auto; height: 32px; display: inline-flex; align-items: center; gap: 6px; border: 1px solid transparent; background: none; font: inherit; font-weight: 800; font-size: 13px; color: var(--text); padding: 3px 9px 3px 4px; border-radius: 999px; cursor: pointer; }
+      .line { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 7px; border-radius: 12px; background: var(--candy-white); border: 1px solid var(--candy-line); }
+      .line .seconds { display: flex; flex-wrap: wrap; gap: 4px; padding-left: 8px; margin-left: 10px; border-left: 2px solid var(--candy-edge-outer); }
+      .line .none { font-size: 12px; color: var(--candy-muted); padding: 2px 4px; }
+      .job { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 3px 10px 3px 5px; border-radius: 999px; border: 1px solid transparent; background: none; font: inherit; font-weight: 800; font-size: 14px; color: var(--candy-ink); cursor: pointer; }
       .job img { width: 24px; height: 24px; image-rendering: pixelated; object-fit: contain; }
-      .job.first { font-weight: 900; color: var(--blue-3); }
-      .job:hover { background: var(--panel-2); }
-      .job.active { background: var(--blue-2); color: #fff; border-color: var(--blue-3); }
+      .job.first { font-weight: 900; color: var(--candy-violet-deep); }
+      .job:hover { background: var(--candy-lilac-tint); }
+      .job.active { background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom)); color: var(--candy-white); border-color: var(--candy-violet-deep); }
+      .job.active:hover { background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom)); }
 
-      /* la clase elegida */
-      .jobhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 4px 0 6px; }
-      .jobhead img { width: 32px; height: 32px; image-rendering: pixelated; object-fit: contain; }
-      .jobhead h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--blue-3); }
-      .tag { font-size: 12px; font-weight: 900; padding: 1px 9px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--muted); }
-      .tag.dev { background: #fff4dd; border-color: #e8c98a; color: #8a5a00; }
+      /* cabecera de la clase seleccionada */
+      .jobhead { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+      .jobhead img { width: 32px; height: 32px; image-rendering: pixelated; }
+      .jobhead h2 { margin: 0; font-size: 20px; font-weight: 900; color: var(--candy-violet-deep); }
+      .tag { font-size: 12px; font-weight: 900; padding: 1px 8px; border-radius: 999px; background: var(--candy-surface-2); border: 1px solid var(--candy-line); color: var(--candy-muted); }
+      .tag.dev { background: var(--candy-gold-soft); border-color: var(--candy-gold-line); color: var(--candy-gold-ink); }
       .jobdesc { margin: 0 0 6px; }
-      .rule { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--panel-2); border: 1px solid var(--line); font-size: 14px; }
+      .rule { margin: 6px 0 10px; padding: 8px 12px; border-radius: 10px; background: var(--candy-surface-2); border: 1px solid var(--candy-line); font-size: 14px; }
       .skills { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 6px 0 12px; }
-      .skills > span { font-weight: 900; color: var(--muted); font-size: 13px; margin-right: 4px; }
-      .skill { width: 34px; height: 34px; padding: 3px; border-radius: 8px; background: #fff; border: 1px solid var(--line); cursor: help; }
+      .skills > span { font-weight: 900; color: var(--candy-muted); font-size: 13px; margin-right: 4px; }
+      .skill { width: 34px; height: 34px; padding: 3px; border-radius: 8px; background: var(--candy-white); border: 1px solid var(--candy-line); cursor: help; }
       .skill img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
 
-      /* ficha del talento (o skill) señalado */
-      /* ficha flotante del talento o la skill señalados (talentpage.ts point) */
-      #tip { position: fixed; z-index: 20; display: none; max-width: min(340px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 12px; background: #fff; border: 1px solid var(--border); box-shadow: 0 10px 28px rgba(36, 65, 142, 0.25); font-size: 13px; line-height: 1.45; pointer-events: none; }
+      /* ficha flotante del talento o la skill señalados */
+      #tip { position: fixed; z-index: 20; display: none; max-width: min(340px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 12px; background: var(--candy-cream); border: 1.5px solid var(--candy-edge); box-shadow: 0 10px 28px var(--candy-shadow); font-size: 13px; line-height: 1.45; pointer-events: none; color: var(--candy-ink); }
       #tip.show { display: block; }
-      #tip b.n { color: var(--blue-3); font-weight: 900; }
-      #tip .muted, .muted { color: var(--muted); font-size: 13px; }
-      #tip .req { color: #a0522d; }
-      #tip .wpn { color: var(--blue-2); }
+      #tip b.n { color: var(--candy-violet-deep); font-weight: 900; }
+      #tip .muted, .muted { color: var(--candy-muted); font-size: 13px; }
+      #tip .req { color: var(--candy-rose); }
+      #tip .wpn { color: var(--candy-violet); }
 
       /* árboles */
       .trees { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
-      .tree { border-radius: 12px; border: 1px solid var(--line); background: #fff; overflow: hidden; }
-      .tree-head { display: flex; align-items: center; gap: 8px; padding: 6px 10px; color: #fff; font-weight: 900; background: linear-gradient(180deg, #8eaaf0, var(--blue-2)); }
+      .tree { border-radius: 14px; border: 1px solid var(--candy-edge-outer); background: var(--candy-tree-t0); overflow: hidden; }
+      .tree:nth-child(3n + 2) { background: var(--candy-tree-t1); }
+      .tree:nth-child(3n + 3) { background: var(--candy-tree-t2); }
+      .tree-head { display: flex; align-items: center; gap: 8px; padding: 7px 11px; color: var(--candy-ink); font-weight: 900; background: linear-gradient(180deg, var(--candy-lilac-top), var(--candy-lilac)); border-bottom: 1px solid var(--candy-edge-title); }
       .tree-head img { width: 24px; height: 24px; image-rendering: pixelated; }
-      .tree-head .pts { margin-left: auto; font-size: 12px; background: rgba(255, 255, 255, 0.22); padding: 0 8px; border-radius: 8px; }
-      .tree-desc { padding: 6px 10px; font-size: 13px; color: var(--muted); border-bottom: 1px solid var(--line); min-height: 38px; }
+      .tree-head .pts { margin-left: auto; font-size: 12px; background: var(--candy-cream); color: var(--candy-violet-deep); border: 1px solid var(--candy-edge-outer); padding: 0 8px; border-radius: 999px; }
+      .tree-desc { padding: 6px 10px; font-size: 13px; color: var(--candy-muted); border-bottom: 1px solid var(--candy-line); min-height: 38px; background: var(--candy-cream); }
       .paths { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
-      .paths span { font-size: 11px; font-weight: 900; padding: 0 7px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); color: var(--blue-2); cursor: help; }
+      .paths span { font-size: 11px; font-weight: 900; padding: 0 7px; border-radius: 999px; background: var(--candy-surface-2); border: 1px solid var(--candy-line); color: var(--candy-violet-deep); cursor: help; }
       .board { position: relative; margin: 6px 8px 10px 26px; }
       .board svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-      .tier { position: absolute; left: -22px; width: calc(100% + 22px); border-top: 1px dashed var(--line); }
-      .tier span { position: absolute; left: 0; top: 1px; font-size: 10px; font-weight: 900; color: var(--muted); }
-      .talent { position: absolute; width: 42px; height: 42px; transform: translate(-50%, -50%); padding: 3px; border-radius: 9px; background: var(--panel); border: 2px solid var(--line); cursor: pointer; }
+      .board svg :is(line, path, polyline) { stroke: var(--candy-edge) !important; }
+      .board svg polygon { fill: var(--candy-edge) !important; }
+      .tier { position: absolute; left: -22px; width: calc(100% + 22px); border-top: 1px dashed var(--candy-line); }
+      .tier span { position: absolute; left: 0; top: 1px; font-size: 10px; font-weight: 900; color: var(--candy-muted); }
+      .talent { position: absolute; width: 42px; height: 42px; transform: translate(-50%, -50%); padding: 3px; border-radius: 9px; background: var(--candy-cream); border: 2px solid var(--candy-edge-outer); cursor: pointer; }
       .talent img { width: 100%; height: 100%; image-rendering: pixelated; object-fit: contain; }
-      .talent .rk { position: absolute; right: -6px; bottom: -6px; font-size: 10px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 6px; background: #fff; border: 1px solid var(--line); color: var(--muted); }
-      .talent.learn { border-color: var(--green); background: #eef8f0; }
-      .talent.learn .rk { color: var(--green); border-color: var(--green); }
-      .talent.final { border-color: #c79a3a; }
-      .talent:hover, .talent.on { border-color: var(--blue-2); box-shadow: 0 0 0 3px rgba(58, 91, 180, 0.25); }
+      .talent .rk { position: absolute; right: -6px; bottom: -6px; font-size: 10px; font-weight: 900; line-height: 1; padding: 2px 4px; border-radius: 6px; background: var(--candy-white); border: 1px solid var(--candy-line); color: var(--candy-muted); }
+      .talent.learn { border-color: var(--candy-mint); background: var(--candy-mint-bg); }
+      .talent.learn .rk { color: var(--candy-mint); border-color: var(--candy-mint); }
+      .talent.final { border-color: var(--candy-gold-line); }
+      .talent:hover, .talent.on { border-color: var(--candy-pink-edge); box-shadow: 0 0 0 3px var(--candy-focus-ring); }
       .talent .w { position: absolute; left: -6px; top: -7px; font-size: 11px; }
-      /* calculadora: puntos puestos, como en el panel del juego */
+      /* calculadora */
       .calc { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
-      .calc > b { font-weight: 900; color: var(--blue-3); }
-      .calc button { border: 1px solid var(--line); background: #fff; font: inherit; font-weight: 900; font-size: 13px; color: var(--blue-2); padding: 2px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
-      .calc .mode { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--panel-2); }
+      .calc > b { font-weight: 900; color: var(--candy-violet-deep); }
+      .calc button { border: 1px solid var(--candy-edge-outer); background: var(--candy-white); font: inherit; font-weight: 900; font-size: 13px; color: var(--candy-violet-deep); padding: 2px 12px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+      .calc .mode { display: inline-flex; gap: 2px; padding: 2px; border-radius: 999px; background: var(--candy-surface-2); border: 1px solid var(--candy-line); }
       .calc .mode button { border: 0; background: none; }
-      .calc .mode button.active { background: var(--blue-2); color: #fff; }
-      .talent.can { border-color: var(--blue-1); }
-      .talent.some { border-color: var(--green); background: #eef8f0; }
-      .talent.maxed { border-color: #c79a3a; background: #fff4dd; }
-      .talent.some .rk, .talent.maxed .rk { color: var(--text); border-color: currentColor; }
-      /* apagados sin transparencia: con opacity las flechas se veían a través de las casillas */
+      .calc .mode button.active { background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom)); color: var(--candy-white); }
+      .talent.can { border-color: var(--candy-violet); }
+      .talent.some { border-color: var(--candy-mint); background: var(--candy-mint-bg); }
+      .talent.maxed { border-color: var(--candy-gold-line); background: var(--candy-gold-soft); }
+      .talent.some .rk, .talent.maxed .rk { color: var(--candy-ink); border-color: currentColor; }
       .talent.locked img { filter: grayscale(1) opacity(0.45); }
-      .talent.closed { background: #eceff5; border-style: dashed; }
+      .talent.closed { background: var(--candy-closed-bg); border-style: dashed; }
       .talent.closed img { filter: grayscale(1) opacity(0.25); }
       .tree.off .tree-head { filter: grayscale(1); }
       .tree.off .board, .tree.off .tree-desc { filter: grayscale(1) contrast(0.6) brightness(1.15); }
-      .tier.open { border-top-color: var(--green); }
-      .tier.open span { color: var(--green); }
-      .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; font-size: 13px; color: var(--muted); }
-      .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--line); vertical-align: -1px; margin-right: 4px; }
-      .legend i.l { border-color: var(--green); background: #eef8f0; }
-      .legend i.f { border-color: #c79a3a; }
-      footer { margin-top: 18px; font-size: 13px; color: var(--muted); }
+      .tier.open { border-top-color: var(--candy-mint); }
+      .tier.open span { color: var(--candy-mint); }
+      .legend { display: flex; flex-wrap: wrap; gap: 14px; margin: 12px 0 0; font-size: 13px; color: var(--candy-muted); }
+      .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 2px solid var(--candy-edge-outer); vertical-align: -1px; margin-right: 4px; }
+      .legend i.l { border-color: var(--candy-mint); background: var(--candy-mint-bg); }
+      .legend i.f { border-color: var(--candy-gold-line); }
+      footer { margin-top: 18px; font-size: 13px; color: var(--candy-muted); }
       @media (max-width: 520px) {
         article { padding: 12px; } body { padding: 10px 8px 30px; }
-        /* en el móvil, dos líneas de clases por fila para no llenar la pantalla antes de los árboles */
         #jobs { grid-template-columns: 1fr 1fr; gap: 6px; }
         .line { padding: 4px; }
         .line .seconds { flex-direction: column; align-items: flex-start; padding-left: 4px; margin-left: 6px; }

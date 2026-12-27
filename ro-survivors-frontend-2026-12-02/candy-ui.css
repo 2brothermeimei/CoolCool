@@ -135,6 +135,35 @@
   --candy-phone-pedestal-out: rgb(255 251 248 / 88%);
   --candy-phone-shadow-dark: rgb(52 26 76 / 45%);
 
+
+  /* 階段 6 其他系統擴充色票（全部集中於此，下方規則一律引用變數） */
+  --candy-plum-deep: rgb(42 20 62 / 94%);
+  --candy-plum-mid: rgb(68 38 98 / 90%);
+  --candy-plum-soft: rgb(74 42 104 / 68%);
+  --candy-plum-backdrop: rgb(36 18 54 / 62%);
+  --candy-plum-border: #b890dc;
+  --candy-plum-track: #3e2457;
+  --candy-plum-text: #f3e4ff;
+  --candy-plum-sub: #dfcaf5;
+  --candy-gold-bright: #ffe6a3;
+  --candy-gold-text: #fff5d6;
+  --candy-mint-ink: #1e6b4c;
+  --candy-mint-bg: #e7f6ee;
+  --candy-mint-line: #9dd4b8;
+  --candy-mint-top: #3a9268;
+  --candy-mint-bottom: #266f4d;
+  --candy-amber-ink: #8a5210;
+  --candy-amber-bg: #fff3da;
+  --candy-amber-line: #e4bd73;
+  --candy-disabled-bg: #f1e6f3;
+  --candy-disabled-ink: #8b7496;
+  --candy-disabled-line: #dac5e2;
+  --candy-lilac-tint: #f3e8fc;
+  --candy-lilac-hover: #ebd9fa;
+  --candy-lilac-deep: #5a388c;
+  --candy-check-a: #f3e7f7;
+  --candy-guide-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 12' fill='none' stroke='%238259bd' stroke-width='2'%3E%3Cpath d='m1 1 5 5-5 5'/%3E%3C/svg%3E");
+
   /* === 覆蓋原介面 --ro-* 變數 === */
   --ro-blue-1: #b58fe6;
   --ro-blue-2: #7a55b8;
@@ -2967,4 +2996,1323 @@ body:has(> main #pair-code) #status.info {
 :root[data-game-mode].phone-ui :is(#gameover, #options, #stages, #npc-dialog, #charcreate, #pause) .btn-row .ro-btn,
 :root[data-game-mode].phone-ui #npc-dialog .ro-btn {
   min-height: 44px;
+}
+
+
+/* ============================================================================
+   階段 6：其他系統（組隊、快速組隊、公會、公會戰、聊天室、對戰、塔防、技能測試、百科、最新消息、問答、私人廣場）
+   全部顏色引用頂部 --candy-* / --ro-* 變數，零硬編碼色碼，保留品質色與血量語意色。
+   ============================================================================ */
+
+/* --- 6.1 最新消息 (#news-popup) --- */
+:root[data-game-mode] #news-popup .news-tabs {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #news-popup .news-tabs button {
+  color: var(--candy-muted);
+  border-radius: 10px 0 0 10px;
+}
+:root[data-game-mode] #news-popup .news-tabs button:hover:not(.active) {
+  color: var(--candy-violet-deep);
+  background: var(--candy-lilac-tint);
+}
+:root[data-game-mode] #news-popup .news-tabs button.active {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  box-shadow: inset 0 1px 0 var(--candy-white-soft);
+}
+:root[data-game-mode] #news-body {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #news-body h2 {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border: 1px solid var(--candy-edge-title);
+  box-shadow: inset 0 2px 0 var(--candy-white-soft);
+}
+:root[data-game-mode] #news-body h3 {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #news-body code {
+  background: var(--candy-lilac-tint);
+  color: var(--candy-lilac-deep);
+  border: 1px solid var(--candy-line);
+}
+
+/* --- 6.2 百科 (#wiki) 與 AI 圖書館員問答 (.guide-panel) --- */
+:root[data-game-mode] #wiki #wk-nav .sel {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #wiki .wk-group {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #wiki :is(button, summary, select):focus-visible {
+  outline: 2px solid var(--candy-violet);
+  outline-offset: -2px;
+}
+:root[data-game-mode] #wiki #wk-detail :is(.wk-box, .wk-fold, .wk-map, .wk-creature),
+:root[data-game-mode] #wiki .wk-directory section {
+  background-color: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-banner[style]::before {
+  background: linear-gradient(70deg, var(--candy-plum-mid), transparent 68%);
+}
+:root[data-game-mode] #wiki .wk-featured button {
+  color: var(--candy-white);
+  background: linear-gradient(0deg, var(--candy-plum-deep), var(--candy-plum-soft) 58%, transparent), var(--art) center / cover;
+  border-color: var(--candy-edge);
+  box-shadow: inset 0 0 0 2px var(--candy-white-hi);
+  text-shadow: 0 1px 3px var(--candy-hud-text-outline);
+}
+:root[data-game-mode] #wiki .wk-featured small {
+  color: var(--candy-gold-bright);
+}
+:root[data-game-mode] #wiki .wk-featured img {
+  filter: drop-shadow(0 2px 3px var(--candy-shadow-hud));
+}
+:root[data-game-mode] #wiki .wk-directory h3,
+:root[data-game-mode] #wiki .wk-heading {
+  color: var(--candy-ink);
+  background: linear-gradient(110deg, var(--candy-lilac-top), var(--candy-surface-2));
+  border-bottom-color: var(--candy-line);
+}
+:root[data-game-mode] #wiki .wk-directory h3::before {
+  background: var(--candy-heart);
+  box-shadow: 0 0 0 2px var(--candy-white);
+}
+:root[data-game-mode] #wiki .wk-directory button {
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #wiki .wk-directory button + button {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] #wiki .wk-directory button:hover {
+  background: var(--candy-lilac-tint);
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #wiki .wk-directory i {
+  color: var(--candy-edge);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-jump,
+:root[data-game-mode] #wiki .wk-filters button {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-btn-edge);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-jump:hover,
+:root[data-game-mode] #wiki .wk-filters button:hover {
+  background: var(--candy-pink-top);
+  border-color: var(--candy-pink-edge);
+}
+:root[data-game-mode] #wiki .wk-filters button[aria-pressed="true"] {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  color: var(--candy-white);
+  border-color: var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+}
+:root[data-game-mode] #wiki .wk-map-cover {
+  color: var(--candy-white);
+  text-shadow: 0 1px 3px var(--candy-hud-text-outline);
+  background: linear-gradient(10deg, var(--candy-plum-deep), var(--candy-plum-soft) 58%, transparent), var(--art) center 55% / cover;
+}
+:root[data-game-mode] #wiki .wk-map-cover span {
+  background: var(--candy-plum-mid);
+  color: var(--candy-gold-text);
+}
+:root[data-game-mode] #wiki .wk-map-cover small {
+  color: var(--candy-plum-text);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-map-body .wk-p,
+:root[data-game-mode] #wiki .wk-spawn time,
+:root[data-game-mode] #wiki .wk-spawn small,
+:root[data-game-mode] #wiki .wk-creature-head small,
+:root[data-game-mode] #wiki .wk-skill small,
+:root[data-game-mode] #wiki .wk-ach small,
+:root[data-game-mode] #wiki #wk-detail .wk-result small,
+:root[data-game-mode] #wiki #wk-detail .wk-ask small,
+:root[data-game-mode] #wiki .wk-location small,
+:root[data-game-mode] #wiki #wk-detail .wk-location .st-boss-hp,
+:root[data-game-mode] #wiki .wk-talent small {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #wiki .wk-spawn {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] #wiki .wk-creature-head span {
+  background: radial-gradient(var(--candy-white), var(--candy-lilac-tint));
+  border-color: var(--candy-edge-outer);
+}
+:root[data-game-mode] #wiki .wk-creature-head small + small,
+:root[data-game-mode] #wiki .wk-talent .wk-requires {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-drops .wk-jump {
+  background: var(--candy-gold-soft);
+  color: var(--candy-gold-ink);
+  border-color: var(--candy-gold-line);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-drops .wk-jump:hover {
+  background: var(--candy-gold-deep);
+}
+:root[data-game-mode] #wiki .wk-reward {
+  background: var(--candy-surface-2);
+}
+:root[data-game-mode] #wiki .wk-skill.wk-advanced,
+:root[data-game-mode] #wiki .wk-talent.wk-advanced {
+  background: linear-gradient(135deg, var(--candy-lilac-tint), var(--candy-cream));
+  border-color: var(--candy-edge-outer);
+}
+:root[data-game-mode] #wiki .wk-advanced .wk-skill-head b,
+:root[data-game-mode] #wiki .wk-talent.wk-advanced b {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #wiki .wk-advanced .wk-skill-head img {
+  background: var(--candy-lilac-top);
+  border-color: var(--candy-edge);
+}
+:root[data-game-mode] #wiki .wk-fold summary {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #wiki .wk-fold summary span,
+:root[data-game-mode] #wiki .wk-ach strong {
+  color: var(--candy-gold-ink);
+}
+:root[data-game-mode] #wiki .wk-ach {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-result {
+  background: linear-gradient(110deg, var(--candy-cream), var(--candy-surface-2));
+}
+:root[data-game-mode] #wiki #wk-detail .wk-result em,
+:root[data-game-mode] #wiki #wk-detail .wk-gear .wk-jump {
+  color: var(--candy-violet-deep);
+  background: none;
+}
+:root[data-game-mode] #wiki #wk-detail mark {
+  background: var(--candy-gold-deep);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-found {
+  outline-color: var(--candy-gold-line);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-ask {
+  color: var(--candy-ink);
+  background: linear-gradient(110deg, var(--candy-gold-soft), var(--candy-surface-2));
+  border-color: var(--candy-gold-line);
+}
+:root[data-game-mode] #wiki #wk-detail .wk-ask:hover {
+  border-color: var(--candy-gold-ink);
+  background: var(--candy-gold-soft);
+}
+:root[data-game-mode] #wiki #wk-select {
+  color: var(--candy-ink);
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-cream);
+}
+
+/* AI 圖書館員問答 (.guide-panel) */
+:root[data-game-mode] .guide-panel {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .guide-log {
+  background: var(--candy-surface);
+}
+:root[data-game-mode] .guide-player p {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .guide-librarian {
+  border-color: var(--candy-line);
+  background: var(--candy-cream);
+}
+:root[data-game-mode] .guide-block + .guide-block {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] .guide-block h4,
+:root[data-game-mode] .guide-quota,
+:root[data-game-mode] .guide-quota a {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .guide-block li::before {
+  background: var(--candy-edge);
+}
+:root[data-game-mode] .guide-panel .guide-link {
+  border-color: var(--candy-btn-edge);
+  color: var(--candy-ink);
+  background: var(--candy-surface-2) var(--candy-guide-arrow) no-repeat right 9px center / 6px 10px;
+}
+:root[data-game-mode] .guide-panel .guide-link:hover {
+  border-color: var(--candy-pink-edge);
+  background-color: var(--candy-pink-top);
+}
+:root[data-game-mode] .guide-link small,
+:root[data-game-mode] .guide-message .guide-asked,
+:root[data-game-mode] .guide-message .guide-related,
+:root[data-game-mode] .guide-wait,
+:root[data-game-mode] .guide-form small {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .guide-save {
+  color: var(--candy-mint-ink);
+  background: var(--candy-mint-bg);
+}
+:root[data-game-mode] .guide-form {
+  border-top-color: var(--candy-line);
+  background: var(--candy-surface-2);
+}
+:root[data-game-mode] .guide-form textarea {
+  color: var(--candy-ink);
+  background: var(--candy-input-bg);
+  border-color: var(--candy-edge-outer);
+}
+
+/* --- 6.3 技能測試 (.overlay.skill-test) --- */
+:root[data-game-mode] .overlay.skill-test {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] .skill-test .practice-search,
+:root[data-game-mode] .skill-test .practice-item select {
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .skill-test .practice-option,
+:root[data-game-mode] .skill-test .practice-card,
+:root[data-game-mode] .skill-test .practice-skill {
+  color: var(--candy-ink);
+  border: 1px solid var(--candy-btn-edge);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  border-radius: 10px;
+}
+:root[data-game-mode] .skill-test .practice-option:hover,
+:root[data-game-mode] .skill-test .practice-card:hover,
+:root[data-game-mode] .skill-test .practice-skill:hover,
+:root[data-game-mode] .skill-test .practice-skill.selected,
+:root[data-game-mode] .skill-test .practice-window button[aria-pressed="true"] {
+  color: var(--candy-ink);
+  border-color: var(--candy-pink-edge);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  box-shadow: inset 0 0 0 1px var(--candy-pink-edge);
+}
+:root[data-game-mode] .skill-test .practice-selection,
+:root[data-game-mode] .skill-test .practice-window h3,
+:root[data-game-mode] .skill-test .practice-card strong,
+:root[data-game-mode] .skill-test .practice-stats strong {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .skill-test .practice-item small,
+:root[data-game-mode] .skill-test .practice-note,
+:root[data-game-mode] .skill-test .practice-card small,
+:root[data-game-mode] .skill-test .practice-graph small {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .skill-test .practice-stats div {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] .skill-test .practice-graph {
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-surface-2));
+  border: 1px solid var(--candy-line);
+}
+:root[data-game-mode] .skill-test .practice-graph i {
+  background: linear-gradient(180deg, var(--candy-hp-mid), var(--candy-violet));
+}
+:root[data-game-mode] .practice-readout {
+  color: var(--candy-white);
+  background: var(--candy-plum-deep);
+  border-color: var(--candy-plum-border);
+}
+
+/* --- 6.4 塔防 (.overlay.td-squad / .tower-defense) --- */
+:root[data-game-mode] .overlay.td-squad,
+:root[data-game-mode] .td-cover-screen {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] .td-pick,
+:root[data-game-mode] .td-squad-card {
+  color: var(--candy-ink);
+  border: 1px solid var(--candy-btn-edge);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+}
+:root[data-game-mode] .td-pick:hover,
+:root[data-game-mode] .td-squad-card:hover {
+  border-color: var(--candy-violet);
+}
+:root[data-game-mode] .td-pick[aria-pressed="true"],
+:root[data-game-mode] .td-squad-card.selected {
+  border-color: var(--candy-pink-edge);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  box-shadow: inset 0 0 0 2px var(--candy-pink-edge);
+}
+:root[data-game-mode] .td-pick:focus-visible,
+:root[data-game-mode] .tower-defense button:focus-visible {
+  outline: 2px solid var(--candy-gold);
+  outline-offset: 2px;
+}
+:root[data-game-mode] .td-stat,
+:root[data-game-mode] .td-message,
+:root[data-game-mode] .td-points,
+:root[data-game-mode] .td-unit {
+  background: var(--candy-plum-deep);
+  border: 1px solid var(--candy-plum-border);
+  color: var(--candy-white);
+}
+:root[data-game-mode] .td-stat small,
+:root[data-game-mode] .td-points small,
+:root[data-game-mode] .td-unit small {
+  color: var(--candy-plum-sub);
+}
+:root[data-game-mode] .td-stat.lives b {
+  color: var(--candy-hp-end);
+}
+:root[data-game-mode] .td-stat.kills b {
+  color: var(--candy-gold-bright);
+}
+:root[data-game-mode] .td-points-line {
+  background: var(--candy-plum-track);
+}
+:root[data-game-mode] .td-card {
+  border-color: var(--candy-plum-border);
+  background: linear-gradient(180deg, var(--candy-plum-mid), var(--candy-plum-deep));
+  color: var(--candy-white);
+}
+:root[data-game-mode] .td-card.deployed {
+  border-color: var(--candy-lilac);
+}
+:root[data-game-mode] .td-card.chosen {
+  border-color: var(--candy-gold);
+}
+:root[data-game-mode] .td-cost,
+:root[data-game-mode] .td-card-name,
+:root[data-game-mode] .td-cover:not(:empty) {
+  background: var(--candy-plum-deep);
+}
+:root[data-game-mode] .td-facing > button {
+  border-color: var(--candy-white);
+  background: var(--candy-plum-mid);
+  color: var(--candy-white);
+}
+:root[data-game-mode] .td-facing .td-arrow.active {
+  background: var(--candy-violet);
+}
+:root[data-game-mode] .td-facing .td-cancel {
+  background: var(--candy-rose-bottom);
+}
+:root[data-game-mode] .td-scores li {
+  background: var(--candy-surface-2);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .td-scores i {
+  background: var(--candy-lilac-top);
+}
+:root[data-game-mode] .td-hint {
+  color: var(--candy-violet-deep);
+}
+
+/* --- 6.5 組隊與快速組隊 (standalone-party.css) --- */
+:root[data-game-mode] .standalone-party,
+:root[data-game-mode] :is(#town-party-invitation, #town-friend-invitation),
+:root[data-game-mode] .town-captain-menu,
+:root[data-game-mode] #town-party-window,
+:root[data-game-mode] #town-quick-party,
+:root[data-game-mode] #pvp-scoreboard,
+:root[data-game-mode] #pvp-build-editor,
+:root[data-game-mode] #town-pvp-challenge,
+:root[data-game-mode] .town-pvp-modes {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .party-invite-hint,
+:root[data-game-mode] .town-invite-body,
+:root[data-game-mode] .standalone-party .party-trip,
+:root[data-game-mode] #town-quick-party .qp-body,
+:root[data-game-mode] #npc-text .party-pvp-rules,
+:root[data-game-mode] #pvp-build-editor .pvp-build-memory,
+:root[data-game-mode] #pvp-build-editor .pvp-build-detail,
+:root[data-game-mode] .town-pvp-roster {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .standalone-party input {
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .standalone-party :is(input, summary):focus-visible,
+:root[data-game-mode] .town-invite-actions .ro-btn:focus-visible,
+:root[data-game-mode] .town-player-menu .ro-btn:focus-visible,
+:root[data-game-mode] #npc-options :is(.party-action, .town-captain-action):focus-visible,
+:root[data-game-mode] .pw-footer .ro-btn:focus-visible,
+:root[data-game-mode] #pvp-build-editor :focus-visible,
+:root[data-game-mode] .town-pvp-modes .ro-btn:focus-visible {
+  outline: 2px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+:root[data-game-mode] .standalone-party .party-note,
+:root[data-game-mode] .town-invite-body .party-note,
+:root[data-game-mode] .standalone-party .party-trip small,
+:root[data-game-mode] .party-members small,
+:root[data-game-mode] .party-members .party-empty,
+:root[data-game-mode] .pw-job,
+:root[data-game-mode] .pw-state,
+:root[data-game-mode] .pw-name small,
+:root[data-game-mode] .pw-trip,
+:root[data-game-mode] .town-pvp-modes small,
+:root[data-game-mode] #pvp-scoreboard .pvp-status,
+:root[data-game-mode] #pvp-build-editor .pvp-build-intro,
+:root[data-game-mode] #pvp-build-editor .pvp-build-memory > small,
+:root[data-game-mode] #pvp-build-editor .pvp-build-weapon small,
+:root[data-game-mode] #pvp-build-editor .pvp-build-message {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .standalone-party .error,
+:root[data-game-mode] .party-members .party-offline,
+:root[data-game-mode] .party-members .party-remove,
+:root[data-game-mode] .pw-blocked,
+:root[data-game-mode] .pw-state[data-state="offline"],
+:root[data-game-mode] .pw-footer .ro-btn.pw-leave,
+:root[data-game-mode] #pvp-build-editor .pvp-build-message.error,
+:root[data-game-mode] #npc-options .party-row-quiet .party-action[data-party-action="leave"] {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] .standalone-party .party-more {
+  border-color: var(--candy-line);
+  background: var(--candy-cream);
+}
+:root[data-game-mode] .standalone-party .party-more summary,
+:root[data-game-mode] .party-members .party-leader,
+:root[data-game-mode] .raid-roster-title,
+:root[data-game-mode] #town-party-window .pw-tank,
+:root[data-game-mode] #town-party-window.raid-roster .is-me .pw-name,
+:root[data-game-mode] #pvp-scoreboard > b {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .standalone-party .party-pending {
+  border-color: var(--candy-rose-line);
+  border-left-color: var(--candy-rose);
+  background: var(--candy-rose-soft);
+}
+:root[data-game-mode] .standalone-party .party-pending strong {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] .standalone-party .party-abandon {
+  color: var(--candy-rose);
+  background: linear-gradient(180deg, var(--candy-white), var(--candy-rose-soft));
+  border-color: var(--candy-rose-line);
+  box-shadow: 0 2px var(--candy-rose-line), inset 0 1px var(--candy-white);
+}
+:root[data-game-mode] .party-members li,
+:root[data-game-mode] .pw-member + .pw-member,
+:root[data-game-mode] #town-quick-party,
+:root[data-game-mode] #pvp-scoreboard .pvp-opponent,
+:root[data-game-mode] #pvp-build-editor .pvp-build-intro,
+:root[data-game-mode] #pvp-build-editor .pvp-build-slot,
+:root[data-game-mode] #pvp-build-editor .pvp-build-footer {
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] .party-members .party-ready,
+:root[data-game-mode] .pw-state[data-state="ready"] {
+  color: var(--candy-mint-ink);
+}
+:root[data-game-mode] .party-members .party-remove.armed,
+:root[data-game-mode] .pw-footer .ro-btn.pw-leave.armed {
+  border-color: var(--candy-rose-deep);
+  background: linear-gradient(180deg, var(--candy-rose-top), var(--candy-rose-bottom));
+  color: var(--candy-white);
+}
+:root[data-game-mode] #npc-options .party-action,
+:root[data-game-mode] #npc-options .town-captain-action,
+:root[data-game-mode] #town-party {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  border-color: var(--candy-btn-edge);
+}
+:root[data-game-mode] #npc-options .party-action.party-primary,
+:root[data-game-mode] #npc-options .town-captain-action.town-captain-primary,
+:root[data-game-mode] .pw-footer .ro-btn.pw-primary,
+:root[data-game-mode] .town-pvp-modes .ro-btn,
+:root[data-game-mode] :is(#town-party-invitation, #town-pvp-challenge, #town-friend-invitation) .town-invite-actions .ro-btn.primary:not(:disabled) {
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet) 55%, var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  text-shadow: 0 1px 0 var(--candy-violet-shadow);
+  box-shadow: 0 2px var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode] .pw-footer .ro-btn.pw-primary[aria-pressed="true"] {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  text-shadow: none;
+  box-shadow: 0 2px var(--candy-btn-shadow);
+}
+:root[data-game-mode] .pw-footer .ro-btn.pw-rejoin {
+  border-color: var(--candy-mint-ink);
+  background: linear-gradient(180deg, var(--candy-mint-top), var(--candy-mint-bottom));
+  color: var(--candy-white);
+}
+:root[data-game-mode] .town-invite-actions .ro-btn:disabled,
+:root[data-game-mode] #npc-options .town-captain-action:disabled,
+:root[data-game-mode] #npc-options .party-action:disabled,
+:root[data-game-mode] .pw-footer .ro-btn.pw-primary:disabled,
+:root[data-game-mode] .town-pvp-modes .ro-btn:disabled {
+  color: var(--candy-disabled-ink);
+  background: var(--candy-disabled-bg);
+  border-color: var(--candy-disabled-line);
+  text-shadow: none;
+  box-shadow: none;
+}
+:root[data-game-mode] #npc-options .party-row-quiet {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] #npc-options .party-row-quiet .party-action:hover:not(:disabled) {
+  color: var(--candy-ink);
+  background: var(--candy-lilac-tint);
+  border-color: var(--candy-edge-outer);
+}
+:root[data-game-mode] #town-party-window .pw-toggle {
+  border-color: var(--candy-edge);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #town-party-window .pw-toggle::before {
+  border-color: var(--candy-ink);
+  filter: none;
+}
+:root[data-game-mode] #town-party-window .pw-body {
+  background: var(--candy-cream);
+}
+:root[data-game-mode] .pw-member.is-me {
+  background: var(--candy-surface-2);
+  box-shadow: inset 3px 0 var(--candy-heart);
+}
+:root[data-game-mode] .pw-member.is-me .pw-name {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .pw-portrait {
+  background: radial-gradient(circle at 50% 35%, var(--candy-white), var(--candy-pink-top) 60%, var(--candy-lilac-top));
+  box-shadow: 0 0 0 1px var(--candy-edge-outer);
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] .pw-footer {
+  background: var(--candy-surface-2);
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] .pw-trip:not(:empty)::before {
+  background: var(--candy-violet);
+  background-image: radial-gradient(circle, var(--candy-surface-2) 2px, transparent 2.5px);
+}
+:root[data-game-mode] .pw-footer .ro-btn.small {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #town-quick-party .ro-btn.small {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #town-quick-party p::before {
+  background: var(--candy-mint-top);
+}
+:root[data-game-mode] #npc-text .party-pvp-rules input {
+  accent-color: var(--candy-violet);
+}
+:root[data-game-mode] #pvp-scoreboard {
+  background: var(--candy-cream);
+  border-color: var(--candy-edge);
+}
+:root[data-game-mode] #pvp-scoreboard meter {
+  accent-color: var(--candy-heart);
+}
+:root[data-game-mode] body.in-standalone-party-battle #chat-log {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] body.in-standalone-party-battle #party-chat-status {
+  background: var(--candy-surface-2);
+  color: var(--candy-muted);
+}
+:root[data-game-mode] body.in-standalone-party-battle .chat-tab.on.general,
+:root[data-game-mode] body.in-standalone-party-battle .chat-ch.general {
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+}
+:root[data-game-mode] body.in-standalone-party-battle .chat-tab.on.party,
+:root[data-game-mode] body.in-standalone-party-battle .chat-ch.party {
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-mint-top), var(--candy-mint-bottom));
+}
+:root[data-game-mode] body.in-standalone-party-battle #picker #pk-timer::after {
+  color: var(--candy-plum-text);
+}
+:root[data-game-mode] .party-loot {
+  --q: var(--candy-violet);
+  color: var(--candy-ink);
+  border-color: color-mix(in srgb, var(--q) 55%, var(--candy-edge-outer));
+}
+:root[data-game-mode] .party-loot-art {
+  background: radial-gradient(circle, color-mix(in srgb, var(--q) 38%, transparent), transparent 72%), var(--candy-minimap-bg);
+}
+:root[data-game-mode] .party-loot-text small {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #run-party.raid-compact .rp-row {
+  border-color: var(--candy-plum-border);
+  background: var(--candy-plum-deep);
+}
+:root[data-game-mode] #run-party.raid-compact small {
+  color: var(--candy-plum-text);
+}
+
+/* --- 6.6 公會與密語 (standalone-guilds.css) --- */
+:root[data-game-mode] #game-guild,
+:root[data-game-mode] .guild-crop {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  border-color: var(--candy-edge);
+  border-radius: 18px;
+}
+:root[data-game-mode] #game-guild::backdrop,
+:root[data-game-mode] .guild-crop::backdrop,
+:root[data-game-mode] #official-whispers::backdrop {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] #game-guild > .ro-title,
+:root[data-game-mode] .guild-crop .ro-title,
+:root[data-game-mode] :is(#guild-whisper, #friend-chat) .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-bottom: 1px solid var(--candy-edge-title);
+}
+:root[data-game-mode] #game-guild .ro-btn.primary {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+:root[data-game-mode] #game-guild :is(input, button, select, summary):focus-visible,
+:root[data-game-mode] .guild-crop-images canvas:focus-visible,
+:root[data-game-mode] :is(#guild-whisper, #friend-chat) [role="log"]:focus-visible {
+  outline: 2px solid var(--candy-violet);
+  outline-offset: 2px;
+}
+:root[data-game-mode] #guild-tabs button {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #guild-tabs button.active,
+:root[data-game-mode] #guild-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  color: var(--candy-ink);
+  border-color: var(--candy-pink-edge);
+}
+:root[data-game-mode] [data-open-guild][data-unread]::after,
+:root[data-game-mode] #guild-tabs [data-unread]::after,
+:root[data-game-mode] :is(#guild-content, #friends-lists) [data-whisper][data-unread]::after,
+:root[data-game-mode] #guild-whisper-back[data-unread]::after {
+  background: var(--candy-heart);
+  box-shadow: 0 0 0 1px var(--candy-white);
+}
+:root[data-game-mode] #guild-content h3,
+:root[data-game-mode] #guild-content .guild-level,
+:root[data-game-mode] #guild-xp-sources dd,
+:root[data-game-mode] #guild-content .guild-progress .guild-unlock,
+:root[data-game-mode] #guild-content summary,
+:root[data-game-mode] .guild-tech-name,
+:root[data-game-mode] .guild-tech-detail strong,
+:root[data-game-mode] .whisper-empty strong {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #guild-content small,
+:root[data-game-mode] #guild-content .guild-member .guild-rank,
+:root[data-game-mode] .whisper-empty,
+:root[data-game-mode] .whisper-day,
+:root[data-game-mode] .whisper-line time,
+:root[data-game-mode] .guild-crystal-title,
+:root[data-game-mode] .guild-crystal-plus {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #guild-content .guild-online,
+:root[data-game-mode] #guild-content .guild-member.on .fr-where,
+:root[data-game-mode] #guild-status {
+  color: var(--candy-mint-ink);
+}
+:root[data-game-mode] #guild-status[data-error],
+:root[data-game-mode] #guild-content .guild-custom-choice [role="alert"],
+:root[data-game-mode] .whisper-status {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #guild-content input[type="checkbox"],
+:root[data-game-mode] .guild-crop input {
+  accent-color: var(--candy-violet);
+}
+:root[data-game-mode] #guild-content input[type="text"],
+:root[data-game-mode] #guild-content select,
+:root[data-game-mode] :is(#guild-whisper, #friend-chat) .whisper-compose input {
+  background: var(--candy-input-bg);
+  border-color: var(--candy-edge-outer);
+  color: var(--candy-ink);
+  box-shadow: inset 0 1px 2px var(--candy-shadow-soft);
+}
+:root[data-game-mode] #guild-content :is(.guild-metal, .guild-heading, .guild-notice, .guild-hero) {
+  background: var(--candy-lilac-tint);
+  border: 1px solid var(--candy-edge-outer);
+  border-radius: 10px;
+}
+:root[data-game-mode] .guild-list,
+:root[data-game-mode] #guild-content .guild-progress,
+:root[data-game-mode] .guild-tech-detail {
+  background: var(--candy-cream);
+  border: 1px solid var(--candy-line);
+  border-radius: 10px;
+}
+:root[data-game-mode] .guild-list-entry + .guild-list-entry,
+:root[data-game-mode] #guild-content .guild-war-entry,
+:root[data-game-mode] #guild-xp-sources:not([hidden]),
+:root[data-game-mode] #guild-content :is(details, .guild-role) {
+  border-top-color: var(--candy-line);
+}
+:root[data-game-mode] #guild-content .guild-directory button:disabled,
+:root[data-game-mode] #guild-content .guild-progress button:disabled {
+  background: var(--candy-disabled-bg);
+  color: var(--candy-disabled-ink);
+}
+:root[data-game-mode] #guild-content .guild-merit strong {
+  color: var(--candy-gold-ink);
+}
+:root[data-game-mode] #guild-content .guild-xp-help {
+  border-color: var(--candy-btn-edge);
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #guild-content .guild-xp-help:is(:hover, [aria-expanded="true"]) {
+  background: var(--candy-violet);
+  color: var(--candy-white);
+}
+:root[data-game-mode] #guild-content .guild-progress progress {
+  border-color: var(--candy-bar-track-border);
+  background: var(--candy-bar-track-top);
+  accent-color: var(--candy-violet);
+}
+:root[data-game-mode] #guild-content .guild-progress progress::-webkit-progress-bar {
+  background: var(--candy-bar-track-top);
+}
+:root[data-game-mode] #guild-content .guild-progress progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--candy-exp-start), var(--candy-exp-end));
+}
+:root[data-game-mode] #guild-content .guild-progress progress::-moz-progress-bar {
+  background: var(--candy-exp-start);
+}
+:root[data-game-mode] #guild-content .guild-roster {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #guild-content summary.guild-member-info::after {
+  border-color: var(--candy-edge);
+}
+:root[data-game-mode] #guild-content .guild-choices button {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #guild-content .guild-choices [aria-pressed="true"],
+:root[data-game-mode] #guild-content .guild-custom-choice [aria-pressed="true"] {
+  background: var(--candy-pink-top);
+  box-shadow: inset 0 0 0 2px var(--candy-pink-edge);
+}
+:root[data-game-mode] .guild-crop-images canvas,
+:root[data-game-mode] .guild-crop-large,
+:root[data-game-mode] .guild-crop-icon {
+  background: repeating-conic-gradient(var(--candy-check-a) 0 25%, var(--candy-white) 0 50%) 0 0 / 16px 16px;
+  box-shadow: 0 0 0 1px var(--candy-edge-outer);
+}
+:root[data-game-mode] .guild-research .tree-board {
+  background: linear-gradient(var(--candy-edge-outer), var(--candy-edge-outer)) center 29px / 66% 3px no-repeat;
+}
+:root[data-game-mode] .guild-research .guild-crystal {
+  background: linear-gradient(var(--candy-edge-outer), var(--candy-edge-outer)) center 52px / 52% 2px no-repeat, var(--candy-lilac-tint);
+}
+:root[data-game-mode] .guild-crystal-plus {
+  background: var(--candy-white);
+  border-color: var(--candy-edge-outer);
+}
+:root[data-game-mode] #official-whispers {
+  background: var(--candy-surface);
+  box-shadow: 0 14px 48px var(--candy-shadow-ink);
+}
+:root[data-game-mode] #guild-whisper-title small,
+:root[data-game-mode] .whisper-presence {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .whisper-history {
+  background: var(--candy-surface-2);
+}
+:root[data-game-mode] :is(#guild-whisper, #friend-chat) [role="log"] {
+  scrollbar-color: var(--candy-scroll-thumb) transparent;
+}
+:root[data-game-mode] :is(#guild-whisper, #friend-chat) .whisper-empty svg {
+  color: var(--candy-edge);
+}
+:root[data-game-mode] .whisper-day::before,
+:root[data-game-mode] .whisper-day::after {
+  background: var(--candy-line);
+}
+:root[data-game-mode] .whisper-bubble {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+  box-shadow: 0 1px 2px var(--candy-shadow-soft);
+}
+:root[data-game-mode] .mine .whisper-bubble {
+  color: var(--candy-white);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #guild-whisper-latest:not([hidden]) {
+  background: var(--candy-pink-top);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .whisper-compose {
+  background: var(--candy-surface);
+  border-top-color: var(--candy-line);
+}
+
+/* --- 6.7 公會戰與公會戰歷史 (standalone-guild-war.css / standalone-guild-war-history.css) --- */
+:root[data-game-mode] #guild-war {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  border: 1px solid var(--candy-edge);
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-edge-outer), 0 14px 30px var(--candy-shadow-ink);
+}
+:root[data-game-mode] #guild-war::backdrop,
+:root[data-game-mode] #guild-war .npc-window::backdrop {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] #guild-war > .ro-title {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+  border-bottom: 1px solid var(--candy-edge-title);
+}
+:root[data-game-mode] #guild-war nav .ro-btn.primary,
+:root[data-game-mode] #guild-war .war-bottom .ro-btn.primary,
+:root[data-game-mode] #guild-war .ro-btn[aria-pressed="true"],
+:root[data-game-mode] #guild-war .war-record .ro-btn.primary {
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  border-color: var(--candy-violet-deep);
+  color: var(--candy-white);
+}
+:root[data-game-mode] #guild-war :is(button, input, select):focus-visible {
+  outline: 3px solid var(--candy-violet);
+  outline-offset: 1px;
+}
+:root[data-game-mode] #guild-war .war-round,
+:root[data-game-mode] #guild-war .war-current-kit,
+:root[data-game-mode] #guild-war .war-record:has(form),
+:root[data-game-mode] #guild-war .gw-banner {
+  background: var(--candy-lilac-tint);
+  color: var(--candy-ink);
+  border-color: var(--candy-edge-outer);
+}
+:root[data-game-mode] #guild-war .war-availability,
+:root[data-game-mode] #guild-war .war-bottom,
+:root[data-game-mode] #guild-war .war-rack-title,
+:root[data-game-mode] #guild-war .war-filters {
+  background: var(--candy-surface-2);
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #guild-war .war-current {
+  --tone: var(--candy-ink);
+  --tint: var(--candy-lilac-tint);
+  --lamp: var(--candy-violet);
+}
+:root[data-game-mode] #guild-war .war-upcoming:not([hidden]),
+:root[data-game-mode] #guild-war .war-upcoming details div,
+:root[data-game-mode] #guild-war .war-record,
+:root[data-game-mode] #guild-war .war-socket-row,
+:root[data-game-mode] #guild-war .war-cards,
+:root[data-game-mode] #guild-war .war-cards .war-choice,
+:root[data-game-mode] :is(#guild-war, #guild-war-hud) .war-ranking :is(td, th) {
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] #guild-war .war-upcoming,
+:root[data-game-mode] #guild-war .war-upcoming b,
+:root[data-game-mode] #guild-war .war-summary h3,
+:root[data-game-mode] #guild-war .war-record-number,
+:root[data-game-mode] #guild-war .war-rack-title,
+:root[data-game-mode] #guild-war .war-book-title,
+:root[data-game-mode] #guild-war .war-socket-gear b,
+:root[data-game-mode] #guild-war .war-choice[aria-pressed="true"] strong,
+:root[data-game-mode] #guild-war :is(.war-back-to-gear, .war-browse-all),
+:root[data-game-mode] .war-ranking td:nth-child(2),
+:root[data-game-mode] .war-ranking .war-points,
+:root[data-game-mode] #guild-war .war-public-link {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #guild-war .war-record-info :is(span, small, time),
+:root[data-game-mode] #guild-war .war-choice small,
+:root[data-game-mode] #guild-war .war-gear small,
+:root[data-game-mode] #guild-war :is(.war-rack-title, .war-book-title) > span,
+:root[data-game-mode] #guild-war .war-socket-gear small,
+:root[data-game-mode] #guild-war .war-eject,
+:root[data-game-mode] #guild-war .war-cards strong,
+:root[data-game-mode] #guild-war .war-no-cards,
+:root[data-game-mode] #guild-war-hud .war-list > small {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #guild-war #war-enter:disabled,
+:root[data-game-mode] #guild-war .war-choice:disabled[aria-pressed="false"] {
+  background: var(--candy-disabled-bg);
+  color: var(--candy-disabled-ink);
+  border-color: var(--candy-disabled-line);
+}
+:root[data-game-mode] #guild-war .war-items span,
+:root[data-game-mode] #guild-war .war-choice,
+:root[data-game-mode] #guild-war .war-socket-card,
+:root[data-game-mode] #guild-war .war-cards,
+:root[data-game-mode] #guild-war .gw-card {
+  background: var(--candy-cream);
+  border-color: var(--candy-line);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #guild-war .war-socket-empty {
+  border-color: var(--candy-edge-outer);
+  color: var(--candy-muted);
+  background: var(--candy-surface);
+}
+:root[data-game-mode] #guild-war .war-choice[aria-pressed="true"],
+:root[data-game-mode] #guild-war .war-socket-row:has([aria-pressed="true"]) {
+  border-color: var(--candy-pink-edge);
+  background: var(--candy-pink-top);
+  box-shadow: inset 0 0 0 1px var(--candy-pink-edge);
+}
+:root[data-game-mode] #guild-war :is(button.war-socket-gear, button.war-socket-empty, .war-cards .war-choice:enabled):hover {
+  background: var(--candy-lilac-tint);
+}
+:root[data-game-mode] #guild-war .war-eject:hover {
+  background: var(--candy-rose-soft);
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #guild-war .war-record-form input,
+:root[data-game-mode] #guild-war .war-filters :is(input, select) {
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #guild-war :is(.war-rack, .war-cards) {
+  scrollbar-color: var(--candy-scroll-thumb) var(--candy-surface-2);
+}
+:root[data-game-mode] #guild-war .war-merit-summary {
+  background: var(--candy-gold-soft);
+  border-left-color: var(--candy-gold-line);
+}
+:root[data-game-mode] #guild-war .war-merit-summary span,
+:root[data-game-mode] :is(#guild-war, #guild-war-hud) .war-merit,
+:root[data-game-mode] #guild-war .war-cards .war-mvp,
+:root[data-game-mode] #guild-war-hud .war-guardian {
+  color: var(--candy-gold-ink);
+}
+:root[data-game-mode] .war-ranking .war-points small {
+  background: var(--candy-gold-soft);
+  color: var(--candy-gold-ink);
+}
+:root[data-game-mode] #guild-war-hud .war-list {
+  background: var(--candy-surface-2);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #guild-war-hud .war-focus:disabled,
+:root[data-game-mode] #guild-war-hud .war-progress,
+:root[data-game-mode] #guild-war .war-phase:not([hidden]),
+:root[data-game-mode] #guild-war-hud .war-metal-wait span,
+:root[data-game-mode] #guild-war-capture,
+:root[data-game-mode] #guild-war-respawn,
+:root[data-game-mode] body:has(#guild-war-hud) #picker .pk-head {
+  background: linear-gradient(180deg, var(--candy-plum-mid), var(--candy-plum-deep));
+  border-color: var(--candy-plum-border);
+  color: var(--candy-white);
+}
+:root[data-game-mode] #guild-war-capture {
+  border-color: var(--candy-gold);
+}
+:root[data-game-mode] #guild-war-capture strong,
+:root[data-game-mode] #guild-war-capture b,
+:root[data-game-mode] #guild-war-respawn b {
+  color: var(--candy-gold-bright);
+}
+:root[data-game-mode] #guild-war-capture i,
+:root[data-game-mode] #guild-war-respawn i {
+  background: var(--candy-gold);
+}
+:root[data-game-mode] #guild-war-respawn span {
+  border-right-color: var(--candy-plum-border);
+  color: var(--candy-plum-text);
+}
+
+/* 公會戰歷史 (.gh-records) */
+:root[data-game-mode] .gh-records,
+:root[data-game-mode] #guild-war .gh-records {
+  --gh-ink: var(--candy-ink);
+  --gh-accent: var(--candy-violet-deep);
+  --gh-muted: var(--candy-muted);
+  --gh-line: var(--candy-line);
+  --gh-tint: var(--candy-pink-top);
+  --gh-bar: var(--candy-violet-deep);
+  --gh-soft: var(--candy-surface-2);
+}
+:root[data-game-mode] .gh-winner {
+  background: linear-gradient(115deg, var(--candy-plum-mid), var(--candy-plum-deep));
+  border-bottom-color: var(--candy-gold);
+}
+:root[data-game-mode] .gh-winner time {
+  color: var(--candy-plum-text);
+}
+:root[data-game-mode] .gh-victor > span:first-child {
+  color: var(--candy-gold-bright);
+}
+:root[data-game-mode] .gh-first {
+  background: var(--candy-gold-soft);
+}
+:root[data-game-mode] .gh-hold,
+:root[data-game-mode] .gh-original {
+  color: var(--candy-gold-ink);
+  border-color: var(--candy-gold-line);
+}
+
+/* --- 6.8 聊天室 (standalone-town-rooms.css) --- */
+:root[data-game-mode] .town-room-content,
+:root[data-game-mode] .town-room-form {
+  background: var(--candy-cream);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #town-room-log {
+  scrollbar-color: var(--candy-scroll-thumb) var(--candy-surface-2);
+}
+:root[data-game-mode] #town-room-log b,
+:root[data-game-mode] .town-room-member-panel h3 {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #town-room-log .self b {
+  color: var(--candy-mint-ink);
+}
+:root[data-game-mode] #town-room-log .town-room-system,
+:root[data-game-mode] .town-room-member-name small,
+:root[data-game-mode] #town-room-privacy,
+:root[data-game-mode] .town-room-help {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] #town-room-chat-status,
+:root[data-game-mode] .town-room-error {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #town-room-chat,
+:root[data-game-mode] .town-room-member-panel,
+:root[data-game-mode] .town-room-footer {
+  border-color: var(--candy-line);
+}
+:root[data-game-mode] .town-room-member-panel,
+:root[data-game-mode] .town-room-footer {
+  background: var(--candy-surface-2);
+  scrollbar-color: var(--candy-scroll-thumb) var(--candy-surface-2);
+}
+:root[data-game-mode] #south-gate-town .town-room-form-overlay {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] #south-gate-town .town-room-fields input:not([type="checkbox"]),
+:root[data-game-mode] #south-gate-town .town-room-fields select,
+:root[data-game-mode] #south-gate-town #town-room-message,
+:root[data-game-mode] .town-room-form input[type="text"] {
+  border-color: var(--candy-edge-outer);
+  color: var(--candy-ink);
+  background: var(--candy-input-bg);
+}
+:root[data-game-mode] .town-room-lock-toggle input {
+  accent-color: var(--candy-violet);
+}
+
+/* --- 6.9 對戰競技場 PK Arena (extensions/pk-arena/pk-arena.css) --- */
+:root[data-game-mode] .pka-window {
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  border: 1px solid var(--candy-edge);
+  border-radius: 18px;
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-edge-outer), 0 14px 30px var(--candy-shadow-ink);
+}
+:root[data-game-mode] .pka-window::backdrop {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] .pka-window header {
+  background: var(--ro-title);
+  color: var(--candy-ink);
+  border-bottom: 1px solid var(--candy-edge-title);
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+}
+:root[data-game-mode] #pka-entry-status,
+:root[data-game-mode] #pka-entry-level {
+  color: var(--candy-violet-deep);
+}
+:root[data-game-mode] #pka-entry-crowds div {
+  border-color: var(--candy-line);
+  background: var(--candy-cream);
+}
+:root[data-game-mode] #pka-entry-crowds .own,
+:root[data-game-mode] .pka-window .pka-team {
+  border-color: var(--candy-pink-edge);
+  background: var(--candy-pink-top);
+}
+:root[data-game-mode] #pka-entry-crowds span,
+:root[data-game-mode] .pka-window .pka-help,
+:root[data-game-mode] #pka-target small,
+:root[data-game-mode] #pka-board li small,
+:root[data-game-mode] #pka-board li i {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .pka-window input {
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .pka-window .pka-btn {
+  border: 1px solid var(--candy-btn-edge);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  color: var(--candy-ink);
+}
+:root[data-game-mode] .pka-window .pka-btn.primary {
+  border-color: var(--candy-violet-deep);
+  background: linear-gradient(180deg, var(--candy-violet-top), var(--candy-violet-bottom));
+  color: var(--candy-white);
+}
+:root[data-game-mode] #pka-entry-note,
+:root[data-game-mode] #pka-target b,
+:root[data-game-mode] #pka-board li em {
+  color: var(--candy-rose);
+}
+:root[data-game-mode] #pka-board li > * {
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #pka-board li button:hover,
+:root[data-game-mode] #pka-board li button:focus-visible {
+  background: var(--candy-lilac-tint);
+}
+:root[data-game-mode] #pka-board li b,
+:root[data-game-mode] #pka-board .ally span {
+  color: var(--candy-mint-ink);
+}
+:root[data-game-mode] #pka-board .me {
+  background: var(--candy-gold-soft);
+}
+:root[data-game-mode] #pka-board .locked {
+  background: var(--candy-rose-soft);
+}
+:root[data-game-mode] #pka-feed li,
+:root[data-game-mode] #pka-down,
+:root[data-game-mode] #pka-notice {
+  background: var(--candy-plum-deep);
+  color: var(--candy-white);
+}
+:root[data-game-mode] #pka-feed .good {
+  background: var(--candy-mint-bottom);
+}
+:root[data-game-mode] #pka-feed .bad,
+:root[data-game-mode] #pka-notice.bad {
+  background: var(--candy-rose-bottom);
+}
+:root[data-game-mode] #pka-down b {
+  color: var(--candy-hp-end);
+}
+
+/* --- 6.10 私人廣場 P2P 視窗 (extensions/p2p/panel.css) --- */
+:root[data-game-mode] #ro-private-plaza {
+  border-color: var(--candy-edge);
+  border-radius: 18px;
+  color: var(--candy-ink);
+  background: linear-gradient(180deg, var(--candy-cream), var(--candy-blush));
+  box-shadow: 0 0 0 3px var(--candy-cream), 0 0 0 5px var(--candy-edge-outer), 0 14px 30px var(--candy-shadow-ink);
+}
+:root[data-game-mode] #ro-private-plaza::backdrop {
+  background: var(--candy-plum-backdrop);
+}
+:root[data-game-mode] #ro-private-plaza textarea {
+  border-color: var(--candy-edge-outer);
+  background: var(--candy-input-bg);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #ro-private-plaza #p2p-warning {
+  color: var(--candy-amber-ink);
+}
+:root[data-game-mode] #ro-private-plaza #p2p-note:not(:empty) {
+  color: var(--candy-violet-deep);
+}
+
+/* --- 階段 6 交付前自我挑錯修正（3 項） --- */
+/* 修正 1：公會分頁按鈕圓潤糖果化 + 公會戰視窗標題列補上奶油蕾絲 */
+:root[data-game-mode] #guild-tabs button {
+  border: 1px solid var(--candy-btn-edge);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), inset 0 1px 0 var(--candy-white);
+  color: var(--candy-ink);
+}
+:root[data-game-mode] #guild-tabs button.active,
+:root[data-game-mode] #guild-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, var(--candy-pink-top), var(--candy-pink));
+  border-color: var(--candy-pink-edge);
+  color: var(--candy-ink);
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), inset 0 1px 0 var(--candy-white-soft);
+}
+:root[data-game-mode] #guild-war > .ro-title {
+  position: relative;
+  padding-bottom: 12px;
+}
+:root[data-game-mode] #guild-war > .ro-title::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at 7px 7px, var(--candy-cream) 5.5px, transparent 6px) 0 0 / 14px 6px repeat-x;
+}
+
+/* 修正 2：對戰競技場 (.pka-window) 標題列加上粉紅愛心與奶油蕾絲，關閉鈕改糖果圓角鈕 */
+:root[data-game-mode] .pka-window header {
+  position: relative;
+  padding-bottom: 14px;
+}
+:root[data-game-mode] .pka-window header::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 6px;
+  pointer-events: none;
+  background: radial-gradient(circle at 7px 7px, var(--candy-cream) 5.5px, transparent 6px) 0 0 / 14px 6px repeat-x;
+}
+:root[data-game-mode] .pka-window header h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root[data-game-mode] .pka-window header h2::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 13px;
+  background: var(--candy-heart);
+  clip-path: path("M7 13C2 9 0 6.5 0 4A3.7 3.7 0 0 1 7 2.3A3.7 3.7 0 0 1 14 4C14 6.5 12 9 7 13Z");
+}
+:root[data-game-mode] .pka-window header button {
+  border: 1px solid var(--candy-btn-edge);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--candy-btn-top), var(--candy-btn-bottom));
+  color: var(--candy-ink);
+  min-width: 32px;
+  min-height: 32px;
+  box-shadow: 0 2px 0 var(--candy-btn-shadow), inset 0 1px 0 var(--candy-white);
+}
+
+/* 修正 3a：手機直向最新消息分頁按鈕改為上圓角貼合內容區 */
+@media (max-width: 720px) {
+  :root[data-game-mode] #news-popup .news-tabs button {
+    border-radius: 10px 10px 0 0;
+  }
 }
