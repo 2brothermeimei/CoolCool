@@ -44,6 +44,17 @@ try {
       "\nwindow.openChronoTalents = () => LG(window.chronoCreated,{onBack(){}});"+
       "\nwindow.seedChronoTalents = () => { const c=st(window.chronoCreated); c.jobLevel=50;c.talents={...c.talents,[CHRONO_JOB+'.3.paw_might']:5,[CHRONO_JOB+'.3.sweep']:1,[CHRONO_JOB+'.3.light']:5,[CHRONO_JOB+'.3.guard']:1,[CHRONO_JOB+'.0.mark']:5,[CHRONO_JOB+'.0.field']:1,[CHRONO_JOB+'.1.reach']:5,[CHRONO_JOB+'.1.wheel']:1,[CHRONO_JOB+'.2.pace']:5,[CHRONO_JOB+'.2.chime']:1};io(c); };",
   }));
+  // Preview only. Keep the released game and its startup assets untouched.
+  const pilot = process.env.CHRONO_SE_PILOT;
+  const pilotAssets = new Set();
+  if (pilot) {
+    await page.route(/\/assets\/parts\/body_chrono_walker_1_m\.(?:pal\.)?(?:json|png)(?:\?.*)?$/, route => {
+      const name = new URL(route.request().url()).pathname.split("/").pop();
+      pilotAssets.add(name);
+      return route.fulfill({path: fileURLToPath(new URL("docs/chrono-walker-se/" + name, root))});
+    });
+    if (pilot === "frames") await page.addInitScript(() => { window.chronoSeFrames = true; });
+  }
   await page.goto(url, { waitUntil: "domcontentloaded" });
   try {
     await page.waitForFunction(() => window.chronoTest && !document.querySelector("#sp-play").disabled, null, { timeout: 120000 });
@@ -80,6 +91,7 @@ try {
     console.error((await page.locator("body").innerText()).slice(-1800));
     throw error;
   }
+  if (pilot) assert.equal(pilotAssets.size, 3, "Expected pilot atlas, palette and JSON");
   assert.deepEqual([...errors], []);
 } finally {
   server.kill();
@@ -153,6 +165,36 @@ async function smoke() {
   await W.world3d.whenReady();
   check(W.slots.includes(CHRONO_PAW) && W.slots.includes(CHRONO_MOON), "Actual expedition skill slots");
   const game = W, player = game.player;
+  if (window.chronoSeFrames) {
+    // Wait for the map and the player to be visible before freezing combat.
+    game.state = "playing";
+    for (const skill of game.weapons) skill.timer = 30;
+    game.advance(1/60);
+    game.advance(1/60);
+    W.renderWorld();
+    Es.render();
+    const sprite = player.sprite;
+    sprite.setSheets(bare);
+    sprite.dir = 7;
+    for (const key of ["idle", "walk", "attack", "cast"]) {
+      const action = bare.body.actions[key];
+      check(action.dirs[7].length === {idle:3, walk:8, attack:5, cast:6}[key], key + " count");
+      sprite.play(key, true, true);
+      for (const [frame, [id]] of action.dirs[7].entries()) {
+        // Idle normally selects by head direction. Show each pose for review.
+        sprite.headDir = key === "idle" ? frame : 0;
+        sprite.time = (frame + 0.01) * action.delay;
+        sprite.refresh();
+        const tex = sprite.sprites.get("body").texture;
+        check(tex === bare.body.textures[id], key + " frame " + frame);
+        check(Math.abs((1 - tex.defaultAnchor.y) * tex.height - 4) < .01, key + " baseline");
+        W.renderWorld();
+        Es.render();
+        if (window.captureChrono) await window.captureChrono("se-" + key + "-" + frame);
+      }
+    }
+    return "Verified SE pilot textures and foot anchors";
+  }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {
     chrono_paw: ["dmg","cd","reach"], chrono_sweep: ["dmg","cd","area"],
