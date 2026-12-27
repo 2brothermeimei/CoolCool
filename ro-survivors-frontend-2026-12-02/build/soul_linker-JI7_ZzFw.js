@@ -5684,7 +5684,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
   const hideShield = equip.hideShield === true || look.hideShield === true || bodyJob.endsWith("_peco");
   return {
     bodyJob,gender,body,head,weapon:weaponSheet,shield:shieldSheet,hideShield,cart:cartSheet,falcon:falconSheet,
-    weaponType:weapon?af(weapon):undefined,headgear:headgear.filter(Boolean),
+    weaponType:weapon?af(weapon):undefined,headgear:headgear.filter(Boolean),headLow:headgear[0],headTopId:equip.headTop,
   };
 }
 const cV=new Set([2,3,4,5]),uV=[[0,-16],[20,-10],[28,0],[20,10],[0,16],[-20,10],[-28,0],[-20,-10]],mV=new Set([3,4,5]);function Pd(t,e,a,o,s,n=!1){if(t.custom)return t.custom.pose(e,a,o,performance.now());o=Math.max(0,Math.floor(o));const r=e==="idle"||e==="sit",i=t.body.action(e),l=i.dirs[a%i.dirs.length],d=r?Math.min(s,l.length-1):o%l.length,[c,u,m]=l[d],h=(x,y)=>{const M=x.actions[e]??x.actions.idle;if(!M)return null;const w=M.dirs[a%M.dirs.length];if(!(w!=null&&w.length))return null;const C=r?Math.min(y?s:d,w.length-1):o%w.length,[E,A,S]=w[C];return y?{frame:E,x:u-A,y:m-S}:{frame:E,x:0,y:0}},p=[],f=(x,y,M)=>{if(!y)return;const w=h(y,M);w&&w.frame>=0&&p.push({role:x,sheet:y,...w})},v=a%8;let g=null;if(t.cart){const x=t.cart.action("walk").dirs[n?(v+4)%8:v],[y]=x[e==="walk"?o%x.length:0];if(y>=0){const[M,w]=uV[v],C=mV.has(v)!==n,E=n?-1.5:1;g={role:C?"cartFront":"cartBack",sheet:t.cart,frame:y,x:M*E,y:w*E}}}(g==null?void 0:g.role)==="cartBack"&&p.push(g),t.falcon&&falconRole$(v)==="falconBack"&&f("falconBack",t.falcon,!0);
