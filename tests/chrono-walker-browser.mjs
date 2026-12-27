@@ -175,25 +175,43 @@ async function smoke() {
     Es.render();
     const sprite = player.sprite;
     sprite.setSheets(bare);
-    sprite.dir = 7;
-    for (const key of ["idle", "walk", "attack", "cast"]) {
+    const directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"];
+    const unique = new Set();
+    let checked = 0;
+    for (const key of ["walk", "idle", "attack", "cast"]) {
       const action = bare.body.actions[key];
-      check(action.dirs[7].length === {idle:3, walk:8, attack:5, cast:6}[key], key + " count");
-      sprite.play(key, true, true);
-      for (const [frame, [id]] of action.dirs[7].entries()) {
-        // Idle normally selects by head direction. Show each pose for review.
-        sprite.headDir = key === "idle" ? frame : 0;
-        sprite.time = (frame + 0.01) * action.delay;
-        sprite.refresh();
-        const tex = sprite.sprites.get("body").texture;
-        check(tex === bare.body.textures[id], key + " frame " + frame);
-        check(Math.abs((1 - tex.defaultAnchor.y) * tex.height - 4) < .01, key + " baseline");
-        W.renderWorld();
-        Es.render();
-        if (window.captureChrono) await window.captureChrono("se-" + key + "-" + frame);
+      const fullHeight = key === "idle" || key === "walk";
+      for (const [dir, label] of directions.entries()) {
+        sprite.dir = dir;
+        sprite.speed = 1;
+        const seq = action.dirs[dir];
+        check(seq.length === {idle:3, walk:8, attack:5, cast:6}[key], key + " count");
+        sprite.play(key, true, true);
+        sprite.time = action.delay * 0.01;
+        for (const [frame, [id]] of seq.entries()) {
+          // Idle uses head direction. Other actions advance on the sprite's clock.
+          sprite.headDir = key === "idle" ? frame : 0;
+          sprite.refresh();
+          const tex = sprite.sprites.get("body").texture;
+          const tag = label + "-" + key + "-" + frame;
+          check(tex === bare.body.textures[id], tag + " texture");
+          check(Math.abs((1 - tex.defaultAnchor.y) * tex.height - 4) < .01, tag + " baseline");
+          unique.add(id);
+          if (fullHeight) check(Math.abs(tex.height - 74) <= 1, tag + " height");
+          W.renderWorld();
+          Es.render();
+          if (window.captureChrono) await window.captureChrono(tag);
+          checked++;
+          sprite.update(action.delay);
+        }
+        if (key === "walk") {
+          check(sprite.sprites.get("body").texture === bare.body.textures[seq[0][0]],
+            label + " walk did not loop back to frame one");
+        }
       }
     }
-    return "Verified SE pilot textures and foot anchors";
+    check(checked === 176 && unique.size === 132, "Unexpected number of preview frames");
+    return "Verified 132 poses in 176 slots, foot anchors and all 8 walk loops";
   }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {

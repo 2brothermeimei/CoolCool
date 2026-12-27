@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local first-job bare SE pilot. Never overwrite the live EA assets."""
+"""Build a local first-job bare animation preview. Never overwrite the live EA assets."""
 import json
 from pathlib import Path
 
@@ -12,24 +12,41 @@ ASSETS = ROOT / "ro-survivors-frontend-2026-12-02/assets"
 SRC = ROOT / "sprite-src/chrono_walker/1/bare"
 OUT = ROOT / "docs/chrono-walker-se"
 BODY = "body_chrono_walker_1_m"
-# Hip centres from the artwork, relative to each source cell, not the trim box.
-# The one-row original uses 648 source pixels per standing body vs 390 on
-# the two-row sheets. Calibrate the *whole strip* before sampling at 74/390.
+# One calibration for each entire original strip. Never resize individual
+# poses to a new height. Centres are measured from the cell, excluding tails.
+DIRECTIONS = ("s", "sw", "w", "nw", "n", "ne", "e", "se")
 STRIPS = {
-    "idle": (3, 1, 648, [323, 312, 312]),
-    "walk": (4, 2, 390, [244, 246, 246, 245, 244, 246, 247, 244]),
-    "attack": (4, 2, 390, [232, 224, 221, 231, 232]),
-    "cast": (4, 2, 390, [231, 235, 232, 229, 230, 230]),
+    "idle": [
+        (646, [318,296,276]), (642, [299,277,256]),
+        (675, [282,283,283]), (605, [328,296,279]),
+        (672, [300,295,291]), (625, [320,292,276]),
+        (640, [312,312,312]), (648, [323,312,312]),
+    ],
+    "walk": [
+        (386, [227]*8), (394, [231]*8),
+        (394, [228]*8), (383, [238]*8),
+        (384, [222]*8), (399, [229]*8),
+        (405, [234]*8), (390, [244,246,246,245,244,246,247,244]),
+    ],
+    "attack": [
+        (386, [239,234,222,225,240]), (383, [255,231,231,211,256]),
+        (385, [239,220,198,208,240]), (390, [232,224,221,231,232]),
+    ],
+    "cast": [
+        (381, [286,233,205,160,287,236]), (372, [265,242,249,230,246,242]),
+        (383, [235,235,219,220,237,236]), (390, [231,235,232,229,230,230]),
+    ],
 }
 
 
-def read_strip(action):
-    nx, ny, pitch, centers = STRIPS[action]
-    im = Image.open(SRC / f"{action}_se.png").convert("RGBA")
+def read_strip(action, direction, pitch, centers):
+    nx, ny = (3, 1) if action == "idle" else (4, 2)
+    name = DIRECTIONS[direction]
+    im = Image.open(SRC / f"{action}_{name}.png").convert("RGBA")
     scale = 74 / pitch
     frames = []
     for n in range(nx * ny):
-        tag = f"{action} SE {n+1}"
+        tag = f"{action} {name} {n+1}"
         y, x = divmod(n, nx)
         tile = im.crop((x*im.width//nx, y*im.height//ny,
                         (x+1)*im.width//nx, (y+1)*im.height//ny))
@@ -43,9 +60,10 @@ def read_strip(action):
         if action == "idle":
             # Keep the three poses on the same sampling grid as the paws move.
             center = centers[n]
-            if box[0] < center - 210 or box[2] > center + 210:
+            pad = 210 if name == "se" else 240
+            if box[0] < center - pad or box[2] > center + pad:
                 raise ValueError(f"{tag}: outside the idle crop")
-            box = (center - 210, box[1], center + 210, box[3])
+            box = (center - pad, box[1], center + pad, box[3])
         tile = tile.crop(box)
         size = tuple(round(dim * scale) for dim in tile.size)
         pixels = np.array(tile.resize(size, Image.Resampling.LANCZOS))
@@ -74,9 +92,9 @@ def index_frame(frame, palette):
     return Image.fromarray(out)
 
 
-def decode(folder, name, action, n=0):
+def decode(folder, name, action, n=0, direction=7):
     sheet = json.loads((folder / f"{name}.json").read_text())
-    entry = sheet["actions"][action]["dirs"][7][n]
+    entry = sheet["actions"][action]["dirs"][direction][n]
     ident = entry[0] if isinstance(entry, list) else entry
     x, y, w, h, ox, oy = sheet["frames"][ident][:6]
     part = Image.open(folder / sheet["image"]).crop((x,y,x+w,y+h)).convert("RGBA")
@@ -86,7 +104,38 @@ def decode(folder, name, action, n=0):
     return part, ox, oy
 
 
+def direction_preview(action):
+    bg = "#182238"
+    count = len(STRIPS[action][0][1])
+    contact = Image.new("RGB", (44 + 80*count, 24 + 88*8), bg)
+    draw = ImageDraw.Draw(contact)
+    frames = []
+    for n in range(count):
+        draw.text((84+n*80, 12), str(n+1), "#ffd18c", anchor="mm")
+        poses = Image.new("RGB", (320,176), bg)
+        for d, label in enumerate(DIRECTIONS):
+            img, ox, oy = decode(OUT, BODY, action, n, d)
+            tile = Image.new("RGB", (80,88), bg)
+            tile.paste(img, (40-ox, 78-oy), img)
+            if n == 0:
+                draw.text((22, 68+88*d), label.upper(), "#ffd18c", anchor="mm")
+            contact.paste(tile, (44+80*n, 24+88*d))
+            poses.paste(tile, (80*(d%4), 88*(d//4)))
+        frames.append(poses)
+    contact.save(OUT/f"{action}-frames.png")
+    for zoom in (1,4):
+        clip = [img.resize((320*zoom,176*zoom), Image.Resampling.NEAREST) for img in frames]
+        timing = [100,90,90,100]*2 if action == "walk" else [100]*count
+        clip[0].save(OUT/f"{action}-8dir-{zoom}x.gif", save_all=True,
+                     append_images=clip[1:], duration=timing, loop=0)
+        if action == "idle":
+            clip[0].save(OUT/f"ready-8dir-{zoom}x.gif", save_all=True,
+                         append_images=[clip[1],clip[2],clip[1]], duration=[270,130,270,130], loop=0)
+
+
 def previews(info):
+    for key in STRIPS:
+        direction_preview(key)
     bg = "#182238"
     grid = Image.new("RGB", (8*84+90, 4*96+24), bg)
     draw = ImageDraw.Draw(grid)
@@ -137,26 +186,31 @@ def build():
     if len(data["actions"]) != 13 or palette.size != (256,1) or pal[0,3] != 0:
         raise ValueError("Unexpected EA layout")
     changed = set()
-    for action in STRIPS:
-        frames = read_strip(action)
+    for action, strips in STRIPS.items():
         seq = data["actions"][action]
-        slots = seq["dirs"][7]
-        if len(slots) != len(frames) or seq["delay"] != (95 if action=="walk" else 100):
-            raise ValueError(f"{action} SE: unexpected length or delay")
-        for n, ((index,dx,dy), (img, anchor)) in enumerate(zip(slots, frames)):
-            if index in changed or (dx,dy) != (0,-50):
-                raise ValueError(f"{action} SE {n+1}: unexpected slot")
-            rendered[index] = index_frame(img,pal),anchor
-            changed.add(index)
-        print(action, [img.height for img,_ in frames])
+        directions = range(8) if len(strips) == 8 else range(1, 8, 2)
+        for direction, (pitch, centers) in zip(directions, strips, strict=True):
+            if len(strips) == 4 and seq["dirs"][direction - 1] != seq["dirs"][direction]:
+                raise ValueError(f"{action}: shared direction pair changed at {direction}")
+            frames = read_strip(action, direction, pitch, centers)
+            slots = seq["dirs"][direction]
+            if len(slots) != len(frames) or seq["delay"] != (95 if action=="walk" else 100):
+                raise ValueError(f"{action} {direction}: unexpected length or delay")
+            for n, ((idx, dx, dy), (img, anchor)) in enumerate(zip(slots, frames)):
+                if idx in changed or (dx, dy) != (0, -50):
+                    raise ValueError(f"{action} {direction} {n+1}: unexpected slot")
+                rendered[idx] = index_frame(img, pal), anchor
+                changed.add(idx)
     for key,seq in data["actions"].items():
         if len(seq["dirs"]) != 8:
             raise ValueError(f"{key}: unexpected directions")
         for direction,entries in enumerate(seq["dirs"]):
             for n,(idx,_,_) in enumerate(entries):
-                updated = (key in STRIPS and direction == 7) or (key in ("attack","cast") and direction == 6)
+                updated = key in STRIPS
                 if not (0 <= idx < len(rendered)) or (idx in changed) != updated:
                     raise ValueError(f"{key} direction {direction} frame {n+1}: unexpected reference")
+    if len(changed) != 132:
+        raise ValueError("Expected 132 original poses")
     sheet, rects, _ = pack_sprite_atlas(rendered, share_mirrors=False)
     data["frames"] = rects
     for idx,(x,y,w,h,ox,oy) in enumerate(rects):
