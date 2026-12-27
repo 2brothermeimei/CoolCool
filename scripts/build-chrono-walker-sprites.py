@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a local first-job bare animation preview. Never overwrite the live EA assets."""
+"""Pack first-job bare and sword previews without modifying the live EA assets."""
 import json
 from pathlib import Path
 
@@ -39,10 +39,20 @@ STRIPS = {
 }
 
 
-def read_strip(action, direction, pitch, centers):
+# The sword pilot has just one source direction. East already shares the
+# southeast attack and cast in the live atlas. Never synthesize other views.
+SWORD_SE = {
+    "idle": (617, [362, 362, 362]),
+    "walk": (399, [216, 205, 193, 193, 199, 203, 195, 194]),
+    "attack": (382, [242, 205, 148, 205, 242]),
+    "cast": (398, [216, 216, 216, 216, 216, 216]),
+}
+
+
+def read_strip(action, direction, pitch, centers, source=SRC):
     nx, ny = (3, 1) if action == "idle" else (4, 2)
     name = DIRECTIONS[direction]
-    im = Image.open(SRC / f"{action}_{name}.png").convert("RGBA")
+    im = Image.open(source / f"{action}_{name}.png").convert("RGBA")
     scale = 74 / pitch
     frames = []
     for n in range(nx * ny):
@@ -60,7 +70,7 @@ def read_strip(action, direction, pitch, centers):
         if action == "idle":
             # Keep the three poses on the same sampling grid as the paws move.
             center = centers[n]
-            pad = 210 if name == "se" else 240
+            pad = 270 if source.name == "sword" else (210 if name == "se" else 240)
             if box[0] < center - pad or box[2] > center + pad:
                 raise ValueError(f"{tag}: outside the idle crop")
             box = (center - pad, box[1], center + pad, box[3])
@@ -133,66 +143,77 @@ def direction_preview(action):
                          append_images=[clip[1],clip[2],clip[1]], duration=[270,130,270,130], loop=0)
 
 
-def previews(info):
-    for key in STRIPS:
-        direction_preview(key)
+def previews(info, folder, body, sword):
+    if not sword:
+        for key in STRIPS:
+            direction_preview(key)
     bg = "#182238"
-    grid = Image.new("RGB", (8*84+90, 4*96+24), bg)
+    width, center = (108, 42) if sword else (84, 42)
+    grid = Image.new("RGB", (8*width+90, 4*96+24), bg)
     draw = ImageDraw.Draw(grid)
     for i in range(8):
-        draw.text((125+84*i, 5), str(i+1), "#fff4db")
+        draw.text((125+width*i, 5), str(i+1), "#fff4db")
     for j, action in enumerate(STRIPS):
         seq = info["actions"][action]
         draw.text((10, j*96+62), action+" SE", "#ffd18c")
         clip = []
         for i in range(len(seq["dirs"][7])):
-            part, ox, oy = decode(OUT, BODY, action, i)
-            tile = Image.new("RGB", (84,96), bg)
-            tile.paste(part, (42-ox, 84-oy), part)
-            grid.paste(tile, (90+84*i,24+96*j))
+            part, ox, oy = decode(folder, body, action, i)
+            tile = Image.new("RGB", (width,96), bg)
+            x, y = center-ox, 84-oy
+            if min(x, y, width-x-part.width, 96-y-part.height) < 0:
+                raise ValueError(f"{action} {i+1}: clipped preview")
+            tile.paste(part, (x, y), part)
+            grid.paste(tile, (90+width*i,24+96*j))
             clip.append(tile)
         # GIF delays are centiseconds. Alternate 90/100 ms to average 95.
         delay = seq["delay"]
         delays = [10*(round((i+1)*delay/10)-round(i*delay/10)) for i in range(len(clip))]
         for zoom in (1,4):
-            seq_images = [pic.resize((84*zoom,96*zoom),Image.Resampling.NEAREST) for pic in clip]
-            seq_images[0].save(OUT/f"{action}-{zoom}x.gif",save_all=True,
+            seq_images = [pic.resize((width*zoom,96*zoom),Image.Resampling.NEAREST) for pic in clip]
+            seq_images[0].save(folder/f"{action}-{zoom}x.gif",save_all=True,
                                append_images=seq_images[1:],duration=delays,loop=0)
-            if action == "idle":
+            if action == "idle" and not sword:
                 # Timing study only. Keep the normal three-frame export and game data.
                 cycle = [seq_images[i] for i in (0, 1, 2, 1)]
                 cycle[0].save(OUT/f"ready-idle-{zoom}x.gif", save_all=True,
                               append_images=cycle[1:], duration=[270, 130, 270, 130], loop=0)
-    grid.save(OUT/"frames.png")
+    grid.save(folder/"frames.png")
     comp = Image.new("RGB", (440,144), bg)
     draw = ImageDraw.Draw(comp)
     draw.line((0,109,439,109), fill="#517684")
-    for i,(folder,name,title) in enumerate([
+    for i,(asset_dir,name,title) in enumerate([
         (ASSETS/"parts","body_noah_m","Noah"),(ASSETS/"sprites","npc_lili","NPC Lili"),
-        (ASSETS/"parts",BODY,"EA Lili"),(OUT,BODY,"SE pilot")]):
-        tile, ox, _ = decode(folder,name,"idle")
+        (ASSETS/"parts",body,"EA Lili"),(folder,body,"SE pilot")]):
+        tile, ox, _ = decode(asset_dir,name,"idle")
         comp.paste(tile,(55+110*i-ox,109-tile.height),tile)
         draw.text((55+110*i,125), title, "#ffe1a9",anchor="mm")
-    comp.save(OUT/"compare.png")
+    comp.save(folder/"compare.png")
 
 
-def build():
+def build(sword=False):
     parts = ASSETS / "parts"
-    data = json.loads((parts/f"{BODY}.json").read_text())
+    source = SRC.parent/"sword" if sword else SRC
+    folder = OUT/"sword" if sword else OUT
+    body = "body_chrono_walker_1_sword_m" if sword else BODY
+    data = json.loads((parts/f"{body}.json").read_text())
     atlas = Image.open(parts/data["image"]).convert("RGBA")
     palette = Image.open(parts/data["palette"]).convert("RGBA")
     pal = np.asarray(palette)[0]
     rendered = [(atlas.crop((x,y,x+w,y+h)),(ox,oy)) for x,y,w,h,ox,oy in data["frames"]]
-    if len(data["actions"]) != 13 or palette.size != (256,1) or pal[0,3] != 0:
+    if (len(data["actions"]) != 13 + int(sword) or
+            ("chrono_moon_cast" in data["actions"]) != sword or
+            palette.size != (256,1) or pal[0,3] != 0):
         raise ValueError("Unexpected EA layout")
     changed = set()
     for action, strips in STRIPS.items():
         seq = data["actions"][action]
         directions = range(8) if len(strips) == 8 else range(1, 8, 2)
-        for direction, (pitch, centers) in zip(directions, strips, strict=True):
+        work = [(7, SWORD_SE[action])] if sword else zip(directions, strips, strict=True)
+        for direction, (pitch, centers) in work:
             if len(strips) == 4 and seq["dirs"][direction - 1] != seq["dirs"][direction]:
                 raise ValueError(f"{action}: shared direction pair changed at {direction}")
-            frames = read_strip(action, direction, pitch, centers)
+            frames = read_strip(action, direction, pitch, centers, source)
             slots = seq["dirs"][direction]
             if len(slots) != len(frames) or seq["delay"] != (95 if action=="walk" else 100):
                 raise ValueError(f"{action} {direction}: unexpected length or delay")
@@ -206,11 +227,12 @@ def build():
             raise ValueError(f"{key}: unexpected directions")
         for direction,entries in enumerate(seq["dirs"]):
             for n,(idx,_,_) in enumerate(entries):
-                updated = key in STRIPS
+                updated = key in STRIPS and (not sword or direction == 7 or
+                                             (direction == 6 and key in ("attack", "cast")))
                 if not (0 <= idx < len(rendered)) or (idx in changed) != updated:
                     raise ValueError(f"{key} direction {direction} frame {n+1}: unexpected reference")
-    if len(changed) != 132:
-        raise ValueError("Expected 132 original poses")
+    if len(changed) != (22 if sword else 132):
+        raise ValueError(f"{body}: unexpected pose count {len(changed)}")
     sheet, rects, _ = pack_sprite_atlas(rendered, share_mirrors=False)
     data["frames"] = rects
     for idx,(x,y,w,h,ox,oy) in enumerate(rects):
@@ -220,13 +242,14 @@ def build():
             a = pal[np.asarray(rendered[idx][0])[:,:,0]]
             if np.any((a[:,:,0]>200)&(a[:,:,1]<70)&(a[:,:,2]>200)):
                 raise ValueError(f"Frame {idx}: magenta residue")
-    OUT.mkdir(parents=True,exist_ok=True)
-    save_png(sheet, OUT / data["image"])
-    (OUT/data["palette"]).write_bytes((parts/data["palette"]).read_bytes())
-    (OUT/f"{BODY}.json").write_text(json.dumps(data, separators=(",",":"))+"\n")
-    previews(data)
+    folder.mkdir(parents=True,exist_ok=True)
+    save_png(sheet, folder / data["image"])
+    (folder/data["palette"]).write_bytes((parts/data["palette"]).read_bytes())
+    (folder/f"{body}.json").write_text(json.dumps(data, separators=(",",":"))+"\n")
+    previews(data, folder, body, sword)
     print(f"{sheet.size}: {len(changed)} pilot frames, {len(rects)-len(changed)} EA frames")
 
 
 if __name__ == "__main__":
     build()
+    build(sword=True)

@@ -48,10 +48,11 @@ try {
   const pilot = process.env.CHRONO_SE_PILOT;
   const pilotAssets = new Set();
   if (pilot) {
-    await page.route(/\/assets\/parts\/body_chrono_walker_1_m\.(?:pal\.)?(?:json|png)(?:\?.*)?$/, route => {
+    await page.route(/\/assets\/parts\/body_chrono_walker_1(?:_sword)?_m\.(?:pal\.)?(?:json|png)(?:\?.*)?$/, route => {
       const name = new URL(route.request().url()).pathname.split("/").pop();
       pilotAssets.add(name);
-      return route.fulfill({path: fileURLToPath(new URL("docs/chrono-walker-se/" + name, root))});
+      const dir = name.includes("_sword_") ? "sword/" : "";
+      return route.fulfill({path: fileURLToPath(new URL("docs/chrono-walker-se/" + dir + name, root))});
     });
     if (pilot === "frames") await page.addInitScript(() => { window.chronoSeFrames = true; });
   }
@@ -91,7 +92,7 @@ try {
     console.error((await page.locator("body").innerText()).slice(-1800));
     throw error;
   }
-  if (pilot) assert.equal(pilotAssets.size, 3, "Expected pilot atlas, palette and JSON");
+  if (pilot) assert.equal(pilotAssets.size, 6, "Expected both pilot atlases, palettes and JSON");
   assert.deepEqual([...errors], []);
 } finally {
   server.kill();
@@ -174,14 +175,15 @@ async function smoke() {
     W.renderWorld();
     Es.render();
     const sprite = player.sprite;
-    sprite.setSheets(bare);
     const directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"];
-    const unique = new Set();
-    let checked = 0;
-    for (const key of ["walk", "idle", "attack", "cast"]) {
-      const action = bare.body.actions[key];
+    async function verifyAction(sheets, key, unique) {
+      const swordPilot = sheets === one;
+      const action = sheets.body.actions[key];
+      let checked = 0;
       const fullHeight = key === "idle" || key === "walk";
       for (const [dir, label] of directions.entries()) {
+        // The sword pilot only replaces SE and the two shared E sequences.
+        if (swordPilot && dir !== 7 && !(dir === 6 && !fullHeight)) continue;
         sprite.dir = dir;
         sprite.speed = 1;
         const seq = action.dirs[dir];
@@ -193,8 +195,8 @@ async function smoke() {
           sprite.headDir = key === "idle" ? frame : 0;
           sprite.refresh();
           const tex = sprite.sprites.get("body").texture;
-          const tag = label + "-" + key + "-" + frame;
-          check(tex === bare.body.textures[id], tag + " texture");
+          const tag = (swordPilot ? "sword-" : "") + label + "-" + key + "-" + frame;
+          check(tex === sheets.body.textures[id], tag + " texture");
           check(Math.abs((1 - tex.defaultAnchor.y) * tex.height - 4) < .01, tag + " baseline");
           unique.add(id);
           if (fullHeight) check(Math.abs(tex.height - 74) <= 1, tag + " height");
@@ -205,13 +207,22 @@ async function smoke() {
           sprite.update(action.delay);
         }
         if (key === "walk") {
-          check(sprite.sprites.get("body").texture === bare.body.textures[seq[0][0]],
+          check(sprite.sprites.get("body").texture === sheets.body.textures[seq[0][0]],
             label + " walk did not loop back to frame one");
         }
       }
+      return checked;
     }
-    check(checked === 176 && unique.size === 132, "Unexpected number of preview frames");
-    return "Verified 132 poses in 176 slots, foot anchors and all 8 walk loops";
+    for (const [sheets, slots, poses] of [[bare, 176, 132], [one, 33, 22]]) {
+      sprite.setSheets(sheets);
+      const unique = new Set();
+      let checked = 0;
+      for (const key of ["walk", "idle", "attack", "cast"]) {
+        checked += await verifyAction(sheets, key, unique);
+      }
+      check(checked === slots && unique.size === poses, "Unexpected number of preview frames");
+    }
+    return "Verified 132 bare and 22 sword poses in 209 slots, foot anchors and 9 walk loops";
   }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {
