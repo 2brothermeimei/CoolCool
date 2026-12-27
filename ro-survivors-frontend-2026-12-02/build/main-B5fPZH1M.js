@@ -18,12 +18,12 @@ import {openPvpBuildEditor} from "../standalone-pvp-build-ui.js";
 import { mountPvpBattle } from "../standalone-pvp.js";
 import { BIOLAB_AURA } from "../standalone-biolab-aura.js";
 import { DOPPELGANGER_FRENZY, expireDoppelgangerFrenzy, activateBossFury, bossAttackRate, captureBossFury, restoreBossFury, limitFuryDamage as nativeFuryLimit, inFuryBurst } from "../standalone-boss-fury.js";
-import { TIME_STOP, startTimeStop, updateClockCast, releaseTimeStop, captureTimeStop, restoreTimeStop } from "../standalone-time-stop.js";
+import { TIME_STOP, startTimeStop, updateClockCast, releaseTimeStop, captureTimeStop, restoreTimeStop, freezeHero } from "../standalone-time-stop.js";
 import { BIOLAB_ID, BIOLAB_NAME, BIOLAB_PREREQUISITE, BIOLAB_STORY_ID, BIOLAB_TRAITS, createLabHeal, resumeBiolab, spawnBiolabPair } from "../standalone-biolab.js";
 import { ABYSS_FLOORS, ABYSS_LEVELS, ABYSS_BOSS_HIT, RAID_BLINK, abyssLevel, ABYSS_RAID_NAME, ABYSS_ID, ABYSS_NAME, ABYSS_TRAITS, ABYSS_HINT, FIRE_BREATH, DARK_BREATH, DRAGON_FEAR, HEADS, headAngles, pushProgress, abyssCardDamage, abyssMagicWard, abyssCardCounter } from "../standalone-abyss-lake.js";
 import { SPHINX_ID, SPHINX_NAME, SPHINX_TRAITS, SPHINX_HINT, SUN_RAYS, sunRayVolleys, sphinxCardDamage } from "../standalone-sphinx.js";
 import { TURTLE_ID, TURTLE_NAME, TURTLE_TRAITS, TURTLE_HINT, SHELL_SPIN, shellSpinPath, BACK_SLIDE, backSlide, WEAPON_BREAK } from "../standalone-turtle-island.js";
-import { ICE_ID, ICE_NAME, ICE_TRAITS, ICE_HINT, SNOWFLAKE, snowflakes, snowflakeBranches } from "../standalone-ice-dungeon.js";
+import { ICE_ID, ICE_NAME, ICE_TRAITS, ICE_HINT, TWIN_FISTS, QUAKE_SLAM, ICE_RIFTS, STORM_GUST, SNOWFLAKE, snowflakes, snowflakeBranches } from "../standalone-ice-dungeon.js";
 import { PRISON_ID, PRISON_NAME, PRISON_TRAITS, PRISON_HINT, KNIGHTS_ID, KNIGHTS_NAME, KNIGHTS_TRAITS, KNIGHTS_HINT, ALICE_EGG, ALICE_PET, ALIZA_EGG, ALIZA_PET, ZEALOTUS_EGG, ZEALOTUS_PET, lanceFormation, hallClearIds, hallChronicle, resumeKnightsHall, applyKnightsCardStats, prisonCardDamage, prisonCardHit, prisonCardCounter, variableCastFactor, aliceHitFactor, isMagicBurst, isFireBurst, WHIP, whipSwing, CHAINS, chainAngles, darkWaveAngles } from "../standalone-glast-heim.js";
 import { createBiolabStory } from "../standalone-biolab-story.js";
 import { CLOCK_TOWER_ID, CLOCK_TOWER_NAME, CLOCK_TOWER_TRAITS } from "../standalone-clock-tower.js";
@@ -2197,8 +2197,92 @@ function pharaohSunRays(game, boss, { aim }) {
 }
 
 // Skills of the three Ice Dungeon bosses.
+// Each half circle leaves the other side free, so change sides after the first punch.
+function titanTwinFists(game, boss, { aim, rnd }) {
+  const target = aim(), { reach, warning, interval, damage } = TWIN_FISTS, half = Math.PI / 2;
+  const { x, y } = boss, ready = turtleCast(game, boss), rate = bossAttackRate(boss);
+  const front = Ne(target.y - y, target.x - x), side = rnd() < .5 ? -half : half;
+  Ze(boss, target.x, target.y);
+  [front + side, front - side].forEach((ang, index) => game.schedule(index * interval / rate, () => {
+    if (!ready()) return;
+    ke(game, boss, { kind: "cone", x, y, ang, r: reach, half }, warning,
+      () => canPyramidMeleeHit(game, boss, game.player) && ue(game, boss, damage), () => {
+        boss.setState("attack");
+        game.addFx(Oo(x, y, ang, reach, half, 0xdff4ff, 340 / rate));
+        game.shake(.15, 3);
+        H.play("ef_bash", .5, 2);
+      });
+  }));
+  return warning / 1000 + interval + .3;
+}
+const titanLeap = Na(QUAKE_SLAM.radius, QUAKE_SLAM.warning, QUAKE_SLAM.damage, "flour");
+function titanQuakeSlam(game, boss, cast) {
+  const target = cast.aim(), { x, y } = target, { radius, warning, reach, wave, waveDamage } = QUAKE_SLAM;
+  const ready = turtleCast(game, boss), rate = bossAttackRate(boss);
+  const seconds = titanLeap(game, boss, { ...cast, aim: () => target });
+  game.schedule(warning / 1000 / rate, () => {
+    if (!ready()) return;
+    ke(game, boss, { kind: "ring", x, y, r0: radius, r: reach }, wave, () => ue(game, boss, waveDamage), () => {
+      game.addFx(Ki(x, y, reach, 0xdff4ff, 420));
+      Fe(game, "flour", x, y, reach * .8, true);
+      game.shake(.25, 5);
+      H.play("hammerfall", .5, 2);
+    });
+  });
+  return seconds + wave / 1000;
+}
+// Ice Rifts: keep walking sideways, because every rift aims anew.
+function titanIceRifts(game, boss, { aim }) {
+  const { count, reach, width, warning, interval, damage } = ICE_RIFTS;
+  const origin = { x: boss.x, y: boss.y }, ready = turtleCast(game, boss), rate = bossAttackRate(boss);
+  for (let i = 0; i < count; i++) game.schedule(i * interval / rate, () => {
+    if (!ready()) return;
+    const target = aim(), ang = Ne(target.y - origin.y, target.x - origin.x), lane = bossLane(game, origin, ang, reach, width);
+    Ze(boss, target.x, target.y);
+    ke(game, boss, lane, warning, () => ue(game, boss, damage, true), () => {
+      boss.setState("attack");
+      for (let at = 60; at < lane.len; at += 80) je(game, xt("str_freeze", lane.x + ee(ang) * at, lane.y + Q(ang) * at, .8));
+      H.play("ef_frostdiver", .4, 3);
+      game.shake(.15, 3);
+    });
+  });
+  return warning / 1000 + interval * (count - 1) + .3;
+}
 // Freezing Arrows: three icy lanes fan out and stop at the walls. One cast hits only once.
-const iceArrows = turtleFrostDiver([0, .42, -.42], 620, 62, 1100, 1.5, 1);
+const iceArrows = turtleFrostDiver([0, .42, -.42], 620, 62, 1100, 4, 1);
+// The block of ice stays on the hero until the shared time-stop clock runs out.
+function iceBlock(game, seconds) {
+  if (!freezeHero(game, seconds)) return false;
+  const { player } = game, ice = new cs(re.sheet("fx_freeze"), "a0");
+  ice.loop = true;
+  ice.scale.set(.6);
+  ice.alpha = .85;
+  player.view.addChild(ice);
+  game.addFx({ view: new be, update(ms) {
+    if (!player.dead && game.timeStopUntil > game.time) { ice.update(ms); return false; }
+    ice.destroy();
+    return true;
+  } });
+  return true;
+}
+function ktullanuxStormGust(game, boss, { aim, rnd }) {
+  const { count, radius, warning, interval, spread, damage, slow, slowSeconds, freezeHits, freezeSeconds } = STORM_GUST;
+  let hits = 0;
+  for (let i = 0; i < count; i++) game.schedule(i * interval, () => {
+    if (boss.dead) return;
+    const ang = rnd() * Math.PI * 2, far = i ? rnd() * spread : 0, target = aim();
+    const x = target.x + ee(ang) * far, y = target.y + Q(ang) * far;
+    ke(game, boss, { kind: "circle", x, y, r: radius }, warning, () => {
+      ue(game, boss, damage, true);
+      if (game.buffValue("slow") <= slow) game.addBuff("slow", slow, slowSeconds);
+      if (++hits !== freezeHits || !iceBlock(game, freezeSeconds)) return;
+      H.play("ef_frostdiver", .6, 2);
+      game.events.onAnnounce(d("Congelación (3 s)"));
+    }, () => Fe(game, "water", x, y, radius, i > 0));
+  });
+  boss.setState("attack");
+  return .9;
+}
 // Ktullanux's snowflake bursts twice, and the second one is turned half a step.
 // The arms meet at the boss, so each flake hits only once.
 function ktullanuxSnowflake(game, boss, { aim }) {
@@ -2290,22 +2374,21 @@ const Ec={
     K("Golpe sónico", 6, 230, assulterSonicBlow),
     K("Ataque de viento", 7, 230, aa(225, .6, 900, 1.7, "thunder")),
   ],
-  sasquatch: [
-    K("Zarpazo del oso", 6, 240, aa(235, .75, 900, 1.8, "slash")),
-    K("Salto del oso", 9, 560, Na(115, 1000, 1.9, "flour")),
-    K("Carga del oso", 10, 560, Qa(560, 105, 1050, 2, "flour", { streak: !0 })),
+  cave_titan: [
+    K("Puños alternos", 7, 240, titanTwinFists),
+    K("Aplastamiento glacial", 9, 560, titanQuakeSlam),
+    K("Grietas de hielo", 10, 560, titanIceRifts),
   ],
   gazeti: [
     K("Flechas congelantes", 8, 620, iceArrows),
-    K("Saeta de hielo", 6, 640, turtleColdBolt(4, 66, 900, .36, 1.4)),
-    K("Ataque de agua", 7, 230, aa(225, .75, 950, 1.8, "water")),
+    K("Saeta de hielo", 6, 640, turtleColdBolt(4, 66, 900, .36, 3)),
+    K("Ataque de agua", 7, 230, aa(225, .75, 950, 5, "water")),
   ],
   ktullanux: [
     K("Copo de nieve", 9, 560, ktullanuxSnowflake),
-    K("Tormenta de nieve", 12, 680, xmasStormGust(8, 74, 1100, .2, 240, 1.7, .55, 2)),
-    K("Aleta glacial", 6, 270, aa(275, .75, 1000, 2.1, "water")),
-    K("Buceo glacial", 8, 560, turtleFrostDiver([0], 580, 82, 1100, 1.8, 1.2)),
-    K("Guardia de hielo", 18, 700, Vt("cave_gazeti", 4)),
+    K("Tormenta de nieve", 12, 680, ktullanuxStormGust),
+    K("Aleta glacial", 6, 270, aa(275, .75, 1000, 8, "water")),
+    K("Buceo glacial", 8, 560, turtleFrostDiver([0], 580, 82, 1100, 6, 1.2)),
   ],
   turtle_general: [
     K("Caparazón giratorio", 9, 540, turtleShellSpin),
@@ -2688,10 +2771,10 @@ const Ql=.3,Tm=K("Asalto combinado",16,650,iz(170,64,150,1500,900,Ql));Tm.can=a=
   pharaoh: [K("Eclipse del desierto", 15, 650, dz(4, 240, 78, 46, 1350, .45, Ql, pyramidNativeImpact))],
   freezer: [K("Buceo glacial triple", 13, 520, turtleFrostDiver([0, .5, -.5], 520, 78, 1250, 1.6, 1.2))],
   assulter: [K("Salto atrás", 16, 700, assulterBackSlide)],
-  sasquatch: [K("Rugido del oso", 13, 260, ba(235, 1300, 2.1, "flour"))],
-  gazeti: [K("Lluvia de carámbanos", 13, 650, Za(8, 70, 1150, .2, 240, 1.7, "water"))],
+  cave_titan: [K("Rugido del titán", 13, 260, ba(235, 1300, 5, "flour"))],
+  gazeti: [K("Lluvia de carámbanos", 13, 650, Za(8, 70, 1150, .2, 240, 3, "water"))],
   // Everything around it freezes, except inside the four marked circles.
-  ktullanux: [K("Cero absoluto", 16, 600, MO(4, 90, 560, 2600, 2.6))],
+  ktullanux: [K("Cero absoluto", 16, 600, MO(4, 90, 560, 2600, 10))],
   turtle_general: [K("Romper arma", 14, 260, turtleWeaponBreak(265, .75, 1150, 1.9))],
   injustice_boss: [K("Grilletes", 15, 650, Za(6, 82, 1350, .28, 240, 1.8, "dark"))],
   lab_knight: [spinningSpearSkill("Knight's Sweep", 10, 3)],
@@ -3101,7 +3184,7 @@ advancedWard:{color:0xffeab0,text:value=>glastText(`-${ca(value)} damage taken`,
     const glastRoute = this.glastStory?.snapshotRoute();
     const marionetteLeft = Math.max(0, (this.marionetteReadyAt ?? 0) - this.time);
     const silenceLeft = Math.max(0,(this.buffs.get("silence")?.until ?? 0) - this.time);
-    const e=this.state==="levelup"?this.hand:null,t=!!e&&"chest"in e&&(!!this.openingChest||this.bankOpen),s=!!e&&"level"in e&&this.pendingLevelUps>0,n=this.openingChest&&!t?1:0,o=t?this.openingChest:null,i=this.charExp;return{v:1,savedAt:Date.now(),stage:this.stageId,...glastRoute?{glastRoute}:{},...silenceLeft?{silenceLeft}:{},...captureClockCardTimers(this),...captureXmasCardState(this),...this.stageId===CLOCK_TOWER_ID?captureTimeStop(this):{},...marionetteLeft?{marionetteLeft}:{},...this.stageId==="pyramid"?{pyramidPlayer:capturePyramidPlayer(this)}:{},...this.stageId==="pyramid"&&this.dotSeen?{pyramidDotSeen:true}:{},...this.closeAt>=0?{closeAt:this.closeAt}:{},gate:this.gate?{open:this.gate.open,crossed:this.gate.crossed}:void 0,difficulty:{...this.difficulty},time:this.time,level:this.level,exp:this.exp,expNext:this.expNext,pendingLevelUps:this.pendingLevelUps,...this.autoPick?{autoPick:1}:{},...this.skillDeityPending?{skillDeityPending:1}:{},...this.autoChest?{autoChest:1}:{},...this.autoDeity?{autoDeity:1}:{},...this.bankedChests.length?{banked:[...this.bankedChests]}:{},hp:this.hp,zeny:this.zeny+(n?this.openingCost:0),kills:this.kills,bossKills:this.bossKills,mvpsKilled:[...this.mvpsKilled],killsBy:[...this.killsBy],perks:{left:{...this.perksLeft},banished:[...this.banished],focused:[...this.focused],banishedItems:[...this.banishedItems],focusedItems:[...this.focusedItems],upBanned:[...this.upBanned].map(([r,l])=>[r,[...l]])},dmgLog:[...this.dmgLog].map(([r,l])=>[r,[...l]]),dmgSince:[...this.dmgSince],dmgMax:[...this.dmgMax],chestsOpened:this.chestsOpened-n,revivesUsed:this.revivesUsed,nextBoss:this.nextBoss,...this.stageId===BIOLAB_ID?{biolabBossCount:this.script.bosses.length,biolabMap:this.script.map}:{},...this.hostLag>0?{hostLag:this.hostLag}:{},mvpUntil:this.mvpUntil,...this.script.mvpTime?{mvpTime:this.script.mvpTime}:{},nextEliteAt:this.nextEliteAt,player:{x:this.player.x,y:this.player.y},charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp},weapons:this.weapons.map(r=>r.saveState()),slots:[...this.slots],passives:[...this.passives],passiveRank:[...this.passiveRank],runItems:[...this.runItems.slots].map(([r,l])=>[r,{...l,vals:[...l.vals]}]),runLoot:[...this.runLoot],mobLoot:this.mobLoot,runCards:[...this.runCards],runEggs:[...this.runEggs],...this.runJewels.length?{runJewels:[...this.runJewels]}:{},...this.localStageLoot&&this.script.season?{runBalls:[...this.runBalls]}:{},...this.localStageLoot&&this.rareId?{festivalRare:{at:this.script.bosses.find(b=>b.id===this.rareId).t,position:this.rareAt}}:{},disc:[this.discSum,this.discKills],...this.dropCap?{drops:{cap:this.dropCap,by:[...this.dropsBy],cards:this.mysteryCards,boss:[...this.bossDrops],...this.dropSeed!==null?{seed:this.dropSeed,idx:[...this.dropsIdx]}:{}}}:{},bosses:this.bosses.filter(r=>!r.dead).map(r=>({id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...captureBossFury(this,r),...this.stageId==="pyramid"?{combat:capturePyramidCombat(this,r,pyramidStateAdapters)}:{}})),...this.stageId==="pyramid"&&this.t3?{pyramidModifiers:capturePyramidModifiers(this,pyramidStateAdapters)}:{},...t||s?{hand:e}:{},pickups:this.pickups.flatMap(r=>{
+    const e=this.state==="levelup"?this.hand:null,t=!!e&&"chest"in e&&(!!this.openingChest||this.bankOpen),s=!!e&&"level"in e&&this.pendingLevelUps>0,n=this.openingChest&&!t?1:0,o=t?this.openingChest:null,i=this.charExp;return{v:1,savedAt:Date.now(),stage:this.stageId,...glastRoute?{glastRoute}:{},...silenceLeft?{silenceLeft}:{},...captureClockCardTimers(this),...captureXmasCardState(this),...this.stageId===CLOCK_TOWER_ID||this.stageId===ICE_ID?captureTimeStop(this):{},...marionetteLeft?{marionetteLeft}:{},...this.stageId==="pyramid"?{pyramidPlayer:capturePyramidPlayer(this)}:{},...this.stageId==="pyramid"&&this.dotSeen?{pyramidDotSeen:true}:{},...this.closeAt>=0?{closeAt:this.closeAt}:{},gate:this.gate?{open:this.gate.open,crossed:this.gate.crossed}:void 0,difficulty:{...this.difficulty},time:this.time,level:this.level,exp:this.exp,expNext:this.expNext,pendingLevelUps:this.pendingLevelUps,...this.autoPick?{autoPick:1}:{},...this.skillDeityPending?{skillDeityPending:1}:{},...this.autoChest?{autoChest:1}:{},...this.autoDeity?{autoDeity:1}:{},...this.bankedChests.length?{banked:[...this.bankedChests]}:{},hp:this.hp,zeny:this.zeny+(n?this.openingCost:0),kills:this.kills,bossKills:this.bossKills,mvpsKilled:[...this.mvpsKilled],killsBy:[...this.killsBy],perks:{left:{...this.perksLeft},banished:[...this.banished],focused:[...this.focused],banishedItems:[...this.banishedItems],focusedItems:[...this.focusedItems],upBanned:[...this.upBanned].map(([r,l])=>[r,[...l]])},dmgLog:[...this.dmgLog].map(([r,l])=>[r,[...l]]),dmgSince:[...this.dmgSince],dmgMax:[...this.dmgMax],chestsOpened:this.chestsOpened-n,revivesUsed:this.revivesUsed,nextBoss:this.nextBoss,...this.stageId===BIOLAB_ID?{biolabBossCount:this.script.bosses.length,biolabMap:this.script.map}:{},...this.hostLag>0?{hostLag:this.hostLag}:{},mvpUntil:this.mvpUntil,...this.script.mvpTime?{mvpTime:this.script.mvpTime}:{},nextEliteAt:this.nextEliteAt,player:{x:this.player.x,y:this.player.y},charExp:{base:i.base,job:i.job,level:i.level,exp:i.exp},weapons:this.weapons.map(r=>r.saveState()),slots:[...this.slots],passives:[...this.passives],passiveRank:[...this.passiveRank],runItems:[...this.runItems.slots].map(([r,l])=>[r,{...l,vals:[...l.vals]}]),runLoot:[...this.runLoot],mobLoot:this.mobLoot,runCards:[...this.runCards],runEggs:[...this.runEggs],...this.runJewels.length?{runJewels:[...this.runJewels]}:{},...this.localStageLoot&&this.script.season?{runBalls:[...this.runBalls]}:{},...this.localStageLoot&&this.rareId?{festivalRare:{at:this.script.bosses.find(b=>b.id===this.rareId).t,position:this.rareAt}}:{},disc:[this.discSum,this.discKills],...this.dropCap?{drops:{cap:this.dropCap,by:[...this.dropsBy],cards:this.mysteryCards,boss:[...this.bossDrops],...this.dropSeed!==null?{seed:this.dropSeed,idx:[...this.dropsIdx]}:{}}}:{},bosses:this.bosses.filter(r=>!r.dead).map(r=>({id:r.def.id,hp:r.hp,maxHp:r.maxHp,x:r.x,y:r.y,...captureBossFury(this,r),...this.stageId==="pyramid"?{combat:capturePyramidCombat(this,r,pyramidStateAdapters)}:{}})),...this.stageId==="pyramid"&&this.t3?{pyramidModifiers:capturePyramidModifiers(this,pyramidStateAdapters)}:{},...t||s?{hand:e}:{},pickups:this.pickups.flatMap(r=>{
     if(r.dead||r===o)return [];
     const resource=capturePyramidResource(this,r);if(resource)return [resource];
     const jewel=this.localStageLoot&&r.kind==="drop"&&r.value===2?r.jewel:null;
@@ -3149,6 +3232,7 @@ advancedWard:{color:0xffeab0,text:value=>glastText(`-${ca(value)} damage taken`,
   }
   for(const i of e.bosses){const r=stageEnemyDefinition(this.script,i.id);if(!r)continue;const [bossX,bossY]=this.walk?(this.walk.nearestReachable(i.x,i.y)??this.walk.nearestWalkable(i.x,i.y)):[i.x,i.y];const l=new um(r,bossX,bossY,1,!1,this.enemyCollisions?.positionInitializer);l.damage=stageEnemyDamage(this,l),l.maxHp=i.maxHp,l.hp=i.hp,this.enemies.push(l),this.entityLayer.addChild(l.view),this.bossBrains.set(l,this.bossBrain(l)),resumeBossFury(this,l,i),restorePyramidCombat(this,l,i.combat,pyramidStateAdapters),this.bosses.push(l)}this.bosses.length&&(this.events.onBosses(this.bosses),this.bosses.some(i=>i.def.boss==="mvp")&&H.music("boss"));
   if (this.stageId === CLOCK_TOWER_ID) restoreTimeStop(this,e.timeStop,bossAttackRate);
+  if (this.stageId === ICE_ID && e.timeStop?.left > 0) iceBlock(this,Math.min(STORM_GUST.freezeSeconds,e.timeStop.left));
   restorePyramidModifiers(this,e,pyramidStateAdapters);
   restoreStageVictory(this,e);
   for(const i of e.pickups){
@@ -3193,7 +3277,7 @@ tick(e){var t;hm(this.runCtx);const pyramidX=this.player.x,pyramidY=this.player.
     const n=this.player.dead,o=n&&!this.coop&&!this.guildWar;if(o?this.state==="paused":this.state==="over"||this.state==="paused"||this.state==="levelup"&&!this.livePicks||this.state==="reveal"||this.state==="partywait"){this.state==="over"&&this.player.update(e,0,0);return}
     if (this.glastStory?.checkVictory()) return;
     if(o&&this.state!=="over"&&(this.deathTimer-=e,this.deathTimer<=0&&(this.state="over",this.events.onGameOver(!1))),o||(this.time+=e),this.incenseNote!==null&&this.time>=B8&&(this.events.onLoot(d("{name} ha usado incienso.",{name:this.incenseNote})),(L=this.coop)==null||L.incenseUsed(),this.incenseNote=null),this.trapShotAt>=0&&this.time>=this.trapShotAt&&(this.trapShotAt=-1,this.world3d?this.world3d.requestShot(d6):u6()),this.trapAt>=0&&this.time>=this.trapAt&&(this.trapAt=-2,!this.player.dead)){this.revivesUsed=this.stats.revives,this.hp=0,this.player.die(),this.deathTimer=1.4,H.play("player_clothes",.6);const A=xt("str_devil",this.player.x,this.player.y);A&&this.addFx(A)}this.ticks++,this.deterministic&&this.ticks%$1===0&&this.checks.push(this.stateHash());const i=this.scheduled,r=this.dueNow;let l=0;for(let A=0;A<i.length;A++){const _=i[A];_.t-=e,_.t<=0?r.push(_.fn):i[l++]=_}i.length=l;for(let A=0;A<r.length;A++)r[A]();r.length=0;
-    if (this.timeStopUntil && releaseTimeStop(this)) Fe(this,"dust",this.player.x,this.player.y,48,true);
+    if (this.timeStopUntil && releaseTimeStop(this)) Fe(this,this.stageId === ICE_ID ? "water" : "dust",this.player.x,this.player.y,48,true);
     const timeStopped = this.timeStopUntil > this.time;
     let c=0,u=0;(this.keys.has("a")||this.keys.has("arrowleft"))&&(c-=1),(this.keys.has("d")||this.keys.has("arrowright"))&&(c+=1),(this.keys.has("w")||this.keys.has("arrowup"))&&(u-=1),(this.keys.has("s")||this.keys.has("arrowdown"))&&(u+=1);const h=ye(c,u),m=this.touchMove.x||this.touchMove.y?this.touchMove:_t.move,f=ye(m.x,m.y);if(h>0)[c,u]=Gm(c/h,u/h);else if(f>0){const A=Math.min(1,f*1.3)/f;[c,u]=Gm(m.x*A,m.y*A)}if(n||timeStopped)c=0,u=0,this.movePath=null;else if(h>0||f>0)this.movePath=null;else if(this.movePath){const A=this.player;let _=this.movePath[0];for(;_&&ye(_.x-A.x,_.y-A.y)<6;)this.movePath.shift(),_=this.movePath[0];if(!_)this.movePath=null;else{const F=ye(_.x-A.x,_.y-A.y);c=(_.x-A.x)/F,u=(_.y-A.y)/F}}if(this.deterministic){const A=this.moveTicks++*2;if(this.replayMoves)c=(this.replayMoves[A]??0)/_l,u=(this.replayMoves[A+1]??0)/_l;else{const _=Math.round(c*_l),F=Math.round(u*_l);this.moves.push(_,F),c=_/_l,u=F/_l}}[c,u]=xmasIceStep(this,c,u,e);xmasBlindStep(this)&&this.events.onAnnounce(d("¡Vuelves a ver!"));const g=this.classDef.speed*pm*this.stats.speedMult*(1+this.buffValue("speed"))*(this.punkUntil>this.time?1+(this.stats.ext.punkSpeed??0):1)*(1-this.buffValue("slow"))*(this.hiddenUntil>this.time&&this.buffValue("advancedChase")<=0?1.3:1),y=this.player,moveDistance=timeStopped?0:pyramidMoveDistance(this,y.x,y.y,g*e),p=vo(y.x+c*moveDistance,this.bounds.x0,this.bounds.x1),b=vo(y.y+u*moveDistance,this.bounds.y0,this.bounds.y1);[y.x,y.y]=this.walk?(usesSweptMovement(this)?this.walk.resolveSwept(y.x,y.y,p,b):this.walk.resolve(y.x,y.y,p,b)):[p,b];const v=(T=this.walk)==null?void 0:T.warpAt(y.x,y.y);v&&([y.x,y.y]=v,this.movePath=null,H.play("ef_portal",.6,2),this.gate&&this.walk.lastWarp===this.gate.down&&this.crossGate()),(q=this.walk)==null||updatePyramidPartyFlow(this)||q.updateFlow(y.x,y.y),(j=this.gate)!=null&&j.crossed&&this.gate.open&&this.leaveUpperFloor(),this.warpSwirls(),!timeStopped&&y.update(e,c,u),(N=this.pet)==null||N.update(e,y.x,y.y,this.walk?(A,_,F,V)=>this.walk.resolve(A,_,F,V):void 0);
     this.stillTime=y.moving?0:this.stillTime+e;const x=!!((D=this.yggdrasil)!=null&&D.circle.contains(this.player.x,this.player.y)),k=(this.stats.regen+this.buffValue("regen")+(this.stillTime>.5?this.stats.regenStill:this.stats.regenMoving))*(x?2:1);if(k>0&&!n&&this.trickleHeal(k*e),(this.regen5Left-=e)<=0&&(this.regen5Left=mM,this.stats.regen5>0&&!n&&this.healPlayer(this.stats.regen5)),this.flushHeal(e),y.sprite.alpha=this.hiddenUntil>this.time?.4:1,(R=this.atmosphere)==null||R.update(e,this.app.screen.width,this.app.screen.height,this.player.x,this.player.y),(B=this.gloom)==null||B.update(e,this.app.screen.width,this.app.screen.height,y.x,y.y),this.updateMapFires(),this.ambient.update(e,y.x,y.y,(A,_)=>this.world3d.project(A,_).x,this.app.screen.width),this.mapEffects.update(e,y.x,y.y,A=>this.addFx(A)),this.rebuildGrid(),!((U=this.loadout)!=null&&U.missingWeapon)&&!n)this.updateRunWeapons(e);if(!n&&!timeStopped)for(const A of ns.tick)A(this,e);this.time>=this.nextEnvCheck&&(this.nextEnvCheck=this.time+US,xy(this)),this.endless?n||this.endless.update(e):(z=this.coop)!=null&&z.replica||this.spawn(e);

@@ -84,8 +84,8 @@ test("levels 90-95, one step above Turtle Island, with names and gear for every 
   step(mvp.hp / general.hp, 1.25);
   step(mvp.damage / general.damage, 1.14);
   assert.ok(stage.mobExp > TURTLE_STAGE.mobExp);
-  assert.deepEqual(monsters.map(m => m.level), [90, 91, 92, 92, 93, 94, 95]);
-  assert.deepEqual(stage.bosses, [{ t: 180, id: "sasquatch" }, { t: 360, id: "gazeti" }, { t: 540, id: "ktullanux" }]);
+  assert.deepEqual(monsters.map(m => m.level), [90, 92, 94, 94, 94, 94, 95]);
+  assert.deepEqual(stage.bosses, [{ t: 180, id: "cave_titan" }, { t: 360, id: "gazeti" }, { t: 540, id: "ktullanux" }]);
   assert.deepEqual(stage.bosses.map(b => b.id), monsters.filter(m => m.boss).map(m => m.id));
   assert.equal(stage.bosses.at(-1).t + stage.mvpTime, stage.runLength);
   assert.deepEqual(new Set(stage.waves.flatMap(w => w.pool)), new Set(monsters.filter(m => !m.boss).map(m => m.id)));

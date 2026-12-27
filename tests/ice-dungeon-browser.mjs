@@ -37,7 +37,7 @@ try {
       .replace("o&&ge()<u&&", "o&&(window.ice.cardRoll??ge())<u&&")
  + `
       window.ice = {
-        SNOWFLAKE, jt, sK, Ca, An, Zt, wn, Wl, vb, Lh, ig, yg, jr, we, S1, close: ve,
+        SNOWFLAKE, TWIN_FISTS, QUAKE_SLAM, jt, sK, Ca, An, Zt, wn, Wl, vb, Lh, ig, yg, jr, we, S1, close: ve,
         We, Ff, EG, st, io, II, OI, YG, PARTY_STAGES, qi, Ae, d, cl, Ec, hide: () => Gt.hide(), world: () => W,
         async enter(save) {
           await Zi(st("tomb"), save, { ...An, bank: 1, bossUp: 1 }, ICE_ID);
@@ -79,7 +79,7 @@ try {
   assert.equal(menu.previous, "tur_dun01");
   assert.equal(menu.name, "冰之洞窟");
   assert.equal(menu.party, true);
-  for (const text of ["T4 · Lv 90–95", "冰封大廳", "烏龜將軍", "730", "水晶龍", "雪熊", "蓋俄斯提", "雪花"]) {
+  for (const text of ["T4 · Lv 90–95", "冰封大廳", "烏龜將軍", "730", "水晶龍", "冰巨人", "蓋俄斯提", "雪花"]) {
     assert.ok(menu.detail.includes(text), text + " in " + menu.detail);
   }
   await page.waitForFunction(() => document.querySelectorAll("#stg-detail .stg-boss-face img").length === 3);
@@ -182,14 +182,14 @@ try {
     }
     return { monsters: [...seen].sort(), bosses, deadline: w.mvpUntil };
   });
-  assert.deepEqual(run.monsters, ["cave_gazeti", "cave_snowier", "cave_titan", "siroma"]);
-  assert.deepEqual(run.bosses, ["sasquatch", "gazeti", "ktullanux"]);
+  assert.deepEqual(run.monsters, ["cave_gazeti", "cave_snowier", "sasquatch", "siroma"]);
+  assert.deepEqual(run.bosses, ["cave_titan", "gazeti", "ktullanux"]);
   assert.ok(Math.abs(run.deadline - 720) < .1);
 
   const skills = await page.evaluate(() => {
     const t = window.ice, w = t.world(), boss = w.bosses[0], player = w.player;
     const names = w.bossBrains.get(boss).skills.map(skill => t.d(skill.name));
-    const tables = { ktullanux: w.bossBrains.get(boss).skills, gazeti: [...t.Ec.gazeti, ...t.S1.gazeti], sasquatch: [...t.Ec.sasquatch, ...t.S1.sasquatch] };
+    const tables = { ktullanux: w.bossBrains.get(boss).skills, gazeti: [...t.Ec.gazeti, ...t.S1.gazeti], cave_titan: [...t.Ec.cave_titan, ...t.S1.cave_titan] };
     // Leave only Ktullanux and the hero, and cast by hand.
     w.bossBrains.delete(boss);
     boss.speedMult = 0;
@@ -204,13 +204,13 @@ try {
     // `spot` places the hero, or says where it stands at each moment; the skill always aims at `target`.
     function cast(name, { who = "ktullanux", target = [0, -150], spot = target, from = middle, roll = () => .5, stop } = {}) {
       for (let i = 0; i < 80; i++) w.tick(.05);
-      hits.length = summoned.length = 0;
+      hits.length = 0;
       w.buffs.clear();
       [boss.x, boss.y] = [from.x, from.y];
       const at = ([x, y]) => ({ x: from.x + x, y: from.y + y });
       const skill = tables[who].find(skill => t.d(skill.name) === name);
       if (!skill) throw Error("Missing skill " + name);
-      const seconds = skill.run(w, boss, { aim: () => at(target), rnd: roll });
+      const seconds = skill.run(w, boss, { aim: () => at(typeof target === "function" ? target() : target), rnd: roll });
       cast.inside = true;
       cast.slow = 0;
       for (let time = 0; time < (stop ?? seconds + 1.2); time += .05) {
@@ -252,44 +252,75 @@ try {
       arrowsSide: probe("冰凍箭", { who: "gazeti", ...side }),
       bolt: probe("冰箭術", { who: "gazeti" }), boltAway: probe("冰箭術", { who: "gazeti", ...side }),
       icicles: probe("冰柱雨", { who: "gazeti" }), iciclesFar: probe("冰柱雨", { who: "gazeti", ...far }),
-      claw: probe("熊爪橫掃", { who: "sasquatch" }), clawBehind: probe("熊爪橫掃", { who: "sasquatch", spot: [0, 150] }),
-      leap: probe("雪熊飛撲", { who: "sasquatch" }), leapAway: probe("雪熊飛撲", { who: "sasquatch", ...side }),
-      charge: probe("雪熊衝撞", { who: "sasquatch" }), chargeSide: probe("雪熊衝撞", { who: "sasquatch", ...side }),
-      roar: probe("雪熊怒吼", { who: "sasquatch" }), roarFar: probe("雪熊怒吼", { who: "sasquatch", ...far }),
+      // With this roll the titan, facing north, strikes the east first and then the west.
+      claw: probe("左右重拳", { who: "cave_titan", spot: [90, 0] }), clawWest: probe("左右重拳", { who: "cave_titan", spot: [-90, 0] }),
+      clawStep: probe("左右重拳", { who: "cave_titan", spot: time => [time < t.TWIN_FISTS.warning / 1000 / result.rate + .12 ? -60 : 60, 0] }),
+      clawFar: probe("左右重拳", { who: "cave_titan", spot: [0, 290] }),
+      // The landing hits its target, the wave everyone around it, and stepping back in avoids both.
+      leap: probe("震地砸擊", { who: "cave_titan" }), wave: probe("震地砸擊", { who: "cave_titan", spot: [180, -150] }),
+      leapStep: probe("震地砸擊", { who: "cave_titan", spot: time => [time < t.QUAKE_SLAM.warning / 1000 / result.rate + .12 ? 150 : 80, -150] }),
+      leapFar: probe("震地砸擊", { who: "cave_titan", spot: [0, 160] }),
+      rifts: probe("冰刺地裂", { who: "cave_titan" }), riftsSide: probe("冰刺地裂", { who: "cave_titan", ...side }),
+      roar: probe("巨人怒吼", { who: "cave_titan" }), roarFar: probe("巨人怒吼", { who: "cave_titan", ...far }),
     });
-    // The charge stops at the cliff.
-    cast("雪熊衝撞", { who: "sasquatch", from: { x: 66 * 32 + 16, y: 24 * 32 + 16 }, spot: [150, 60] });
-    result.chargeInside = cast.inside;
-    cast("寒冰衛隊");
-    result.guards = [...summoned];
+    // Standing still under one Storm Gust freezes the hero at the third hit; two hits do not.
+    result.gustTwice = cast("暴風雪", { roll: () => 0, spot: time => time < 1.4 ? [0, -150] : [0, 420] }).length;
+    result.free = !(w.timeStopUntil > w.time);
+    result.gustStill = cast("暴風雪", { roll: () => 0, stop: 2.8 }).length;
+    const from = [player.x, player.y], left = w.timeStopUntil - w.time;
+    w.keys.add("d");
+    w.tick(.05);
+    result.frozen = { left, still: player.x === from[0] && player.y === from[1], armed: w.weapons.some(weapon => w.canUseRunWeapon(weapon)),
+      tint: player.sprite.tint, gray: !!player.sprite.timeStopped, saved: (t.frozenSave = JSON.parse(JSON.stringify(w.snapshot()))).timeStop.left };
+    for (let i = 0; i < 60; i++) w.tick(.05);
+    result.thawed = { moved: player.x !== from[0], armed: w.weapons.every(weapon => w.canUseRunWeapon(weapon)), tint: player.sprite.tint };
+    w.keys.delete("d");
+    // Every rift aims anew: only the first one runs north.
+    const aims = [[0, -150], [150, 0], [-150, 0]];
+    result.riftsAim = cast("冰刺地裂", { who: "cave_titan", spot: [0, -150], target: () => aims.shift() });
+    result.summoned = summoned;
     t.restore = () => { w.hurtPlayer = hurt; w.spawnEnemy = spawnEnemy; };
     return result;
   });
   console.log("skills", JSON.stringify(skills));
-  assert.deepEqual(skills.names, ["冰晶雪花", "暴風雪", "冰霜橫掃", "冰凍術", "寒冰衛隊", "絕對零度"]);
+  assert.deepEqual(skills.names, ["冰晶雪花", "暴風雪", "冰霜橫掃", "冰凍術", "絕對零度"]);
   // Each flake hits once: the first on its arms, the second in the gaps.
-  assert.deepEqual(skills.arm, [[2.4, true]]);
+  assert.deepEqual(skills.arm, [[7, true]]);
   assert.equal(skills.slow, .85);
-  assert.deepEqual(skills.gap, [[2.4, true]]);
+  assert.deepEqual(skills.gap, [[7, true]]);
   assert.deepEqual(skills.step, [], "changing gaps dodges both flakes");
-  assert.deepEqual(skills.centre, [[2.4, true], [2.4, true]], "the arms meet at the boss, and still hit once per flake");
+  assert.deepEqual(skills.centre, [[7, true], [7, true]], "the arms meet at the boss, and still hit once per flake");
   assert.deepEqual(skills.edge, Array(4).fill(true));
-  for (const name of ["gust", "sweep", "diver", "zero", "arrows", "arrowsFan", "bolt", "icicles", "claw", "leap", "charge", "roar"]) {
+  for (const name of ["gust", "sweep", "diver", "zero", "arrows", "arrowsFan", "bolt", "icicles", "claw", "clawWest", "leap", "wave", "rifts", "roar"]) {
     assert.ok(skills[name][0].length > 0, name + " hits");
   }
-  for (const name of ["gustFar", "sweepBehind", "diverSide", "zeroOut", "zeroSafe", "arrowsSide", "boltAway", "iciclesFar", "clawBehind", "leapAway", "chargeSide", "roarFar"]) {
+  for (const name of ["gustFar", "sweepBehind", "diverSide", "zeroOut", "zeroSafe", "arrowsSide", "boltAway", "iciclesFar", "clawStep", "clawFar", "leapStep", "leapFar", "riftsSide", "roarFar"]) {
     assert.deepEqual(skills[name], [[], false], name + " can be avoided");
   }
+  for (const name of ["claw", "clawWest"]) assert.deepEqual(skills[name][0], [[4, false]], "each side is clawed once");
+  assert.deepEqual([skills.leap[0], skills.wave[0]], [[[4.5, false]], [[3, false]]]);
   assert.equal(skills.arrows[0].length, 1, "three arrows hit once");
   for (const name of ["gust", "diver", "arrows"]) assert.equal(skills[name][1], true, name + " slows");
-  assert.equal(skills.chargeInside, true);
-  assert.deepEqual(skills.guards, Array(4).fill("cave_gazeti"));
+  assert.deepEqual(skills.rifts[0], Array(3).fill([3.5, true]));
+  // As hard as the skills of the Turtle General, which deal 5 to 10 times its attack.
+  assert.deepEqual([skills.gust[0][0], skills.sweep[0][0], skills.diver[0][0], skills.zero[0][0]], [[4, true], [8, false], [6, true], [10, false]]);
+  assert.deepEqual([skills.roar[0][0], skills.arrows[0][0], skills.bolt[0][0], skills.icicles[0][0]], [[5, false], [4, true], [3, true], [3, true]]);
+  assert.equal(skills.gustTwice, 2);
+  assert.equal(skills.free, true, "two hits only slow");
+  assert.equal(skills.gustStill, 8);
+  assert.ok(skills.frozen.left > 1.6 && skills.frozen.left < 1.9, "the third hit freezes for three seconds, and later ones do not extend it: " + skills.frozen.left);
+  assert.deepEqual([skills.frozen.still, skills.frozen.armed, skills.frozen.tint, skills.frozen.gray], [true, false, 0x8fd4ff, false]);
+  assert.ok(Math.abs(skills.frozen.saved - (skills.frozen.left - .05)) < 1e-6, "a saved run keeps the remaining time");
+  assert.deepEqual(skills.thawed, { moved: true, armed: true, tint: 0xffffff });
+  assert.deepEqual(skills.riftsAim, [[3.5, true]], "each rift aims anew");
+  assert.deepEqual(skills.summoned, [], "no boss calls for help");
   for (const [file, name, who, stop] of [["flake-warning", "冰晶雪花", "ktullanux", 1], ["flake", "冰晶雪花", "ktullanux", 1.3], ["flake-second", "冰晶雪花", "ktullanux", 2.1],
-    ["zero", "絕對零度", "ktullanux", 2], ["gust", "暴風雪", "ktullanux", 1.5], ["arrows", "冰凍箭", "gazeti", 1]]) {
+    ["zero", "絕對零度", "ktullanux", 2], ["gust", "暴風雪", "ktullanux", 1.5], ["arrows", "冰凍箭", "gazeti", 1],
+    ["claw", "左右重拳", "cave_titan", 1.6], ["wave", "震地砸擊", "cave_titan", 1.6], ["rifts", "冰刺地裂", "cave_titan", 1.7], ["frozen", "暴風雪", "ktullanux", 2.9]]) {
     await page.evaluate(([name, who, stop]) => {
       const t = window.ice;
       t.world().state = "playing";
-      t.cast(name, { who, stop, target: [170, 100], roll: Math.random });
+      t.cast(name, { who, stop, target: [170, 100], roll: name === "暴風雪" && stop > 2 ? () => 0 : Math.random });
       t.world().state = "paused";
     }, [name, who, stop]);
     await page.screenshot({ path: output + file + ".png" });
@@ -317,8 +348,8 @@ try {
   assert.deepEqual(victory, { mvps: ["ktullanux"], cleared: true });
 
   // Cards: drop rates, art, names, sources, and the stats they change once socketed.
-  const mobs = { siroma: 4416, cave_snowier: 4415, cave_gazeti: 4418, cave_titan: 4417 };
-  const bosses = { sasquatch: 4216, gazeti: 4418, ktullanux: 4419 };
+  const mobs = { siroma: 4416, cave_snowier: 4415, cave_gazeti: 4418, sasquatch: 4216 };
+  const bosses = { cave_titan: 4417, gazeti: 4418, ktullanux: 4419 };
   const cards = await page.evaluate(async ({ mobs, bosses }) => {
     const t = window.ice;
     t.cl();
@@ -377,6 +408,21 @@ try {
   assert.equal(cards.changes[4416].int, 3);
   assert.equal(cards.changes[4216].vit, 2);
   assert.ok(cards.changes[4216].maxHp >= 60);
+  // Reloading the page does not thaw the hero.
+  const resumed = await page.evaluate(async () => {
+    const t = window.ice;
+    t.cl();
+    const w = await t.enter(t.frozenSave), p = w.player, x = p.x, left = w.timeStopUntil - w.time;
+    w.state = "playing";
+    w.keys.add("d");
+    for (let i = 0; i < 20; i++) w.tick(.05);
+    const still = p.x === x && p.sprite.tint === 0x8fd4ff;
+    for (let i = 0; i < 40; i++) w.tick(.05);
+    w.keys.delete("d");
+    return { left, still, moved: p.x !== x };
+  });
+  assert.ok(Math.abs(resumed.left - skills.frozen.saved) < .06, JSON.stringify(resumed));
+  assert.deepEqual([resumed.still, resumed.moved], [true, true]);
   assert.deepEqual(errors, []);
   console.log("Ice Dungeon browser checks passed");
 } finally {
