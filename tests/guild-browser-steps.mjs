@@ -794,6 +794,12 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     }
     guildDB.reportProgress({...battle,captures:150,kills:5,settled:true});
     await chest(a).getByText("可用戰功 755",{exact:true}).waitFor();
+    // The member can read the first receipt later, then see the next one live.
+    await click(b,"關閉");
+    const announcements=b.locator("#chat-log .chat-line.guild").filter({hasText:"公會寶箱"});
+    assert.equal(await b.locator("#chat-log").getByText(/會長 alice_hero 開啟/).count(),0);
+    await b.locator("#town-guild-chat").click();
+    await announcements.filter({hasText:"會長 alice_hero 開啟 1 箱"}).waitFor();
     await a.emulateMedia({reducedMotion:"no-preference"});
     await buy(a,10).click();
     await guild(a).getByText(/花費 250 點公會戰功開啟 10 箱/).waitFor();
@@ -805,6 +811,14 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await guild(a).locator("#guild-status").filter({hasText:/本次獲得 .*魔法鐵鏈 ×/}).waitFor();
     await verifyDraw(10);
     await a.emulateMedia({reducedMotion:"reduce"});
+    const drops=await chest(a).locator(".guild-chest-log > div").first().locator("span").allTextContents();
+    await announcements.filter({hasText:"會長 alice_hero 開啟 10 箱，獲得 "+drops.join("、")+"。"}).waitFor();
+    assert.equal(await announcements.count(),2);
+    await screen(b,"guild-chest-announcements");
+    await b.locator("#chat-tabs .general").click();
+    assert.equal(await b.locator("#chat-log").getByText(/會長 alice_hero 開啟/).count(),0);
+    await b.locator("#town-guild").click();
+    await click(b,"寶箱");
     for (const p of [a,b]) {
       await chest(p).getByText("可用戰功 505",{exact:true}).waitFor();
       await chest(p).getByText("累積戰功 780",{exact:true}).waitFor();
@@ -986,6 +1000,7 @@ export async function verifyGuilds({url,device,alice,bob,novice,newcomer,recruit
     await input(a).fill("一般草稿");
     await tab(a).click();
     assert.ok(await guild(a).isHidden());
+    assert.equal(await line(a,"公會寶箱").count(),2);
     assert.equal(await a.locator("#chat-channel").textContent(),"公會");
     assert.equal(await input(a).inputValue(),"");
     const note="只有公會可見 <b>今晚出團</b>";
