@@ -479,16 +479,30 @@ try {
   const peace = setInterval(() => { for (const p of walker.room.players.values()) p.protect = Infinity; }, 40);
   await put(a, 2240, 1200); // open floor in every direction
   await until(async () => walker.hp > 0 && !(walker.slowed?.until > Date.now()) && !(await a.state()).dead);
-  for (const [i, key] of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"].entries()) {
-    // A stun only stops skills: the last two walks happen during one.
-    if (i > 2) { walker.effects.stun = { silence: 1, from: Date.now(), until: Date.now() + 2000 }; send(JSON.stringify({ t: "hold", stun: 2, slow: 0 })); }
+  for (const key of ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "ArrowLeft"]) {
     const { x, y } = walker; await a.page.keyboard.down(key); await a.page.waitForTimeout(1300); await a.page.keyboard.up(key);
     await until(async () => { const at = await a.page.evaluate(() => { const { x, y } = window.pkTest.world().player; return { x, y }; }); return Math.hypot(at.x - walker.x, at.y - walker.y) < 3; }, 3000);
     walked += Math.hypot(walker.x - x, walker.y - y);
   }
   console.log("walked", Math.round(walked), "at", Math.round(walker.kit.pace), "a second, corrected", pulled, "times");
-  assert.equal(pulled, 0); assert.ok(walked > 400, String(walked)); walker.send = send; clearInterval(peace);
-  check("walking at full speed is never pulled back, stunned or not");
+  assert.equal(pulled, 0); assert.ok(walked > 400, String(walked)); walker.send = send;
+  check("walking at full speed is never pulled back");
+  const { x, y } = walker;
+  walker.stunnedUntil = Date.now() + 1500;
+  send(JSON.stringify({ t: "hold", stun: 1.5, slow: 0, x, y }));
+  const stunned = () => a.page.evaluate(() => !!window.pkTest.world().player.stunMark?.visible);
+  await until(stunned);
+  await a.page.keyboard.down("ArrowRight");
+  await a.page.waitForTimeout(450);
+  await a.page.keyboard.up("ArrowRight");
+  assert.deepEqual(await a.page.evaluate(() => {
+    const p = window.pkTest.world().player;
+    return [p.x, p.y, p.stunMark.visible];
+  }), [x, y, true]);
+  assert.deepEqual([walker.x, walker.y], [x, y]);
+  await until(async () => !(await stunned()));
+  clearInterval(peace);
+  check("stun pins the player and shows stars only until expiry");
 
   // --- Leaving from the pause menu, and nothing written to the save
   await a.page.keyboard.press("Escape");

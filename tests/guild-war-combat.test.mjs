@@ -6,8 +6,9 @@ import {tmpdir} from "node:os";
 import {createGuildWar} from "../server/guild-war.mjs";
 import {createWarCombat,prepareCombat,train,warSkillDamageMultiplier} from "../server/guild-war-combat.mjs";
 import {defaults} from "../server/guild-war-settings.mjs";
+import {ADVANCED_SKILL_EFFECT_EXPECTATIONS} from "./advanced-skill-effect-expectations.mjs";
 import {profiles} from "../server/guild-war-data.mjs";
-import {WAR_PROTOCOL,freshBuild,equipWeapon,warStats,CENTER,METAL_HP,WAR_MONSTERS,WAR_ACTIONS,WAR_WEAPONS,WAR_JOBS} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import {WAR_PROTOCOL,freshBuild,equipWeapon,warStats,CENTER,METAL_HP,WAR_MONSTERS,WAR_ACTIONS,WAR_WEAPONS,WAR_TALENTS,WAR_JOBS} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {advancedDamageScale,isAdvancedSkill} from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
 import {levelHand,addLevel,chestHand,addChest} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rolls.js";
 
@@ -35,6 +36,76 @@ function journal(){
   const dir=mkdtempSync(join(tmpdir(),"siege-engine-"));
   return join(dir,"match.json");
 }
+
+function advancedAttacker(g,id,seat="a"){
+  const talent=id+".mastery",{job,branch}=WAR_TALENTS[talent];
+  return g.enter(seat,job,{...freshBuild(job),skills:[id],spec:branch,
+    advancedJob:WAR_JOBS[job].advancements.f,talents:{[talent]:1}});
+}
+for(const [id,skill] of Object.entries(ADVANCED_SKILL_EFFECT_EXPECTATIONS)){
+  const seconds=skill.stun??skill.primaryStun;
+  if(!seconds)continue;
+  test(id+" uses the native stun at 30 VIT and blocks movement and actions until expiry",t=>{
+    const g=battle(t),a=advancedAttacker(g,id),b=g.enter("b"),c=g.enter("c");
+    g.time(2500);
+    a.cast(id,b);
+    const frame=g.tick(),deadline=2500+Math.round(seconds*700);
+    const victim=frame.entities.find(row=>row[0]===b.id);
+    assert.equal(victim[11],deadline);
+    assert.equal(frame.events.find(e=>e.kind==="control"&&e.to===b.id)?.stun,(deadline-2500)/1000);
+    if(skill.primaryStun){
+      assert.ok(frame.events.some(e=>e.kind==="hurt"&&e.to===c.id));
+      assert.equal(frame.entities.find(row=>row[0]===c.id)[11],undefined);
+    }
+    const move={x:victim[1]+3,y:victim[2],actions:[{skill:"atk_sword"},{skill:"endure"}]};
+    g.time(deadline-1);
+    assert.deepEqual(b.send(move).cooldowns,{});
+    assert.equal(g.tick().entities.find(row=>row[0]===b.id)[1],victim[1]);
+    g.time(deadline);
+    const {cooldowns}=b.send(move);
+    assert.ok(cooldowns.basic>deadline&&cooldowns.endure>deadline);
+    const row=g.tick().entities.find(row=>row[0]===b.id);
+    assert.equal(row[1],move.x);
+    assert.equal(row[11],undefined);
+  });
+}
+test("VIT from a card counts once and a shorter stun or reconnect cannot erase the deadline",t=>{
+  const file=journal(),g=battle(t,{file});
+  const a=advancedAttacker(g,"advanced_glacier_fist"),c=advancedAttacker(g,"advanced_spiral","c");
+  const build={...soldier(),cards:[4212]},b=g.enter("b","swordsman",build);
+  g.time(2500);a.cast("advanced_glacier_fist",b);
+  const deadline=2500+952; // 1.4 seconds at 30 base VIT + 2 from the accessory.
+  assert.equal(g.tick().entities.find(row=>row[0]===b.id)[11],deadline);
+  g.time(2600);c.cast("advanced_spiral",b);
+  assert.equal(g.tick().entities.find(row=>row[0]===b.id)[11],deadline);
+  g.restart();
+  const back=g.enter("b","swordsman",build,"b",true);
+  assert.equal(back.spawn[11],deadline);
+  assert.deepEqual(back.cast("endure").cooldowns,{});
+  g.time(deadline);
+  assert.ok(back.cast("endure").cooldowns.endure>deadline);
+});
+test("stun duration talents apply before defender VIT and a blocked hit never stuns",t=>{
+  const g=battle(t);
+  const talents={"taekwon.1.heel_dmg":5,"taekwon.1.kihop":2,"taekwon.1.heel_cd":3,"taekwon.1.concussion":3};
+  const a=g.enter("a","taekwon",{...freshBuild("taekwon"),skills:["heel_drop"],talents}),b=g.enter("b");
+  g.time(2500);a.cast("heel_drop",b);
+  assert.equal(g.tick().entities.find(row=>row[0]===b.id)[11],2500+1435); // (1.15 + 0.9) * 70%
+  g.time(15000);g.roll(0);a.cast("heel_drop",b);
+  const frame=g.tick();
+  assert.ok(frame.events.some(e=>e.kind==="miss"&&e.to===b.id));
+  assert.equal(frame.entities.find(row=>row[0]===b.id)[11],undefined);
+});
+test("a skill-specific stun chance uses its selected talent rank, not the defender's VIT",t=>{
+  const talents={"swordsman.0.bash_dmg":5,"swordsman.0.shout_weaken":5,"swordsman.0.fatal_blow":3};
+  for(const [roll,ms] of [[.14,700],[.16,0]]){
+    const g=battle(t),a=g.enter("a","swordsman",{...soldier(),talents}),b=g.enter("b");
+    g.time(2500);g.roll(roll);a.cast("bash",b);
+    const frame=g.tick();
+    assert.ok(frame.events.some(e=>e.kind==="hurt"&&e.to===b.id));
+    assert.equal(frame.entities.find(row=>row[0]===b.id)[11],ms?2500+ms:undefined);
+  }
+});
 
 test("all siege actions and issued basics have a finite combat profile and deterministic upgrade path",()=>{
   for(const id of [...Object.keys(WAR_ACTIONS),...Object.values(WAR_WEAPONS).map(w=>w.attack)]){
@@ -177,12 +248,17 @@ test("Spiral Pierce still respects the PvP burst cap after its siege bonuses",t=
 // The server aggregates the six segments of a combo into one such strike.
 function castHits(siege,job,skill,positions){
   const build=freshBuild(job),stats=warStats(job,build);
-  const p={id:1,guild:1,look:{job},build,skills:[skill],stats,mhp:stats.mhp,hp:stats.mhp,
-    picks:[],ready:true,x:0,y:0,fields:{}};
-  prepareCombat(p,0,true);
-  const enemies=positions.map(([x,y],i)=>({id:i+2,x,y,hp:99999,effects:{}}));
-  const hits=[];
-  const combat=createWarCombat({siege,players:new Map([[1,p]]),targets:()=>enemies,level:()=>1,
+  // Even when the strike recorder skips defence, on-hit stuns need the target's VIT.
+  function player(id,x,y){
+    const attacker=id===1,hp=attacker?stats.mhp:99999;
+    const seat={id,guild:attacker?1:2,look:{job},build,skills:attacker?[skill]:[],stats,mhp:hp,hp,
+      picks:[],ready:true,x,y,fields:{}};
+    prepareCombat(seat,0,true);
+    return seat;
+  }
+  const p=player(1,0,0),enemies=positions.map(([x,y],i)=>player(i+2,x,y));
+  const players=new Map([p,...enemies].map(q=>[q.id,q])),hits=[];
+  const combat=createWarCombat({siege,players,targets:()=>enemies,level:()=>1,
     random:()=>.5,record(){},strike:(_,id,amount)=>{hits.push([id,amount]);return amount;}});
   combat.cast(p,skill,2,1000);
   return hits;

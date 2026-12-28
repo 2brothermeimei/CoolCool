@@ -81,7 +81,7 @@ try {
     ...(existsSync(chrome) ? { executablePath: chrome } : {}),
     headless: true, args: ["--enable-unsafe-swiftshader"],
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "zh-TW", serviceWorkers: "block" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:",error.message); });
