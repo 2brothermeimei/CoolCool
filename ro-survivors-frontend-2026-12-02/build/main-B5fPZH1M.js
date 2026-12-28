@@ -10273,7 +10273,7 @@ function standalonePartyTripSummary(characterId, trip) {
   if (modTrip) return `<strong>${Hs(uiText(modTrip.name))}</strong><br><small>${Hs(modTrip.summary(trip))}</small>`;
   if (trip?.stage === PARTY_SHARED_BOSS_STAGE) return `<strong>${worldBossTripName(trip.stage)}</strong><br><small>${S(`Todo el grupo entra en el mismo mapa compartido · velocidad ×2 · ${worldBossRunMinutes} minutos por partida · cada uno suma sus puntos`,`The whole party enters the same shared map · 2× speed · ${worldBossRunMinutes} minutes a run · everyone scores their own points`,`整隊進入同一張多人地圖 · 固定 2 倍速 · 一場 ${worldBossRunMinutes} 分鐘 · 每人各自計點`,`O grupo inteiro entra no mesmo mapa compartilhado · velocidade 2× · ${worldBossRunMinutes} minutos por partida · cada um soma seus pontos`,`パーティ全員が同じ共有マップに入場 · 2倍速固定 · 1回${worldBossRunMinutes}分 · ポイントは各自で加算`)}</small>`;
   if (trip?.stage === DARK_LORD_RAID) return `<strong>${uiText(RAID_NAME)}</strong><br><small>${uiText("固定五人難度 · 1 倍速 · 選 {0} 張卡 · 無掉落與進度",RAID_CARDS)}</small><br><small>${raidJobHint(st(characterId))}</small>`;
-  if (trip?.stage === ABYSS_RAID) return `<strong>${uiText(ABYSS_RAID_NAME)}</strong><br><small>${uiText("{0}（{1}） · {2} 倍速 · {3} 層樓 · 會掉寶，陣亡也能保留",uiText(abyssLevel(trip.diff).name),uiText(abyssLevel(trip.diff).note),trip.diff.pace,ABYSS_FLOORS.length)}</small><br><small>${raidJobHint(st(characterId))}</small>`;
+  if (trip?.stage === ABYSS_RAID) return `<strong>${uiText(ABYSS_RAID_NAME)}</strong><br><small>${uiText("{0}（{1}） · {2} 倍速 · {3} 層樓 · 會掉寶，陣亡也能保留",uiText(abyssLevel(trip.diff).name),uiText(abyssLevel(trip.diff).note),trip.diff.pace,ABYSS_FLOORS.length)} · ${d("Subidas")} (${trip.diff.bank===1?d("Acumular"):d("Al momento")})</small><br><small>${raidJobHint(st(characterId))}</small>`;
   if (trip?.stage === PARTY_WORLD_BOSS_STAGE) return `<strong>${worldBossTripName()}</strong><br><small>${bossText("dungeon",S).tripSummary(worldBossRunMinutes)}</small>`;
   try { return GV(characterId, trip, true); } catch { return null; }
 }
@@ -11616,10 +11616,37 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
     state=claimed?{cls:"cleared",text:`✓ ${d("Superado")}`}:{cls:"open",text:d("Disponible")},
     art=menuBanner(arena.arena?.theme??"prontera"),
     party=!!(ce!=null&&ce.inParty());
-  let bank=Nr().bank===1?1:0;
-  const note=()=>bank?party?d("Los niveles y los cofres se guardan y el líder los abre para todo el grupo con el botón Subidas."):tt?d("Los niveles y los cofres se guardan y los eliges todos de una vez con el botón Subidas."):d("Los niveles y los cofres se guardan y los eliges todos de una vez con el botón Subidas (B)."):d("La partida se para en cada nivel y cada cofre, como siempre."),
-    boss=b=>{const img=Tt(b.id),mvp=(Xe[b.id]==null?void 0:Xe[b.id].boss)==="mvp";return`<div class="stg-boss${mvp?" mvp":""}" data-mob="${b.id}"><span class="stg-boss-face">${img?`<img src="${img}" alt="">`:"?"}</span><b>${jo(uu(b.id))}</b><small>${bossRankLabel(mvp)} · ${d("min")} ${kG(b.t)}</small></div>`},
+  const boss=b=>{const img=Tt(b.id),mvp=(Xe[b.id]==null?void 0:Xe[b.id].boss)==="mvp";return`<div class="stg-boss${mvp?" mvp":""}" data-mob="${b.id}"><span class="stg-boss-face">${img?`<img src="${img}" alt="">`:"?"}</span><b>${jo(uu(b.id))}</b><small>${bossRankLabel(mvp)} · ${d("min")} ${kG(b.t)}</small></div>`},
     sec=(title,body)=>`<div class="stg-sec"><div class="box-title">${title}</div>${body}</div>`;
+  let bank=Nr().bank===1?1:0,abyssBank=bank;
+  const choices=(key,selected,values)=>`<div class="diff-bank"><div class="seg">${values.map(([value,label])=>
+    `<button type="button" class="ro-btn small${selected===value?" active":""}" aria-pressed="${selected===value}" data-${key}="${value}">${label}</button>`
+  ).join("")}</div></div>`;
+  const bindChoice=(key,change)=>{
+    const buttons=g("sd-detail").querySelectorAll(`[data-${key}]`);
+    for(const button of buttons)button.onclick=()=>{
+      for(const other of buttons){
+        other.classList.toggle("active",other===button);
+        other.setAttribute("aria-pressed",String(other===button));
+      }
+      change(Number(button.getAttribute("data-"+key)));
+    };
+  };
+  const bankNote=(mode,grouped)=>{
+    if(mode){
+      if(grouped)return d("Los niveles y los cofres se guardan y el líder los abre para todo el grupo con el botón Subidas.");
+      return tt?d("Los niveles y los cofres se guardan y los eliges todos de una vez con el botón Subidas."):d("Los niveles y los cofres se guardan y los eliges todos de una vez con el botón Subidas (B).");
+    }
+    if(!grouped)return d("La partida se para en cada nivel y cada cofre, como siempre.");
+    return S("Elige al subir de nivel o abrir un cofre. El combate continúa.","Choose at each level-up or chest. The battle continues.","升級或開寶箱時立即選卡，組隊戰鬥不會暫停。","Escolha a cada nível ou baú. O combate continua.","レベルアップや宝箱のたびに選びます。戦闘は続きます。");
+  };
+  const bankSection=(mode,grouped)=>sec(d("Subidas"),
+    choices("bank",mode,[[0,d("Al momento")],[1,d("Acumular")]])+
+    `<small class="diff-note" data-out="bank">${bankNote(mode,grouped)}</small>`);
+  const bindBank=(grouped,change)=>bindChoice("bank",mode=>{
+    change(mode);
+    g("sd-detail").querySelector('[data-out="bank"]').textContent=bankNote(mode,grouped);
+  });
   g("sd-title").textContent=specialDungeonNpcName();
   g("sd-note").textContent=S("Elige una mazmorra especial","Choose a special dungeon","選擇要挑戰的特殊副本","Escolha uma masmorra especial","挑戦する特殊ダンジョンを選択");
   const faceImg=Tt(face);
@@ -11636,13 +11663,16 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
   const showAbyss=()=>{
     const group=partyRoom();
     // Start from the party's current goal when there is one.
-    if(group?.room.trip?.stage===ABYSS_RAID){const {pace,raid}=group.room.trip.diff;abyssPick={pace,raid};}
+    if(group?.room.trip?.stage===ABYSS_RAID){
+      const {pace,raid,bank=0}=group.room.trip.diff;
+      abyssPick={pace,raid};
+      abyssBank=bank;
+    }
     const levelNote=()=>{
       const {note,hp,boss,damage,loot,rolls,blink}=ABYSS_LEVELS[abyssPick.raid];
       return uiText("{0} · 普怪 HP ×{1} · 頭目 HP ×{2} · 普怪傷害 ×{3} · 頭目傷害 ×{4} · 戰利品 ×{5}",uiText(note),hp,boss,damage,damage*ABYSS_BOSS_HIT,loot)
         + (rolls?uiText(" · 頭目多判定 {0} 次掉寶",rolls):"") + (blink?uiText(" · 每隻頭目都會瞬移"):"");
     };
-    const choices=(key,values)=>`<div class="diff-bank"><div class="seg">${values.map(([value,label])=>`<button type="button" class="ro-btn small${abyssPick[key]===value?" active":""}" aria-pressed="${abyssPick[key]===value}" data-raid-${key}="${value}">${label}</button>`).join("")}</div></div>`;
     const loot=xG(abyss),portrait=Tt(abyss.mvp.id,2);
     const floorBoss=(id,floor)=>{const img=Tt(id);return `<div class="stg-boss${id===abyss.mvp.id?" mvp":""}" data-mob="${id}"><span class="stg-boss-face">${img?`<img src="${img}" alt="">`:"?"}</span><b>${jo(uu(id))}</b><small>${uiText("{0} 樓",floor)}${id===abyss.mvp.id?" · MVP":""}</small></div>`;};
     goButton.disabled=false;
@@ -11652,8 +11682,9 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
       <span class="stg-banner-mvp" data-mvp="${abyss.mvp.id}">${portrait?`<img src="${portrait}" alt="">`:""}</span>
       <div class="stg-banner-text"><b>${uiText(ABYSS_RAID_NAME)}</b><small>${uiText("{0} 層樓 · 四種難度 · 1～3 倍速",ABYSS_FLOORS.length)}</small></div>
     </div>
-    ${sec(uiText("難度"),choices("raid",ABYSS_LEVELS.map(({name},value)=>[value,uiText(name)]))+`<small class="diff-note" data-out="raid">${levelNote()}</small>`)}
-    ${sec(d("Velocidad"),choices("pace",hh.map(value=>[value,"x"+value]))+(group?`<small class="diff-note">${uiText("全隊使用相同難度與速度。")}</small>`:""))}
+    ${sec(uiText("難度"),choices("raid-raid",abyssPick.raid,ABYSS_LEVELS.map(({name},value)=>[value,uiText(name)]))+`<small class="diff-note" data-out="raid">${levelNote()}</small>`)}
+    ${sec(d("Velocidad"),choices("raid-pace",abyssPick.pace,hh.map(value=>[value,"x"+value]))+(group?`<small class="diff-note">${uiText("全隊使用相同難度與速度。")}</small>`:""))}
+    ${bankSection(abyssBank,!!group)}
     ${group?"":raidTankOption()}
     ${sec(d("Jefes"),`<div class="stg-bosses">${[...abyss.minis,abyss.mvp].map((boss,i)=>floorBoss(boss.id,i+1)).join("")}</div>`)}
     ${sec(uiText("遠征規則"),`<ul class="sd-rules"><li>${uiText("每層先清 3 分鐘普怪，再打該層頭目。擊敗頭目 8 秒後，全隊一起前往下一層。")}</li>
@@ -11663,11 +11694,12 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
       <li>${uiText("會掉寶，也有經驗。中途陣亡或結束，已拿到的寶物和經驗都會保留。中途不存檔，關閉網頁會失去這次收穫。")}</li></ul>`)}
     ${sec(stageMonsterHeading(),`<div class="stg-mobs">${abyss.monsters.map(id=>{const img=Tt(id);return `<span class="stg-mob" data-mob="${id}">${img?`<img src="${img}" alt="${jo(uu(id))}">`:"?"}</span>`;}).join("")}</div>`)}
     ${sec(d("Botín de los jefes"),`<div class="stg-loots">${loot.gear.map(id=>`<span class="stg-loot" data-gear="${id}"><img src="${Ee(id)}" alt="${jo(to(id,""))}"></span>`).join("")}${loot.cards.map(id=>`<span class="stg-loot card" data-card="${id}"><img src="${menuCard(id)}" alt="${jo(jt(id))}"></span>`).join("")}</div>`)}`;
-    for(const key of ["raid","pace"])for(const button of g("sd-detail").querySelectorAll(`[data-raid-${key}]`))button.onclick=()=>{
-      abyssPick={...abyssPick,[key]:Number(button.getAttribute("data-raid-"+key))};
-      for(const other of g("sd-detail").querySelectorAll(`[data-raid-${key}]`)){other.classList.toggle("active",other===button);other.setAttribute("aria-pressed",String(other===button));}
+    bindBank(!!group,mode=>{abyssBank=mode;});
+    bindChoice("raid-raid",value=>{
+      abyssPick.raid=value;
       g("sd-detail").querySelector('[data-out="raid"]').textContent=levelNote();
-    };
+    });
+    bindChoice("raid-pace",value=>{abyssPick.pace=value;});
   };
   const showRaid=()=>{
     const portrait=Tt("dark_lord",2);
@@ -11705,8 +11737,9 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
       <li>${d("Sin botín ni EXP de personaje.")}</li></ul>`)}
     ${sec(d("Premio"),prize)}
     ${sec(d("Jefes"),`<div class="stg-bosses">${bosses.map(boss).join("")}</div>`)}
-    ${sec(d("Subidas"),`<div class="diff-bank"><div class="seg">${[0,1].map(u=>`<button type="button" class="ro-btn small${bank===u?" active":""}" data-bank="${u}">${u?d("Acumular"):d("Al momento")}</button>`).join("")}</div></div><small class="diff-note" data-out="bank">${note()}</small>`)}`;
-  for(const u of g("sd-detail").querySelectorAll("[data-bank]"))u.onclick=()=>{bank=u.dataset.bank==="1"?1:0;for(const h of g("sd-detail").querySelectorAll("[data-bank]"))h.classList.toggle("active",h===u);g("sd-detail").querySelector('[data-out="bank"]').textContent=note()};};
+    ${bankSection(bank,party)}`;
+    bindBank(party,mode=>{bank=mode;});
+  };
   const showDefense=()=>{
     goButton.disabled=false;
     goButton.textContent=glastText("Choose squad","編隊", "Montar equipe");
@@ -11899,6 +11932,11 @@ function openSpecialDungeons(a,go=specialDungeonGo,getParty=null){
       const group=partyRoom(),stage=chosen;
       const info=message=>qe(stage===ABYSS_RAID?uiText(ABYSS_RAID_NAME):uiText(RAID_NAME),message,[{label:uiText("確定"),primary:true}]);
       if(group && group.room.leader!==group.party.me)return info(uiText("請由隊長設定大型遠征目標。"));
+      if(stage===ABYSS_RAID){
+        // Keep the original trip format for immediate picks on older battle services.
+        abyssPick.bank=abyssBank||undefined;
+        OT({...Nr(),bank:abyssBank});
+      }
       disarmWorldBossRun();close();
       if(!group)return go(a,stage);
       if(!group.party.setTrip(validatePartyTrip(raidTrip(stage,abyssPick)),uiText("可獨自出發，也可邀請隊友。全員準備後即可出發。")))info(uiText("設定失敗，請確認隊伍連線後再試。"));
