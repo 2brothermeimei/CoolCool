@@ -143,11 +143,17 @@ try {
   await page.evaluate(() => sealTest.earn());
   await show();
   const initial = await balance();
+  const prices = [10,20,30];
+  const locked = page.locator("#chr-seals .seal-slot.locked");
+  assert.deepEqual(await locked.allTextContents(),prices.map(price => price+" 點"));
+  await panel.screenshot({path:output+"/prices.png"});
   await unlock.click();
   await page.click("#chr-seals [data-cancel]");
   assert.equal(await balance(),initial);
-  for (const [index, spent] of [5,15,30].entries()) {
+  for (const [index, spent] of [10,30,60].entries()) {
+    assert.equal(await unlock.innerText(),"解鎖封印欄 · "+prices[index]+" 點");
     await unlock.click();
+    assert.ok((await page.locator("#chr-seals .seal-confirm").textContent()).includes("花費 "+prices[index]+" 點"));
     await page.click("#chr-seals [data-confirm]");
     assert.equal(await balance(),initial-spent);
     assert.equal(await page.locator("#chr-points b").textContent(),String(initial-spent));
@@ -169,7 +175,7 @@ try {
   await tiles.nth(3).click();
   const chosen = await saved();
   assert.equal(chosen.length,3);
-  assert.equal(await balance(),initial-30);
+  assert.equal(await balance(),initial-60);
   await page.click("#chr-close");
   await show(1);
   assert.equal(await unlock.count(),0);
@@ -188,7 +194,7 @@ try {
   await page.reload({waitUntil:"domcontentloaded"});
   await ready();
   assert.deepEqual(await saved(),chosen);
-  assert.equal(await balance(),initial-30);
+  assert.equal(await balance(),initial-60);
   const run = await page.evaluate(() => sealTest.start());
   assert.ok(chosen.includes(run.starter));
   assert.deepEqual(run.before,run.base.filter(id=>!chosen.includes(id)));

@@ -24,14 +24,14 @@ function chronicler(points, perks = {}, writable = true) {
 }
 
 test("permanent slots share the point balance with roll perks but grant no per-run charges", () => {
-  const npc = chronicler(54, { reroll: 1 });
-  assert.equal(npc.balance(),51);
+  const npc = chronicler(84, { reroll: 1 });
+  assert.equal(npc.balance(),81);
   assert.equal(npc.buy(0),true);
   assert.equal(npc.buy(0),false, "a repeated confirmation cannot buy a different slot");
-  assert.equal(npc.balance(),46);
+  assert.equal(npc.balance(),71);
   assert.equal(npc.revive(),true);
   assert.equal(npc.buy(1),true);
-  assert.equal(npc.balance(),16);
+  assert.equal(npc.balance(),31);
   assert.equal(npc.buy(2),true);
   assert.equal(npc.buy(3),false);
   assert.equal(npc.slots(),3);
@@ -42,7 +42,7 @@ test("permanent slots share the point balance with roll perks but grant no per-r
 });
 
 test("purchases need sufficient points and a successful write and stop at three", () => {
-  for (const [rank,spent] of [5,15,30].entries()) {
+  for (const [rank,spent] of [10,30,60].entries()) {
     const poor = chronicler(spent-1, {skill_seal:rank});
     assert.equal(poor.buy(rank),false);
     assert.equal(poor.slots(),rank);
@@ -56,7 +56,7 @@ test("purchases need sufficient points and a successful write and stop at three"
   const capped = chronicler(100,{skill_seal:99});
   assert.equal(capped.slots(),3);
   assert.equal(capped.buy(3),false);
-  assert.equal(capped.balance(),70);
+  assert.equal(capped.balance(),40);
 });
 
 test("legacy, duplicate, malformed and excess selections cannot add seals", () => {
