@@ -85,7 +85,7 @@ try {
       await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
       for (const id of ["chrono_moon","chrono_sweep","chrono_guard"]) await page.locator(`[data-chrono-skill="${id}"]`).click();
       assert.ok(await page.locator('[data-chrono-skill="chrono_field"]').isDisabled(), "Fourth optional skill cannot fit");
-      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), window.captureChrono?480000:80000))])));
+      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition test timed out")), window.captureChrono || window.chronoSeFrames ? 480000 : 80000))])));
     }
   } catch (error) {
     console.error("Browser errors:", [...errors], "HTTP failures:", [...failures].slice(0, 45));
@@ -177,7 +177,7 @@ async function smoke() {
     const sprite = player.sprite;
     const directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"];
     const counts = {walk:8, idle:3, attack:5, cast:6, sit:3, pickup:3, ready:6,
-      hurt:3, freeze:1, freeze2:1, dead:1};
+      hurt:3, freeze:1, freeze2:1, dead:1, attack2:9, attack3:8};
     async function verifyAction(sheets, key, unique) {
       const swordPilot = sheets === one;
       const action = sheets.body.actions[key];
@@ -187,7 +187,12 @@ async function smoke() {
         sprite.dir = dir;
         sprite.speed = 1;
         const seq = action.dirs[dir];
-        check(seq.length === counts[key], key + " count");
+        check(seq.length === (key === "chrono_moon_cast" ? 10 : counts[key]), key + " count");
+        if (key === "chrono_moon_cast") {
+          const slash = sheets.body.actions.attack2.dirs[dir];
+          check(action.delay === 100 && seq.every(([id], i) => id === slash[i > 4 ? i - 1 : i][0]),
+            label + " moon slash must hold the fifth pose for two slots");
+        }
         if (!fullHeight && key !== "sit" && dir % 2 === 0) {
           check(seq.every(([id], i) => id === action.dirs[dir + 1][i][0]),
             label + " must use the adjacent diagonal " + key + " frames");
@@ -224,7 +229,11 @@ async function smoke() {
       for (const key of Object.keys(counts)) {
         checked += await verifyAction(sheets, key, unique);
       }
-      check(checked === 320 && unique.size === 172, "Unexpected number of preview frames");
+      check(checked === 456 && unique.size === 240, "Unexpected number of preview frames");
+      if (sheets === one) {
+        const moon = await verifyAction(sheets, "chrono_moon_cast", unique);
+        check(moon === 80 && unique.size === 240, "Moon slash must reuse the sword atlas");
+      }
     }
     // Exercise the normal input and animation clocks with the sword equipped.
     // Start each short walk on the same clear spot, well before the first cast.
@@ -248,7 +257,7 @@ async function smoke() {
       check(seen.length > 8 && seen.every((frame, i) => frame === i % 8), keys + " walk sequence");
     }
     game.keys.clear();
-    return "Verified 172 bare and 172 sword poses in 640 slots, ground anchors, 16 walk loops and 8 sword movement directions";
+    return "Verified 240 bare and 240 sword poses in 992 slots including moon slash, ground anchors, 16 walk loops and 8 sword movement directions";
   }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {

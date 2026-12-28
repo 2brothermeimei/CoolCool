@@ -11,6 +11,56 @@ for (const sword of [false, true]) {
   const atlas = PNG.sync.read(read(sheet.image));
   const palette = PNG.sync.read(read(sheet.palette));
 
+  function measureAttack(id, sign) {
+    const [left, top, width, height, ox, oy] = sheet.frames[id];
+    assert.equal(height - oy, 4, "Ground anchor " + id);
+    const feet = [];
+    let reach = -Infinity;
+    for (let x = 0; x < width; x++) {
+      let cream = 0;
+      for (let y = 0; y < height; y++) {
+        const i = atlas.data[4 * ((top + y) * atlas.width + left + x)];
+        if (!i) continue;
+        const [r,g,b] = palette.data.subarray(4 * i, 4 * i + 3);
+        // Measure only blue steel on sword sheets and the full silhouette on bare sheets.
+        if (!sword || (b >= 173 && b - r > 56 && g - r > 27)) {
+          reach = Math.max(reach, sign * (x - ox));
+        }
+        if (height - y <= 8 && r > 176 && g > 143 && r + 8 > b) cream++;
+      }
+      if (cream >= 2) feet.push(sign * (x - ox));
+    }
+    assert.ok(feet.length && reach > 0, "Missing feet or weapon " + id);
+    return { reach, heel: Math.min(...feet) };
+  }
+
+  for (const [action, count] of [["attack2", 9], ["attack3", 8]]) {
+    test(kit + " " + action + " 四斜向在第 5 格伸到最遠，直擊後腳保持穩定", () => {
+      const { dirs, delay } = sheet.actions[action];
+      assert.equal(delay, 100);
+      for (const d of [1, 3, 5, 7]) {
+        assert.deepEqual(dirs[d - 1], dirs[d]);
+        assert.equal(dirs[d].length, count);
+        const frames = dirs[d].map(([id]) => measureAttack(id, d < 4 ? -1 : 1));
+        const peak = frames[4].reach;
+        assert.ok(frames.every(({reach}, i) => i === 4 || reach < peak), "Reach " + d);
+        assert.ok(peak - frames[0].reach >= 14, "Short strike " + d);
+        if (action === "attack3") {
+          const heels = frames.map(f => f.heel);
+          assert.ok(Math.max(...heels) - Math.min(...heels) <= 2, "Sliding heel " + d);
+        }
+      }
+    });
+  }
+
+  if (sword) test("月半月半斬沿用橫斬，僅第 5 格停留兩拍", () => {
+    const moon = sheet.actions.chrono_moon_cast;
+    assert.equal(moon.delay, 100);
+    for (const [d, slash] of sheet.actions.attack2.dirs.entries()) {
+      assert.deepEqual(moon.dirs[d], [...slash.slice(0, 5), ...slash.slice(4)]);
+    }
+  });
+
   test(kit + "坐姿八向獨立，拾取、備戰、受擊與倒地共用斜向，定格取自原動作", () => {
     const ids = new Set();
     for (let d = 0; d < 8; d++) {

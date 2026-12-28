@@ -102,8 +102,58 @@ POSE_STRIPS = {
 }
 
 
+# Equivalent standing height and ground pivot per cell, SW, NW, NE, SE.
+# A thrust pivots near the rear foot. A sweeping side step shares the weight.
+ATTACK_STRIPS = {
+    "bare": {
+        "attack2": [
+            (371, [224,211,203,237,238,221,245,214,197]),
+            (354, [223,215,218,243,245,228,246,218,203]),
+            (350, [212,200,188,202,165,174,204,194,192]),
+            (362, [217,194,182,207,168,193,212,205,211]),
+        ],
+        "attack3": [
+            (396, [230,236,246,258,288,274,243,223]),
+            (394, [239,240,264,261,314,294,260,236]),
+            (401, [238,235,205,195,182,198,220,239]),
+            (401, [261,231,198,190,188,196,211,253]),
+        ],
+    },
+    "sword": {
+        "attack2": [
+            (358, [227,222,242,221,310,257,264,237,200]),
+            (353, [228,228,236,251,306,256,265,232,212]),
+            (349, [196,167,135,171,113,141,170,167,177]),
+            (365, [212,192,168,179,132,133,174,194,212]),
+        ],
+        "attack3": [
+            (370, [256,257,291,303,334,309,270,257]),
+            (398, [271,265,297,331,348,321,279,270]),
+            (372, [202,194,159,133,132,155,181,207]),
+            (390, [236,213,184,161,138,160,204,237]),
+        ],
+    },
+}
+
+# A few sword tips and one paw extend beyond equal-width cells. Separate
+# those rows at the actual transparent gaps so neither neighbour is clipped.
+ROW_CUTS = {
+    ("bare", "attack3", "se", 1): (0,448,887,1330,1774),
+    ("sword", "attack2", "sw", 1): (0,378,836,1254),
+    ("sword", "attack2", "nw", 1): (0,386,836,1254),
+    ("sword", "attack2", "ne", 1): (0,418,845,1254),
+    ("sword", "attack2", "se", 1): (0,418,853,1254),
+    ("sword", "attack3", "nw", 1): (0,449,887,1330,1774),
+    ("sword", "attack3", "ne", 1): (0,445,887,1330,1774),
+    ("sword", "attack3", "se", 1): (0,445,887,1330,1774),
+}
+MOON_ORDER = (0,1,2,3,4,4,5,6,7,8)
+
+
 def read_strip(action, direction, pitch, centers, source=SRC):
-    if action in POSE_ORDER and action != "sit":
+    if action == "attack2":
+        nx, ny = 3, 3
+    elif action in POSE_ORDER and action != "sit":
         nx, ny = len(centers), 1
     else:
         nx, ny = (3, 1) if action == "idle" else (4, 2)
@@ -124,7 +174,10 @@ def read_strip(action, direction, pitch, centers, source=SRC):
         tag = f"{action} {name} {n+1}"
         y, x = divmod(n, nx)
         left, right = x*im.width//nx, (x+1)*im.width//nx
-        if action == "sit" and source.name == "sword":
+        cuts = ROW_CUTS.get((source.name, action, name, y))
+        if cuts:
+            left, right = cuts[x:x+2]
+        elif action == "sit" and source.name == "sword":
             # The sword tips straddle the nominal grid. Split at transparent gaps.
             cuts = ((0,443,872,1330,1774), (0,480,890,1330,1774))[y]
             left, right = cuts[x:x+2]
@@ -191,7 +244,11 @@ def decode(folder, name, action, n=0, direction=7):
 
 def direction_preview(action, folder, body, sword):
     bg = "#182238"
-    if action in POSE_ORDER:
+    alternate = action in ("attack2", "attack3", "chrono_moon_cast")
+    if alternate:
+        count = len(MOON_ORDER) if action == "chrono_moon_cast" else (9 if action == "attack2" else 8)
+        width = 192 if sword else 120
+    elif action in POSE_ORDER:
         count = len(POSE_ORDER[action])
         width = 144 if sword else 112
     else:
@@ -216,7 +273,10 @@ def direction_preview(action, folder, body, sword):
             contact.paste(tile, (44+width*n, 24+88*d))
             poses.paste(tile, (width*(d%4), 88*(d//4)))
         frames.append(poses)
-    if action in POSE_ORDER:
+    if alternate:
+        folder = folder / "attacks"
+        folder.mkdir(exist_ok=True)
+    elif action in POSE_ORDER:
         # Keep the older ready-8dir idle study separate from the real ready action.
         folder = folder / "poses"
         folder.mkdir(exist_ok=True)
@@ -235,9 +295,51 @@ def direction_preview(action, folder, body, sword):
                          append_images=[clip[1],clip[2],clip[1]], duration=[270,130,270,130], loop=0)
 
 
+def overview(info, folder):
+    """Show every playback slot at native scale, including reused frames."""
+    actions = info["actions"]
+    groups = [("idle", "walk", "sit", "dead"), ("pickup", "ready", "hurt", "freeze", "freeze2"),
+              ("attack", "attack2"), ("attack3", "cast")]
+    if "chrono_moon_cast" in actions:
+        groups.append(("chrono_moon_cast",))
+    if set(actions) != {key for row in groups for key in row}:
+        raise ValueError("Incomplete preview")
+    atlas = np.asarray(Image.open(folder / info["image"]).convert("RGBA"))
+    palette = np.asarray(Image.open(folder / info["palette"]).convert("RGBA"))[0]
+    frames = [(Image.fromarray(palette[atlas[y:y+h, x:x+w, 0]]), ox, oy)
+              for x, y, w, h, ox, oy in info["frames"]]
+    cell = 144 if "chrono_moon_cast" in actions else 108
+    page = Image.new("RGB", (48 + 15*cell, 752*len(groups)), "#10192c")
+    draw = ImageDraw.Draw(page)
+    for row, keys in enumerate(groups):
+        top = row*752
+        for d, label in enumerate(DIRECTIONS):
+            draw.text((24, top+88+d*88), label.upper(), "#ffd18c", anchor="mm")
+        left = 48
+        for n, key in enumerate(keys):
+            dirs = actions[key]["dirs"]
+            right = left + cell*len(dirs[0])
+            draw.rectangle((left, top+34, right-1, top+747), "#182238" if n%2 else "#22324a")
+            draw.text((left+8, top+11), key, "#ffd18c", anchor="lm", font_size=15)
+            for d, seq in enumerate(dirs):
+                for i, (ident, _, _) in enumerate(seq):
+                    img, ox, oy = frames[ident]
+                    x = left + cell*i + cell//2
+                    if d == 0:
+                        draw.text((x, top+27), str(i+1), "#bdd4ef", anchor="mm")
+                    page.paste(img, (x-ox, top+118+d*88-oy), img)
+            left = right
+    page.save(folder/"all-actions.png")
+
+
 def previews(info, folder, body, sword):
+    overview(info, folder)
     for key in (*STRIPS, *POSE_ORDER):
         direction_preview(key, folder, body, sword)
+    for key in ("attack2", "attack3"):
+        direction_preview(key, folder, body, sword)
+    if sword:
+        direction_preview("chrono_moon_cast", folder, body, sword)
     bg = "#182238"
     width, center = (108, 42) if sword else (84, 42)
     grid = Image.new("RGB", (8*width+90, 4*96+24), bg)
@@ -284,6 +386,7 @@ def previews(info, folder, body, sword):
 
 def source_sequences(source, sword):
     strips_by_key = (SWORD_STRIPS if sword else STRIPS) | POSE_STRIPS[source.name]
+    strips_by_key.update(ATTACK_STRIPS[source.name])
     for action, strips in strips_by_key.items():
         if action == "sit":
             seats = read_strip(action, None, *strips, source)
@@ -301,15 +404,15 @@ def build(sword=False):
     folder = OUT/"sword" if sword else OUT
     body = "body_chrono_walker_1_sword_m" if sword else BODY
     data = json.loads((parts/f"{body}.json").read_text())
-    atlas = Image.open(parts/data["image"]).convert("RGBA")
     palette = Image.open(parts/data["palette"]).convert("RGBA")
     pal = np.asarray(palette)[0]
-    rendered = [(atlas.crop((x,y,x+w,y+h)),(ox,oy)) for x,y,w,h,ox,oy in data["frames"]]
+    # All first-job textures now come from the source strips. The live JSON
+    # still owns their indices, direction sharing and timing.
+    rendered = [None] * len(data["frames"])
     if (len(data["actions"]) != 13 + int(sword) or
             ("chrono_moon_cast" in data["actions"]) != sword or
             palette.size != (256,1) or pal[0,3] != 0):
         raise ValueError("Unexpected EA layout")
-    changed = set()
     for action, direction, frames in source_sequences(source, sword):
         seq = data["actions"][action]
         slots = seq["dirs"][direction]
@@ -323,39 +426,40 @@ def build(sword=False):
             raise ValueError(f"{action} {direction}: unexpected repeated slot")
         for n, (img, anchor) in enumerate(frames):
             idx, dx, dy = slots[n]
-            if idx in changed or (dx, dy) != (0, -50):
+            if not 0 <= idx < len(rendered) or rendered[idx] is not None or (dx, dy) != (0, -50):
                 raise ValueError(f"{action} {direction} {n+1}: unexpected slot")
             rendered[idx] = index_frame(img, pal), anchor
-            changed.add(idx)
+    if len(rendered) != 240 or any(frame is None for frame in rendered):
+        raise ValueError(f"{body}: incomplete source set")
     for key,seq in data["actions"].items():
         if len(seq["dirs"]) != 8:
             raise ValueError(f"{key}: unexpected directions")
         for direction,entries in enumerate(seq["dirs"]):
+            if key == "chrono_moon_cast":
+                slash = data["actions"]["attack2"]["dirs"][direction]
+                if seq["delay"] != 100 or entries != [slash[i] for i in MOON_ORDER]:
+                    raise ValueError(f"{key} {direction}: unexpected moon slash timing")
             if key in FREEZE:
                 parent, pos = FREEZE[key]
                 if entries != [data["actions"][parent]["dirs"][direction][pos]]:
                     raise ValueError(f"{key} {direction}: wrong frozen pose")
             for n,(idx,_,_) in enumerate(entries):
-                updated = key in STRIPS or key in POSE_ORDER or key in FREEZE
-                if not (0 <= idx < len(rendered)) or (idx in changed) != updated:
+                if not 0 <= idx < len(rendered):
                     raise ValueError(f"{key} direction {direction} frame {n+1}: unexpected reference")
-    if len(changed) != 172:
-        raise ValueError(f"{body}: unexpected pose count {len(changed)}")
     sheet, rects, _ = pack_sprite_atlas(rendered, share_mirrors=False)
     data["frames"] = rects
     for idx,(x,y,w,h,ox,oy) in enumerate(rects):
         if not (0 <= x < x+w <= sheet.width and 0 <= y < y+h <= sheet.height):
             raise ValueError(f"Frame {idx} outside atlas")
-        if idx in changed:
-            a = pal[np.asarray(rendered[idx][0])[:,:,0]]
-            if np.any((a[:,:,0]>200)&(a[:,:,1]<70)&(a[:,:,2]>200)):
-                raise ValueError(f"Frame {idx}: magenta residue")
+        a = pal[np.asarray(rendered[idx][0])[:,:,0]]
+        if np.any((a[:,:,0]>200)&(a[:,:,1]<70)&(a[:,:,2]>200)):
+            raise ValueError(f"Frame {idx}: magenta residue")
     folder.mkdir(parents=True,exist_ok=True)
     save_png(sheet, folder / data["image"])
     (folder/data["palette"]).write_bytes((parts/data["palette"]).read_bytes())
     (folder/f"{body}.json").write_text(json.dumps(data, separators=(",",":"))+"\n")
     previews(data, folder, body, sword)
-    print(f"{sheet.size}: {len(changed)} pilot frames, {len(rects)-len(changed)} EA frames")
+    print(f"{body} {sheet.size}: {len(rects)} pilot frames")
 
 
 if __name__ == "__main__":
