@@ -247,8 +247,12 @@ async function smoke() {
       const walk = one.body.actions.walk.dirs[dir];
       const seen = [];
       for (let tick = 0; tick < 64; tick++) {
+        const {x,y}=player;
         game.advance(1/60);
         check(sprite.dir === dir, keys + " walk direction");
+        const distance = Math.hypot(player.x-x,player.y-y);
+        const cyclesPerSecond = Math.min(distance*60/68,3.6);
+        check(Math.abs(sprite.speed*1000/sprite.duration-cyclesPerSecond)<1e-6, keys + " walk cadence");
         const texture = sprite.sprites.get("body").texture;
         const index = walk.findIndex(([id]) => one.body.textures[id] === texture);
         if (seen.at(-1) !== index) seen.push(index);
@@ -353,12 +357,19 @@ async function smoke() {
   // the first slot, then moon, then the older sweep ahead of a new paw.
   const swordSheets=player.chronoPose.restore;
   check(swordSheets?.chronoPawBody,"Sword sheets retained during sweep");
+  check(Math.abs(player.sprite.speed*350-player.sprite.duration)<.01,"Sweep fits the 350 ms lock");
+  const sweepFrames=new Set([player.sprite.sprites.get("body").texture]);
   for(const skill of game.weapons)skill.timer=30;
   paw.timer=moon.timer=sweep.timer=0;
   advance(1);
   check([paw,moon,sweep].every(w=>w.timer===0),"Animation wait does not use idle delay");
   const until=(test,limit)=>{for(let i=0;i<limit&&!test();i++)advance(1);return test()};
-  check(until(()=>paw.casts===3,24),"Ready paw after sweep");
+  check(until(()=>{
+    if(paw.casts===3)return true;
+    sweepFrames.add(player.sprite.sprites.get("body").texture);
+    return false;
+  },24),"Ready paw after sweep");
+  check(sweepFrames.size===5,"All five sweep frames shown before the next paw");
   check(until(()=>moon.casts===2,32),"Moon releases immediately after paw");
   check(player.sprite.sheets===swordSheets,"Sword restored for chained moon");
   check(until(()=>sweep.casts===2,62)&&paw.casts===3,"Waiting sweep before the next paw");
@@ -386,7 +397,17 @@ async function smoke() {
   const field=second.weapons.find(w=>w.id==="chrono_field");
   const wheel=second.weapons.find(w=>w.id==="chrono_wheel");
   const chime=second.weapons.find(w=>w.id==="chrono_chime");
-  function nextFrames(n){for(let i=0;i<n;i++)second.advance(1/60);}
+  const castFrames=new Set();
+  function nextFrames(n){
+    for(let i=0;i<n;i++){
+      second.advance(1/60);
+      if(source.sprite.actionName==="cast"){
+        check(wheel.casts && !source.chronoPose && source.sprite.sheets.body===one.body,
+          "Wheel waits for paw recovery and the sword sheet");
+        castFrames.add(source.sprite.sprites.get("body").texture);
+      }
+    }
+  }
   let elapsed=0;
   if(window.captureChrono){
     while(!wheel.casts&&elapsed<85){nextFrames(1);elapsed++;}
@@ -395,6 +416,7 @@ async function smoke() {
     await capture("wheel");
   }
   nextFrames(106-elapsed);
+  check(castFrames.size===6,"Wheel plays all six casting frames");
   await capture("field");
   check(field.casts>=1 && chronoSlowFactor(gauge,second.time)<1,"Armed mark activates a native field and slows an enemy");
   check(wheel.casts>=1 && gauge.hp<gauge.maxHp,"Returning projectile damages actual enemies");
