@@ -1058,9 +1058,9 @@ export function registerAdvancedSkills(registry, Weapon, { text, ring, decal, so
                 impactFrom = { x: recipient.x - (dx || dy ? dx : 1), y: recipient.y - dy };
               }
             }
-            game.damageEnemy(recipient, damage * ratio, {
-              ...mod.hit, ...status, fromX: impactFrom.x, fromY: impactFrom.y,
-            });
+            const hitOptions = { ...mod.hit, ...status, fromX: impactFrom.x, fromY: impactFrom.y };
+            if (this.type === "single") this.hitWithSplash(game, recipient, damage * ratio, hitOptions, mod);
+            else game.damageEnemy(recipient, damage * ratio, hitOptions);
           }
         }
       };
