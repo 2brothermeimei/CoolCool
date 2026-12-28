@@ -5638,6 +5638,14 @@ function nV(t){return new Promise((e,a)=>{const o=new Image;o.onload=()=>{const 
   const context = p.getContext("2d");
   context.putImageData(m,0,0);
   const f=new tV(p,r);return Eh.set(a,new WeakRef(f)),f}));return Eh.set(a,n),n.catch(()=>Eh.delete(a)),n}}const iV=new Set(["창","양손창"]);function hw(t,e){var a;return!!((a=t.actions[e])!=null&&a.dirs.some(o=>o.some(([s])=>{var n,r;return s>=0&&(((n=t.frames[s])==null?void 0:n.w)??0)*(((r=t.frames[s])==null?void 0:r.h)??0)>16})))}function pw(t){if(!t.weapon)return"attack";const[e,a]=iV.has(t.weaponType??"")?["attack3","attack2"]:["attack2","attack3"];return hw(t.weapon,e)||!hw(t.weapon,a)?e:a}const ZX=new Set(["merchant","blacksmith","alchemist"]);function kP(t){return t.endsWith("_peco")&&!Ma.manifest.characters.bodies[t]?t.slice(0,-5):t}function eJ(t){return Math.min(4,Math.max(0,Math.floor((t-1)/20)))}const af=t=>{var e;return((e=Lo[t])==null?void 0:e.wtype)??kO(t)};
+// The stylist's swatches and the full character must select the same body.
+export function characterBodyJob(job, look) {
+  if (look.advancedOutfit === true) {
+    const { bodyJob } = advancedAppearance(job, look.gender, Ma.manifest.characters.bodies);
+    if (bodyJob) return bodyJob;
+  }
+  return kP(job);
+}
 // Rendering and wardrobe availability use the same job / gender / item table.
 // The importer resolves shared sprites and missing client variants explicitly.
 function aJ(slot, job, gender, id) {
@@ -5650,8 +5658,7 @@ function _1(t,e){var a;return(a=Ma.manifest.characters.bodies[kP(t)])==null?void
   const { gender } = look;
   const { characters, equipment } = Ma.manifest;
   const baseJob = kP(job);
-  const appearance = look.advancedOutfit === true ? advancedAppearance(job, gender, characters.bodies) : {};
-  const bodyJob = appearance.bodyJob ?? baseJob;
+  const bodyJob = characterBodyJob(job, look);
   const bodyPart = _1(bodyJob, gender);
   const headPart = lV(gender, look.hair);
   if (!bodyPart || !headPart) throw new Error(`Apariencia no disponible: ${job} ${gender} pelo ${look.hair}`);
