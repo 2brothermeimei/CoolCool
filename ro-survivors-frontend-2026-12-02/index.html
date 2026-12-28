@@ -150,6 +150,7 @@
     <template data-scene-styles>
       <link rel="stylesheet" href="./standalone-wiki.css">
       <link rel="stylesheet" href="./standalone-inventory-skills.css">
+      <link rel="stylesheet" href="./standalone-skill-seals.css">
       <link rel="stylesheet" href="./standalone-skill-test.css">
       <link rel="stylesheet" href="./standalone-tower-defense.css">
       <link rel="stylesheet" href="./save-transfer.css">
@@ -806,10 +807,15 @@
         <div class="ro-title">Cronista de hazañas</div>
         <div class="ro-body">
           <div class="shop-top">
-            <div class="tabs"><button class="tab-btn active" data-chr="perks">Mejoras</button><button class="tab-btn" data-chr="log">Logros</button></div>
+            <div class="tabs">
+              <button class="tab-btn active" data-chr="perks">Mejoras</button>
+              <button class="tab-btn" data-chr="seals">Sellos</button>
+              <button class="tab-btn" data-chr="log">Logros</button>
+            </div>
             <span id="chr-points" class="kafra"></span>
           </div>
           <div id="chr-perks"></div>
+          <div id="chr-seals" class="hidden"></div>
           <div id="chr-log-tab" class="hidden">
             <div id="chr-filters" class="inv-filters"></div>
             <div id="chr-log" class="chr-list chr-scroll"></div>
