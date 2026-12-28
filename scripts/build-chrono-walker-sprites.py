@@ -458,6 +458,11 @@ def build(sword=False):
     save_png(sheet, folder / data["image"])
     (folder/data["palette"]).write_bytes((parts/data["palette"]).read_bytes())
     (folder/f"{body}.json").write_text(json.dumps(data, separators=(",",":"))+"\n")
+    # Pose the legs once after packing, so the previews and the pilot use
+    # identical feet and the existing wrist rig keeps its sampling grid.
+    gait = ROOT / "scripts/chrono-walker-gait.mjs"
+    animation = subprocess.check_output(["node", gait, folder / f"{body}.json"])
+    (folder / data["image"]).write_bytes(animation)
     previews(data, folder, body, sword)
     print(f"{body} {sheet.size}: {len(rects)} pilot frames")
 
