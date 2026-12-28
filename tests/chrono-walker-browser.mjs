@@ -176,6 +176,8 @@ async function smoke() {
     Es.render();
     const sprite = player.sprite;
     const directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"];
+    const counts = {walk:8, idle:3, attack:5, cast:6, sit:3, pickup:3, ready:6,
+      hurt:3, freeze:1, freeze2:1, dead:1};
     async function verifyAction(sheets, key, unique) {
       const swordPilot = sheets === one;
       const action = sheets.body.actions[key];
@@ -185,16 +187,16 @@ async function smoke() {
         sprite.dir = dir;
         sprite.speed = 1;
         const seq = action.dirs[dir];
-        check(seq.length === {idle:3, walk:8, attack:5, cast:6}[key], key + " count");
-        if (!fullHeight && dir % 2 === 0) {
+        check(seq.length === counts[key], key + " count");
+        if (!fullHeight && key !== "sit" && dir % 2 === 0) {
           check(seq.every(([id], i) => id === action.dirs[dir + 1][i][0]),
             label + " must use the adjacent diagonal " + key + " frames");
         }
         sprite.play(key, true, true);
         sprite.time = action.delay * 0.01;
         for (const [frame, [id]] of seq.entries()) {
-          // Idle uses head direction. Other actions advance on the sprite's clock.
-          sprite.headDir = key === "idle" ? frame : 0;
+          // Idle and sitting use head direction. The other actions advance on the clock.
+          sprite.headDir = key === "idle" || key === "sit" ? frame : 0;
           sprite.refresh();
           const tex = sprite.sprites.get("body").texture;
           const tag = (swordPilot ? "sword-" : "") + label + "-" + key + "-" + frame;
@@ -219,10 +221,10 @@ async function smoke() {
       sprite.setSheets(sheets);
       const unique = new Set();
       let checked = 0;
-      for (const key of ["walk", "idle", "attack", "cast"]) {
+      for (const key of Object.keys(counts)) {
         checked += await verifyAction(sheets, key, unique);
       }
-      check(checked === 176 && unique.size === 132, "Unexpected number of preview frames");
+      check(checked === 320 && unique.size === 172, "Unexpected number of preview frames");
     }
     // Exercise the normal input and animation clocks with the sword equipped.
     // Start each short walk on the same clear spot, well before the first cast.
@@ -246,7 +248,7 @@ async function smoke() {
       check(seen.length > 8 && seen.every((frame, i) => frame === i % 8), keys + " walk sequence");
     }
     game.keys.clear();
-    return "Verified 132 bare and 132 sword poses in 352 slots, foot anchors, 16 walk loops and 8 sword movement directions";
+    return "Verified 172 bare and 172 sword poses in 640 slots, ground anchors, 16 walk loops and 8 sword movement directions";
   }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {

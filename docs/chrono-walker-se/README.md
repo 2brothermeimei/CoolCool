@@ -1,6 +1,24 @@
 # 一轉力力・空手與救世劍八方向動作試作
 
-空手與持劍各有 132 幀新版動作，另外各有 108 幀沿用 EA。兩份圖集只供本機測試，線上遊戲、廣場力力、諾亞和技能數值都維持原樣。
+空手與持劍各有 172 幀新版動作，另外各有 68 幀沿用 EA。兩份圖集只供本機測試，線上遊戲、廣場力力、諾亞和技能數值都維持原樣。
+
+## 坐下、拾取、備戰、受擊與倒地
+
+![出征場景，左欄空手，右欄持救世劍](poses/scene.gif)
+
+左欄空手，右欄持劍。由上到下依序朝左上、右上、左下、右下。這是出征場景定點截圖的兩倍放大對照。為了看清楚動作，拾取與受擊放慢到每格 150 ms，備戰播放兩輪，坐姿和倒地另加停留時間。遊戲原有播放時序維持不變。
+
+| 動作 | 空手八方向 | 持劍八方向 | 圖集播放方式 |
+| --- | --- | --- | --- |
+| 坐下 | [放大](poses/sit-8dir-4x.png) | [放大](sword/poses/sit-8dir-4x.png) | 八方向各一張，同方向的三個頭部朝向共用一張 |
+| 拾取 | [放大](poses/pickup-8dir-4x.gif) · [逐格](poses/pickup-frames.png) | [放大](sword/poses/pickup-8dir-4x.gif) · [逐格](sword/poses/pickup-frames.png) | 1、2、1 |
+| 備戰 | [放大](poses/ready-8dir-4x.gif) · [逐格](poses/ready-frames.png) | [放大](sword/poses/ready-8dir-4x.gif) · [逐格](sword/poses/ready-frames.png) | 1、2、3、3、2、1 |
+| 受擊 | [放大](poses/hurt-8dir-4x.gif) · [逐格](poses/hurt-frames.png) | [放大](sword/poses/hurt-8dir-4x.gif) · [逐格](sword/poses/hurt-frames.png) | 1、2、1 |
+| 倒地 | [放大](poses/dead-8dir-4x.png) | [放大](sword/poses/dead-8dir-4x.png) | 每組一張 |
+
+朝左上備戰時，右爪握劍藏在身後，近側左爪向前。朝右上拾取時，右爪收劍，劍尖避開伸向地面的左爪。倒地後劍平放在手邊。
+
+除坐下外，這批動作沿用四組斜向。兩個定格沿用受擊第 2 格（`freeze`）與備戰第 1 格（`freeze2`）。與 [298348f](https://github.com/AdultCornSoup/ACS-R/commit/298348f66896065f7703bfb5d99fbd6a5d4c2c63) 比較，空手和持劍各更新 40 格，另外各 200 格的像素、尺寸與錨點完全相同。調色盤和動作索引也相同。
 
 ## 持劍待機、斜劈與施法
 
@@ -16,7 +34,7 @@
 
 待機八方向各自繪製。普攻和施法各畫四個斜向，南用西南、西用西北、北用東北、東用東南。三組新斜向採用和右下相同的時序。左上揮劍時，右爪被身體遮住，左爪仍在近側。左下的尾巴留在畫面右邊，施法第 2 格閉眼平舉劍。
 
-這一輪新增 21 格待機、15 格斜劈、18 格施法。與 [dbb04bf](https://github.com/AdultCornSoup/ACS-R/commit/dbb04bf1e24ed6b8fa4d8f34b86b54bc1575b22a) 比較，持劍圖集其餘 186 格的像素與錨點都相同，包含全部 64 格走路。調色盤和動作索引也未更動。
+[298348f](https://github.com/AdultCornSoup/ACS-R/commit/298348f66896065f7703bfb5d99fbd6a5d4c2c63) 新增 21 格待機、15 格斜劈、18 格施法。與 [dbb04bf](https://github.com/AdultCornSoup/ACS-R/commit/dbb04bf1e24ed6b8fa4d8f34b86b54bc1575b22a) 比較，持劍圖集其餘 186 格的像素與錨點都相同，包含全部 64 格走路。調色盤和動作索引也未更動。
 
 ## 空手八方向預覽
 
@@ -76,7 +94,7 @@
 
 [右下四組原始試作](frames.png) 保留作為比對基準。每張動作條採用同一縮放比例。待機和走路高度為 73 至 75 px，錨點在腳底上方 4 px。
 
-瀏覽器在出征場景檢查空手和持劍各 176 個播放位置。檢查項目包括共用方向、貼圖索引、腳底錨點、待機與步行高度，以及兩套各八方向步行從第 8 格回到第 1 格。持劍另以八組方向鍵輸入各推進 64 次，每次 1/60 秒，核對實際位移、方向和連續換格。
+瀏覽器在出征場景檢查空手和持劍各 320 個播放位置。檢查項目包括共用方向、貼圖索引、腳底錨點、待機與步行高度，以及兩套各八方向步行從第 8 格回到第 1 格。持劍另以八組方向鍵輸入各推進 64 次，每次 1/60 秒，核對實際位移、方向和連續換格。
 
 用圖集最下方 8 列的奶白色腳掌估算雙腳中心，同方向的待機格左右變化最多 0.5 px。西南、西北、東北施法各為 1 px，原有東南為 1.5 px。這是定點量測，地圖移動時腳掌相對地面的滑動量仍待確認。
 
@@ -86,7 +104,7 @@
 
 ```sh
 python3 scripts/build-chrono-walker-sprites.py
-node --test tests/chrono-walker-sword-motion.test.mjs tests/standalone-chrono-walker.test.mjs tests/standalone-noah.test.mjs
+node --test tests/chrono-walker-*.test.mjs tests/standalone-chrono-walker.test.mjs tests/standalone-noah.test.mjs
 mkdir -p test-results/chrono-se
 CHRONO_SE_PILOT=frames CHRONO_CAPTURE=test-results/chrono-se node tests/chrono-walker-browser.mjs
 CHRONO_SE_PILOT=smoke node tests/chrono-walker-browser.mjs
@@ -96,11 +114,6 @@ CHRONO_SE_PILOT=smoke node tests/chrono-walker-browser.mjs
 
 ## 尚未繪製的新版動作條
 
-[初創空手](../../sprite-src/chrono_walker/1/bare/) 和[初創持劍](../../sprite-src/chrono_walker/1/sword/) 各有 24 張動作條，各缺下表 25 張。其餘六套的動作條尚未製作。
+[初創空手](../../sprite-src/chrono_walker/1/bare/) 和[初創持劍](../../sprite-src/chrono_walker/1/sword/) 各完成 41 張動作條。每套尚缺 `attack2` 和 `attack3` 的西南、西北、東北、東南，共 8 張。其餘六套的動作條尚未製作。
 
-| 檔名 | 缺少的方向 |
-| --- | --- |
-| sit_all.png | 一張八方向坐姿 |
-| pickup、ready、attack2、attack3、hurt、dead | 各需 sw、nw、ne、se |
-
-檔名 ready-8dir 的 GIF 是待機往返預覽，與尚未繪製的戰鬥預備動作 ready 分開。
+本目錄的 `ready-8dir` 預覽沿用早期命名，顯示待機時的摩拳擦掌。兩套圖集的 `poses/ready-8dir` 才是戰鬥備戰動作。
