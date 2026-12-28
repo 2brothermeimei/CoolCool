@@ -4,7 +4,7 @@ import { createMvpBadge } from "../standalone-battle-effects.js";
 import { uiText, uiLabel, loadUiText } from "../standalone-ui-text.js";
 import { BOSSES } from "../standalone-world-boss-protocol.js";
 import { SKILL_TEST, practiceStage, practiceBattle, openPractice, mountPractice } from "../standalone-skill-test.js";
-import { extendStealth, buffKey, effectiveBuff, visibleBuffs } from "../standalone-stealth.js";
+import { extendStealth, buffKey, effectiveBuff, visibleBuffs, applyWeaponCrit, critWithBonus } from "../standalone-stealth.js";
 import { XMAS_STAGE, XMAS_STAGE_ENTRY, XMAS_NPC, XMAS_BALLS, XMAS_BALL_IDS, XMAS_PANEL, XMAS_STOCKING, XMAS_BLIND, xmasBlindStep, extendFestivalTables, applyXmasWeather, drawXmasSnow, xmasIceStep, xmasIceFriction, addXmasIce, XMAS_GARM_EGG, XMAS_GARM_PET } from "../standalone-xmas.js";
 import { renderCharacterSlot } from "../standalone-character-previews.js";
 import { loadPortrait } from "../standalone-entry-media.js";
@@ -34,7 +34,6 @@ import { TIMEHOLDER, triggerTimeholder, triggerPunk, clockGuardDamage, applyRide
 import { installXmasCardHooks, xmasCardOnCrit, xmasCardResistance, xmasIceTitanGuard, captureXmasCardState, restoreXmasCardState, XMAS_BALL_CARD_RATES } from "../standalone-xmas-cards.js";
 import { GEFFEN_DUNGEON_ID, updateBossMelee } from "../standalone-geffen-dungeon.js";
 import { scoreStatChanges } from "../standalone-gear-score.js";
-import { applyWeaponCrit, critWithBonus } from "../standalone-critical.js";
 import { BLEED_ON_HIT, METEOR_ON_HIT, NIGHTMARE_CURSE, SONIC_BLOW_ON_HIT, createTriggeredSkill } from "../standalone-card-triggers.js";
 import { createGlastHeimStory, glastAdvancement, hasGlastAdvancement, awakenRescued, glastStoryCleared, GLAST_STORY_SPRITES, GLAST_EPILOGUE_MAP } from "../standalone-glast-heim-story.js";
 import { consumePartySupport, skillHealing } from "../standalone-party-healing.js";
