@@ -1,6 +1,5 @@
 import { guildService, guildArtifactRules, requestBattlePass } from "../standalone-guilds.js";
 import { skillFX } from "./soul_linker-JI7_ZzFw.js";
-import { openSkillSeals, skillSealSelection, skillSealTitle, skillSealHelp } from "../standalone-skill-seals.js";
 import { createMvpBadge } from "../standalone-battle-effects.js";
 import { uiText, uiLabel, loadUiText } from "../standalone-ui-text.js";
 import { BOSSES } from "../standalone-world-boss-protocol.js";
@@ -5105,17 +5104,49 @@ function eligibleSkillCards(job,loadout) {
       (!skill.weapons || skill.weapons.includes(loadout.weapon?.wtype ?? ""));
   }).map(({id}) => id);
 }
+// A change of weapon or a talent reset can temporarily remove a sealed skill
+// from the pool. Keep its slot visible so the player can still release it.
 function savedSkillSeals(ids,capacity) {
-  return skillSealSelection(ids,capacity,id => Object.hasOwn(we,id) && !bn(id) && id !== "potion");
+  if (!Array.isArray(ids) || !Number.isInteger(capacity) || capacity <= 0) return [];
+  const selected = [];
+  for (const id of ids) {
+    if (typeof id !== "string" || selected.includes(id) || !Object.hasOwn(we,id) || bn(id) || id === "potion") continue;
+    selected.push(id);
+    if (selected.length === capacity) break;
+  }
+  return selected;
 }
-function chronicleSkillSeals(characterId,updatePoints) {
+
+const skillSealTitle = tr => tr("Sellos", "Skill seals", "技能封印", "Selos", "スキル封印");
+const skillSealHelp = tr => tr(
+  "En nuevas expediciones, las habilidades selladas no se equipan al inicio ni salen en cartas de nivel. Los efectos pasivos se conservan. Espacios compartidos, cambios gratis por personaje.",
+  "Sealed skills are excluded from starting skills and level-up cards on new expeditions. Talent passives still apply. Slots are shared, with free changes per character.",
+  "新遠征開場不會自帶封印的技能，升級也抽不到。天賦的被動效果保留。封印欄全帳號共用，各角色可免費更換。",
+  "Em novas expedições, habilidades seladas não são equipadas no início nem aparecem nas cartas de nível. Os efeitos passivos continuam ativos. Espaços compartilhados, trocas grátis por personagem.",
+  "次の遠征から封印したスキルは開始時に習得せず、レベルアップカードにも出ません。才能のパッシブ効果は残ります。枠はアカウント共通で、キャラごとに無料で変更できます。"
+);
+
+async function chronicleSkillSeals(characterId,updatePoints) {
+  const panel = On("chr-seals"), loading = document.createElement("span");
+  loading.textContent = S("Cargando…","Loading…","載入中…","Carregando…","読み込み中…");
+  panel.replaceChildren(loading);
+  let openSkillSeals;
+  try {
+    ({openSkillSeals} = await import("../standalone-skill-seals.js"));
+  } catch (error) {
+    console.error("Skill seals",error);
+    loading.textContent = uiText("載入失敗，請確認連線後重新整理頁面。");
+    return;
+  }
+  // A newer tab visit may have replaced this loading message.
+  if (!loading.isConnected || panel.classList.contains("hidden")) return;
   const hero = st(characterId);
   if (!hero) return;
   const loadout = yg(hero);
   const talentStarts = new Set(loadout.starts.map(start => start.skill).filter(id => we[id]?.create && !bn(id)));
   const available = [...new Set([...eligibleSkillCards(Oc(hero).id,loadout), ...talentStarts])];
-  openSkillSeals(On("chr-seals"), {
-    tr:S, escape:Pa, costs:skillSealPerk.cost,
+  openSkillSeals(panel, {
+    tr:S, escape:Pa, costs:skillSealPerk.cost, help:skillSealHelp(S),
     skill(id) {
       const def = we[id];
       return {name:def.name,icon:re.icons.get(def.icon) ?? "",talentStart:talentStarts.has(id),

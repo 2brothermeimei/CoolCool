@@ -1,32 +1,10 @@
-// A change of weapon or a talent reset can temporarily remove a sealed skill
-// from the pool. Keep its slot visible so the player can still release it.
-export function skillSealSelection(ids, capacity, known) {
-  if (!Array.isArray(ids) || !Number.isInteger(capacity) || capacity <= 0) return [];
-  const selected = [];
-  for (const id of ids) {
-    if (typeof id !== "string" || selected.includes(id) || !known(id)) continue;
-    selected.push(id);
-    if (selected.length === capacity) break;
-  }
-  return selected;
-}
-
 export function toggleSkillSeal({ selected, available, capacity }, id) {
   if (selected.includes(id)) return selected.filter(skill => skill !== id);
   if (selected.length >= capacity || !available.includes(id)) return null;
   return [...selected, id];
 }
 
-export const skillSealTitle = tr => tr("Sellos", "Skill seals", "技能封印", "Selos", "スキル封印");
-export const skillSealHelp = tr => tr(
-  "En nuevas expediciones, las habilidades selladas no se equipan al inicio ni salen en cartas de nivel. Los efectos pasivos se conservan. Espacios compartidos, cambios gratis por personaje.",
-  "Sealed skills are excluded from starting skills and level-up cards on new expeditions. Talent passives still apply. Slots are shared, with free changes per character.",
-  "新遠征開場不會自帶封印的技能，升級也抽不到。天賦的被動效果保留。封印欄全帳號共用，各角色可免費更換。",
-  "Em novas expedições, habilidades seladas não são equipadas no início nem aparecem nas cartas de nível. Os efeitos passivos continuam ativos. Espaços compartilhados, trocas grátis por personagem.",
-  "次の遠征から封印したスキルは開始時に習得せず、レベルアップカードにも出ません。才能のパッシブ効果は残ります。枠はアカウント共通で、キャラごとに無料で変更できます。"
-);
-
-export function openSkillSeals(root, { tr, escape, costs, skill, read, unlock, save }) {
+export function openSkillSeals(root, { tr, escape, costs, help, skill, read, unlock, save }) {
   const points = n => tr(`${n} pts`, `${n} pts`, `${n} 點`, `${n} pts`, `${n} pt`);
   const remove = tr("Quitar sello", "Unseal", "解除封印", "Remover selo", "封印解除");
   const empty = tr("Libre", "Empty", "空欄", "Livre", "空き");
@@ -72,7 +50,7 @@ export function openSkillSeals(root, { tr, escape, costs, skill, read, unlock, s
           ${balance < price ? `${short} ${points(price - balance)}` : `${buy} · ${points(price)}`}</button>` : ""}
       </div>
       <div class="seal-slots">${slots.join("")}</div>
-      <div class="seal-note" role="status">${message || skillSealHelp(tr)}</div>
+      <div class="seal-note" role="status">${message || help}</div>
       <div class="seal-grid chr-scroll">${tiles.join("")}</div>`;
     root.querySelector(".seal-grid").scrollTop = scroll;
 

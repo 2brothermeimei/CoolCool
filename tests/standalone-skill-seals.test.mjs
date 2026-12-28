@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
-import { skillSealSelection, toggleSkillSeal } from "../ro-survivors-frontend-2026-12-02/standalone-skill-seals.js";
+import { toggleSkillSeal } from "../ro-survivors-frontend-2026-12-02/standalone-skill-seals.js";
 
 // Exercise the same Deed Point ledger as the Chronicler, including the old perks.
 const main = readFileSync(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
@@ -60,12 +60,14 @@ test("purchases need sufficient points and a successful write and stop at three"
 });
 
 test("legacy, duplicate, malformed and excess selections cannot add seals", () => {
-  const valid = new Set(["a","b","c","d"]);
-  const read = (ids,slots) => skillSealSelection(ids,slots,id => valid.has(id));
+  const rules = main.slice(main.indexOf("function savedSkillSeals("),main.indexOf("const skillSealTitle"));
+  const scope = { we:{a:{},b:{},c:{},d:{},basic:{},potion:{}}, bn:id=>id==="basic" };
+  vm.runInNewContext(rules,scope);
+  const read = (ids,slots) => Array.from(scope.savedSkillSeals(ids,slots));
   assert.deepEqual(read(undefined,3),[]);
   assert.deepEqual(read("a",1),[]);
   assert.deepEqual(read(["a"],0),[]);
-  assert.deepEqual(read(["unknown","a","a",{},"b","c","d"],3),["a","b","c"]);
+  assert.deepEqual(read(["unknown","basic","potion","a","a",{},"b","c","d"],3),["a","b","c"]);
   assert.deepEqual(read(["a","b"],1),["a"]);
 });
 

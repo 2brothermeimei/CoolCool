@@ -108,6 +108,10 @@ try {
   browser = await chromium.launch({ headless:true, args:["--enable-unsafe-swiftshader"] });
   const page = await browser.newPage({ locale:"zh-TW", serviceWorkers:"block", viewport:{width:1280,height:850} });
   const errors = [];
+  let loadedSeals = false;
+  page.on("request", request => {
+    if (request.url().endsWith("/standalone-skill-seals.js")) loadedSeals = true;
+  });
   page.on("pageerror", error => { errors.push(error.message); console.error(error); });
   await page.route("https://**", route => route.abort());
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({ contentType:"text/javascript", body:main+hook }));
@@ -118,10 +122,12 @@ try {
     await page.waitForSelector('link[href="./standalone-skill-seals.css"]', {state:"attached"});
   };
   await ready();
+  assert.equal(loadedSeals,false,"the seal panel should not load on the title screen");
   page.setDefaultTimeout(6000);
   const show = async (slot=0) => {
     await page.evaluate(slot => sealTest.show(slot), slot);
     await page.click('[data-chr="seals"]');
+    await page.waitForSelector("#chr-seals .seal-grid");
   };
   const balance = () => page.evaluate(() => sealTest.balance());
   const saved = () => page.evaluate(() => sealTest.saved());
