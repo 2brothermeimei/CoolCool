@@ -16,10 +16,22 @@
 
 ## 持劍動作
 
+- [八方向待機](../../../../docs/chrono-walker-se/sword/idle-frames.png) 每方向 3 格。角色站定時以兩腳中心對齊，避免劍尖移動時帶動整個身體平移。
 - [八方向走路](../../../../docs/chrono-walker-se/sword/walk-8dir-4x.gif) 每方向 8 格。可用[逐格圖](../../../../docs/chrono-walker-se/sword/walk-frames.png) 檢查正面換步和轉身後的握劍遮擋。
-- [普攻主版](attack_se.png) 採五格斜劈。第 2 格舉劍，第 3 格轉身揮過胸前，第 4 格沉身收低，第 5 格回正。
-- [施法](cast_se.png) 由右爪畫弧引導，第 4 格劍身直立時由左爪施放。劍尖避開眼睛。
+- [普攻主版](../../../../docs/chrono-walker-se/sword/attack-frames.png) 採五格斜劈。第 2 格舉劍，第 3 格轉身揮過胸前，第 4 格沉身收低，第 5 格回正。
+- [施法](../../../../docs/chrono-walker-se/sword/cast-frames.png) 由右爪畫弧引導，第 4 格劍身直立時由左爪施放。劍尖避開眼睛。
 - [刺擊備案](alternates/thrust_se.png) 保留原始動作條，沒有加入遊戲索引。若要切回刺擊，將該動作條用作 `attack_se.png`，並把打包腳本的 `SWORD_SE["attack"]` 校準值一起改回 `(382, [242, 205, 148, 205, 242])`，再重新打包。[預覽對照](../../../../docs/chrono-walker-se/README.md#斜劈與施法)
+
+### 四組斜向的遮擋
+
+| 出征朝向 | 普攻 | 施法 | 檢查重點 |
+| --- | --- | --- | --- |
+| 南、西南 | [左下](attack_sw.png) | [左下](cast_sw.png) | 尾巴保持在畫面右側。閉眼平舉劍時，右爪仍扣住護手後的短柄。 |
+| 西、西北 | [左上](attack_nw.png) | [左上](cast_nw.png) | 近側是空手，劍從身體後方劈出，身體可遮住遠側握點。 |
+| 北、東北 | [右上](attack_ne.png) | [右上](cast_ne.png) | 右爪在畫面右側，劍尖隨抬腕上揚，斜劈後壓低。 |
+| 東、東南 | [右下](attack_se.png) | [右下](cast_se.png) | 保留定案動作，握柄藏在拳背後，柄尾跟著右爪。 |
+
+[出征場景四向對照](../../../../docs/chrono-walker-se/sword/spellblade-scene.gif) 的四格位置與角色朝向一致。
 
 ## 握法與定位
 

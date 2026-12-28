@@ -41,20 +41,35 @@ STRIPS = {
 }
 
 
-# All sword walks have individual drawings. The other actions use the SE
-# pilot, including the E attack and cast slots that already share its frames.
+# Keep the approved SE calibrations together with the thrust fallback notes.
 SWORD_SE = {
     "idle": (617, [362, 362, 362]),
     "walk": (399, [216, 205, 193, 193, 199, 203, 195, 194]),
     "attack": (401, [220, 216, 195, 206, 220]),
     "cast": (398, [216, 221, 265, 255, 238, 216]),
 }
-SWORD_WALK = [
-    (383, [260,261]*4), (357, [273,239,209,208,274,239,208,210]),
-    (388, [248]*8), (393, [232]*8),
-    (361, [224,219,214,208,223,221,218,215]), (380, [234,235,234,234,234,235,234,235]),
-    (376, [226]*8), SWORD_SE["walk"],
-]
+SWORD_STRIPS = {
+    "idle": [
+        (608, [407,408,408]), (577, [429,395,367]),
+        (612, [414,413,413]), (618, [392,391,391]),
+        (602, [348]*3), (611, [335]*3),
+        (617, [353,353,354]), SWORD_SE["idle"],
+    ],
+    "walk": [
+        (383, [260,261]*4), (357, [273,239,209,208,274,239,208,210]),
+        (388, [248]*8), (393, [232]*8),
+        (361, [224,219,214,208,223,221,218,215]), (380, [234,235,234,234,234,235,234,235]),
+        (376, [226]*8), SWORD_SE["walk"],
+    ],
+    "attack": [
+        (379, [251,230,215,257,251]), (368, [248,231,246,257,248]),
+        (379, [211,208,204,173,211]), SWORD_SE["attack"],
+    ],
+    "cast": [
+        (392, [271,226,207,223,243,234]), (392, [244,244,243,244,244,244]),
+        (376, [194,194,193,195,194,195]), SWORD_SE["cast"],
+    ],
+}
 
 
 def read_strip(action, direction, pitch, centers, source=SRC):
@@ -87,7 +102,10 @@ def read_strip(action, direction, pitch, centers, source=SRC):
         if action == "idle":
             # Keep the three poses on the same sampling grid as the paws move.
             center = centers[n]
-            pad = 270 if source.name == "sword" else (210 if name == "se" else 240)
+            if source.name == "sword":
+                pad = 270 if name == "se" else pitch
+            else:
+                pad = 210 if name == "se" else 240
             if box[0] < center - pad or box[2] > center + pad:
                 raise ValueError(f"{tag}: outside the idle crop")
             box = (center - pad, box[1], center + pad, box[3])
@@ -138,7 +156,7 @@ def direction_preview(action, folder, body, sword):
     bg = "#182238"
     count = len(STRIPS[action][0][1])
     # The N/NE punch extends 41 px to the right of the anchor.
-    width = 112 if sword else 84 if action == "attack" else 80
+    width = (112 if action == "walk" else 128) if sword else (84 if action == "attack" else 80)
     contact = Image.new("RGB", (44 + width*count, 24 + 88*8), bg)
     draw = ImageDraw.Draw(contact)
     frames = []
@@ -163,13 +181,13 @@ def direction_preview(action, folder, body, sword):
         timing = [100,90,90,100]*2 if action == "walk" else [100]*count
         clip[0].save(folder/f"{action}-8dir-{zoom}x.gif", save_all=True,
                      append_images=clip[1:], duration=timing, loop=0)
-        if action == "idle":
+        if action == "idle" and not sword:
             clip[0].save(folder/f"ready-8dir-{zoom}x.gif", save_all=True,
                          append_images=[clip[1],clip[2],clip[1]], duration=[270,130,270,130], loop=0)
 
 
 def previews(info, folder, body, sword):
-    for key in (("walk",) if sword else STRIPS):
+    for key in STRIPS:
         direction_preview(key, folder, body, sword)
     bg = "#182238"
     width, center = (108, 42) if sword else (84, 42)
@@ -230,14 +248,10 @@ def build(sword=False):
             palette.size != (256,1) or pal[0,3] != 0):
         raise ValueError("Unexpected EA layout")
     changed = set()
-    for action, strips in STRIPS.items():
+    for action, strips in (SWORD_STRIPS if sword else STRIPS).items():
         seq = data["actions"][action]
         directions = range(8) if len(strips) == 8 else range(1, 8, 2)
-        if sword and action != "walk":
-            work = [(7, SWORD_SE[action])]
-        else:
-            work = zip(directions, SWORD_WALK if sword else strips, strict=True)
-        for direction, (pitch, centers) in work:
+        for direction, (pitch, centers) in zip(directions, strips, strict=True):
             if len(strips) == 4 and seq["dirs"][direction - 1] != seq["dirs"][direction]:
                 raise ValueError(f"{action}: shared direction pair changed at {direction}")
             frames = read_strip(action, direction, pitch, centers, source)
@@ -254,11 +268,10 @@ def build(sword=False):
             raise ValueError(f"{key}: unexpected directions")
         for direction,entries in enumerate(seq["dirs"]):
             for n,(idx,_,_) in enumerate(entries):
-                updated = key in STRIPS and (not sword or key == "walk" or direction == 7 or
-                                             (direction == 6 and key in ("attack", "cast")))
+                updated = key in STRIPS
                 if not (0 <= idx < len(rendered)) or (idx in changed) != updated:
                     raise ValueError(f"{key} direction {direction} frame {n+1}: unexpected reference")
-    if len(changed) != (78 if sword else 132):
+    if len(changed) != 132:
         raise ValueError(f"{body}: unexpected pose count {len(changed)}")
     sheet, rects, _ = pack_sprite_atlas(rendered, share_mirrors=False)
     data["frames"] = rects

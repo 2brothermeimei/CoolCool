@@ -182,12 +182,14 @@ async function smoke() {
       let checked = 0;
       const fullHeight = key === "idle" || key === "walk";
       for (const [dir, label] of directions.entries()) {
-        // Sword walks cover all directions. E shares SE's attack and cast.
-        if (swordPilot && key !== "walk" && dir !== 7 && !(dir === 6 && !fullHeight)) continue;
         sprite.dir = dir;
         sprite.speed = 1;
         const seq = action.dirs[dir];
         check(seq.length === {idle:3, walk:8, attack:5, cast:6}[key], key + " count");
+        if (!fullHeight && dir % 2 === 0) {
+          check(seq.every(([id], i) => id === action.dirs[dir + 1][i][0]),
+            label + " must use the adjacent diagonal " + key + " frames");
+        }
         sprite.play(key, true, true);
         sprite.time = action.delay * 0.01;
         for (const [frame, [id]] of seq.entries()) {
@@ -213,14 +215,14 @@ async function smoke() {
       }
       return checked;
     }
-    for (const [sheets, slots, poses] of [[bare, 176, 132], [one, 89, 78]]) {
+    for (const sheets of [bare, one]) {
       sprite.setSheets(sheets);
       const unique = new Set();
       let checked = 0;
       for (const key of ["walk", "idle", "attack", "cast"]) {
         checked += await verifyAction(sheets, key, unique);
       }
-      check(checked === slots && unique.size === poses, "Unexpected number of preview frames");
+      check(checked === 176 && unique.size === 132, "Unexpected number of preview frames");
     }
     // Exercise the normal input and animation clocks with the sword equipped.
     // Start each short walk on the same clear spot, well before the first cast.
@@ -244,7 +246,7 @@ async function smoke() {
       check(seen.length > 8 && seen.every((frame, i) => frame === i % 8), keys + " walk sequence");
     }
     game.keys.clear();
-    return "Verified 132 bare and 78 sword poses in 265 slots, foot anchors, 16 walk loops and 8 sword movement directions";
+    return "Verified 132 bare and 132 sword poses in 352 slots, foot anchors, 16 walk loops and 8 sword movement directions";
   }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {
