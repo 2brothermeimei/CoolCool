@@ -1,4 +1,5 @@
 import { fetchAsset } from "./standalone-asset-timeout.js";
+import { playAsuraStrike } from "./standalone-asura-strike-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -252,6 +253,9 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   function play(game, id, x, y, radius, duration = 0, loop = false, roll, target) {
     const spec = resolve(id);
     if (!spec || !game.fxRoom?.()) return;
+    // 阿修羅霸凰拳: the approved reconstruction replaces the old STR clip. (x, y) is the target.
+    if (id === "asura_strike" && !legacy(id) && game.player
+      && playAsuraStrike(game, Sprite, Container, x - game.player.x, y - game.player.y)) return;
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -279,6 +283,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function impact(id, x, y) {
     const spec = resolve(id);
+    // The approved asura_strike effect already draws its own impact.
+    if (id === "asura_strike" && !legacy(id)) return null;
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
