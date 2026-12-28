@@ -119,6 +119,8 @@
     "npc_prince2": "sprites/npc_prince2.json",
     "npc_bishop": "sprites/npc_bishop.json",
     "npc_minister": "sprites/npc_minister.json",
+    "npc_minister_guest": "sprites/npc_minister_guest.json",
+    "npc_dungeon": "sprites/npc_dungeon.json",
     "npc_noble": "sprites/npc_noble.json",
     "npc_noble2": "sprites/npc_noble2.json",
     "npc_lady": "sprites/npc_lady.json",

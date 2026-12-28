@@ -47,9 +47,24 @@ const parade = git('ls-files', assets + 'parade').toString().trim().split('\n')
   .filter(name => !ids.includes(path.basename(name, '.json')));
 git('checkout', 'HEAD', '--', ...parade);
 
+// A new sprite id has no portrait yet: it joins the pack that holds its neighbours.
+const portraitPacks = before.media.morePortraits;
+const placed = new Set([before.media.portraits, ...portraitPacks].flatMap(pack => pack.keys));
+const added = new Map();
+for (const id of ids) {
+  if (placed.has(id) || !(id in fresh)) continue;
+  const pack = portraitPacks.find(entry => id < entry.keys.at(-1)) ?? portraitPacks.at(-1);
+  pack.keys = [...pack.keys, id].sort();
+  added.set(pack, [...added.get(pack) ?? [], id]);
+}
+
 let changed = 0;
 for (const pack of packs(before.media)) {
-  const entries = read(pack.file);
+  let entries = read(pack.file);
+  if (added.has(pack)) {
+    for (const id of added.get(pack)) entries[id] = '';
+    entries = Object.fromEntries(pack.keys.map(key => [key, entries[key]]));
+  }
   const mine = ids.filter(id => id in entries && id in fresh && entries[id] !== fresh[id]);
   if (!mine.length) continue;
   for (const id of mine) entries[id] = fresh[id];

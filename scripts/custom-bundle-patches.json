@@ -719,6 +719,78 @@
       "find": "document.title=`Demo #${t.id} · RO Survivors`,",
       "replace": "document.title=`Demo #${t.id} · ${S(\"Candy Kingdom Survivors\",\n\"Candy Kingdom Survivors\",\n\"糖果王國倖存者\",\n\"Candy Kingdom Survivors\",\n\"キャンディ王国サバイバーズ\")}`,\n",
       "marker": "document.title=`Demo #${t.id} · ${S(\"Candy Kingdom Survivors\",\n\"Candy Kingdom Survivors\",\n\"糖果王國倖存者\",\n\"Candy Kingdom Survivors\",\n\"キャンディ王国サバイバーズ\")}`,\n"
+    },
+    {
+      "id": "candy-npc-story-minister",
+      "find": "q8=[{id:\"npc_minister\",...me(75.5,34)",
+      "replace": "q8=[{id:\"npc_minister_guest\",...me(75.5,34)",
+      "marker": "q8=[{id:\"npc_minister_guest\",...me(75.5,34)"
+    },
+    {
+      "id": "candy-npc-gate-sheets",
+      "find": "\"npc_librarian\",\"npc_postman\",\"npc_lantern_girl\",\"npc_santa\"];",
+      "replace": "\"npc_librarian\",\"npc_postman\",\"npc_dungeon\",\"npc_lantern_girl\",\"npc_santa\"];",
+      "marker": "\"npc_librarian\",\"npc_postman\",\"npc_dungeon\",\"npc_lantern_girl\",\"npc_santa\"];"
+    },
+    {
+      "id": "candy-npc-gate-event",
+      "find": "{ id:\"event\", avatar:{ classDef:_e(tV), parts:specialDungeonParts }, name:",
+      "replace": "{ id:\"event\", sheet:\"npc_dungeon\", name:",
+      "marker": "{ id:\"event\", sheet:\"npc_dungeon\", name:"
+    },
+    {
+      "id": "candy-npc-gate-look",
+      "find": "      Ta(eV,aV,sV).catch(() => null),\n",
+      "replace": "      null, // the special dungeon host is a sprite sheet now (npc_dungeon)\n",
+      "marker": "      null, // the special dungeon host is a sprite sheet now (npc_dungeon)\n"
+    },
+    {
+      "id": "candy-npc-plaza-event",
+      "find": "{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc(\"event\",_e(tV),c,specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}",
+      "replace": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a));",
+      "marker": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a));"
+    },
+    {
+      "id": "candy-npc-facing-vendor",
+      "find": "475,584,3,()=>KU(",
+      "replace": "475,584,1,()=>KU(",
+      "marker": "475,584,1,()=>KU("
+    },
+    {
+      "id": "candy-npc-facing-armory",
+      "find": "362,720,3,()=>VU(",
+      "replace": "362,720,1,()=>VU(",
+      "marker": "362,720,1,()=>VU("
+    },
+    {
+      "id": "candy-npc-facing-smith",
+      "find": "652,408,3,()=>WU(",
+      "replace": "652,408,1,()=>WU(",
+      "marker": "652,408,1,()=>WU("
+    },
+    {
+      "id": "candy-npc-facing-jeweler",
+      "find": "560,496,3,()=>QU(",
+      "replace": "560,496,1,()=>QU(",
+      "marker": "560,496,1,()=>QU("
+    },
+    {
+      "id": "candy-npc-facing-presets",
+      "find": "-362,720,5,()=>talkToPresetKafra(",
+      "replace": "-362,720,7,()=>talkToPresetKafra(",
+      "marker": "-362,720,7,()=>talkToPresetKafra("
+    },
+    {
+      "id": "candy-npc-facing-stylist",
+      "find": "-475,584,5,()=>b9(",
+      "replace": "-475,584,7,()=>b9(",
+      "marker": "-475,584,7,()=>b9("
+    },
+    {
+      "id": "candy-npc-facing-skilltest",
+      "find": "uiText(\"與技能測試場交談\"), 320, 440, 3,",
+      "replace": "uiText(\"與技能測試場交談\"), 320, 440, 1,",
+      "marker": "uiText(\"與技能測試場交談\"), 320, 440, 1,"
     }
   ],
   "soul_linker": [

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "06950f16e256ba36422430c243a8188795040bd2da64c9a05ec7ce27b967994f",
+  "manifestHash": "55056b0824c0905af8aff70e3f1f18d3899e5e6d2d1a1932b396ff10a4d7114c",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -419,8 +419,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-2ea6fe390b6489aa.bin",
-        "sha256": "2ea6fe390b6489aaaf27ab39f537dab78e097a154974dc30757cc04ab3bc510d",
+        "file": "packs/entry-faces-f902ccd1172108f0.bin",
+        "sha256": "f902ccd1172108f055c2a82a4411ed5c4de7ccd48382470f7ca944f607faa640",
         "keys": [
           "ice_titan",
           "injustice",
@@ -486,6 +486,7 @@
           "npc_dead4",
           "npc_dead5",
           "npc_dead6",
+          "npc_dungeon",
           "npc_erdi",
           "npc_guard",
           "npc_jester",
@@ -502,6 +503,7 @@
           "npc_lili",
           "npc_maid",
           "npc_minister",
+          "npc_minister_guest",
           "npc_minstrel",
           "npc_noble",
           "npc_noble2",
@@ -511,8 +513,8 @@
         ]
       },
       {
-        "file": "packs/entry-faces-6be167c5265368f4.bin",
-        "sha256": "6be167c5265368f4de0b912b3bf619a6fb496a85b2f60c8f6a8dfe68347496ec",
+        "file": "packs/entry-faces-29701f0971ad4614.bin",
+        "sha256": "29701f0971ad4614c8bcf060dd4a8c7559ab0bee67aea6da799e86de354e2c53",
         "keys": [
           "npc_prince2",
           "npc_princess",
@@ -1806,23 +1808,23 @@
     }
   },
   "startup": {
-    "entries": 427,
+    "entries": 431,
     "packs": [
       {
-        "file": "packs/startup-c6bc54f7e21e1044.bin",
-        "sha256": "c6bc54f7e21e104486e0badee98d3376bc80eea2e808245cdda7037ad4ce75ab"
+        "file": "packs/startup-b924b3ae51ccbeaa.bin",
+        "sha256": "b924b3ae51ccbeaac606c605c1b399deb56fe2aeb09d2a3d0d37325a94e8c16e"
       },
       {
-        "file": "packs/startup-863c6cbfda4740ad.bin",
-        "sha256": "863c6cbfda4740ad78cd8567afa3ea5bcefa9a4c83caaea41d1273551d48b4d0"
+        "file": "packs/startup-c713dfc5bc1a9436.bin",
+        "sha256": "c713dfc5bc1a94360f992147b02da6d792c7fe9f8a2a2df1e0465ae7c03cf278"
       },
       {
-        "file": "packs/startup-8a3bc22b7714bd63.bin",
-        "sha256": "8a3bc22b7714bd6324135905c995dfae291dd9184819498d74c5e906316ad276"
+        "file": "packs/startup-1dfe11fc866d4753.bin",
+        "sha256": "1dfe11fc866d47535c98d72ddcdbc219653fa2ad3a1d8639ec0d02b5787340f0"
       },
       {
-        "file": "packs/startup-267fade96e661590.bin",
-        "sha256": "267fade96e661590e2a1e0cbd82176b1a49aee7990a3a15afb79825af0cd5fdd"
+        "file": "packs/startup-08909b6810b26c30.bin",
+        "sha256": "08909b6810b26c308a29bf919967a33061ff13a357931d224e667c1d451c1257"
       }
     ]
   },
