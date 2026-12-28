@@ -12,7 +12,8 @@ export const TOWN_GATE_DX = -4.5;
 // company: captain, smith, jeweler, vendor and armory on the east; chronicle,
 // petkeeper, stylist, presets and librarian on the west. The arcs start below
 // the guard house and the trees beside the gate, leaving the gate path open;
-// players arrive between them, as at the fountain. dir faces the path.
+// players arrive between them, as at the fountain. dir faces the path,
+// but never away from the camera: the NPCs have real back views.
 // The special dungeon NPC stands against the wall behind the festival host.
 // Offset it to the east so the host's label clears its sprite. Santa (the Snow
 // Festival) stands to the host's right, as in the fountain plaza.
@@ -26,11 +27,11 @@ export const TOWN_PLAZA_LAYOUT = Object.freeze({
   smith: { x: 9, y: -14, dir: 1 },
   stylist: { x: -11, y: -9, dir: 6 },
   jeweler: { x: 11, y: -9, dir: 2 },
-  presets: { x: -9, y: -4, dir: 5 },
-  vendor: { x: 9, y: -4, dir: 3 },
-  librarian: { x: -4, y: -1, dir: 5 },
-  armory: { x: 4, y: -1, dir: 3 },
-  postman: { x: 10, y: 1.5, dir: 3 },
+  presets: { x: -9, y: -4, dir: 7 },
+  vendor: { x: 9, y: -4, dir: 1 },
+  librarian: { x: -4, y: -1, dir: 7 },
+  armory: { x: 4, y: -1, dir: 1 },
+  postman: { x: 10, y: 1.5, dir: 1 },
 });
 export const TOWN_SERVICE_LAYOUT = Object.freeze(Object.fromEntries(
   Object.entries(TOWN_PLAZA_LAYOUT).filter(([id]) => id !== "captain")));

@@ -62,7 +62,8 @@ test("all optional media match the shipped index, use independent keys and reduc
       // 400 000 bytes until the seven residents of Sphinx Dungeon B5, 410 000 until those of Turtle Island,
       // 425 000 until Phreeoni's desert. Upstream 2.12.0 plus the fork's custom portraits (Chung-E, Erdi, Lili, Mooncake) measure 436 376 bytes.
       // Lili's plush restyle takes the fork to 439 676; upstream 2.13.0 adds the four of the Ice Dungeon, and the merged fork measures 448 288 bytes.
-      assert.ok(packed < 451000, "faces hold " + packed + " bytes");
+      // The thirteen Candy Kingdom plaza NPCs, softer shading and one new id each for the dungeon host and the story minister: 458 899 bytes.
+      assert.ok(packed < 462000, "faces hold " + packed + " bytes");
     }
     else assert.ok(packed < original * 0.85 && list.length < used.size / 5);
   }

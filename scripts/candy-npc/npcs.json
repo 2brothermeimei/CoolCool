@@ -1,0 +1,22 @@
+{
+  "characters": {
+    "turtle": {"role": "事蹟記錄者", "sheet": "npc_minister", "outline": "#4c6d56", "sourceOutline": "#49624f"},
+    "dove": {"role": "招魂師", "sheet": null, "outline": "#6065a0", "sourceOutline": "#40436c"},
+    "bear": {"role": "武器商人", "sheet": "npc_weapons", "outline": "#705c8c", "sourceOutline": "#4d3e60"},
+    "sheep": {"role": "修女", "sheet": null, "outline": "#5d4672", "sourceOutline": "#181618", "dark": "#564869"},
+    "elephant": {"role": "特殊副本負責人", "sheet": "npc_dungeon", "outline": "#4a62a0", "sourceOutline": "#3c4d77"},
+    "magpie": {"role": "珠寶商", "sheet": "npc_jeweler", "outline": "#3d3866", "sourceOutline": "#232230", "dark": "#4d4972"},
+    "deer": {"role": "神父", "sheet": null, "outline": "#84503c", "sourceOutline": "#4a2721", "dark": "#564869"},
+    "kangaroo": {"role": "酒館老闆", "sheet": null, "outline": "#8f5232", "sourceOutline": "#542a25"},
+    "fox": {"role": "造型師", "sheet": "npc_stylist", "outline": "#a05548", "sourceOutline": "#89474a"},
+    "raven": {"role": "郵差", "sheet": "npc_postman", "outline": "#46456f", "sourceOutline": "#302e48"},
+    "starling": {"role": "園丁鳥居民", "sheet": null, "outline": "#3b3a7c", "sourceOutline": "#2d2c58"},
+    "rabbit": {"role": "節慶主持人", "sheet": "npc_lantern_girl", "outline": "#a5684e", "sourceOutline": "#9f644f"},
+    "cat": {"role": "預設組合卡普拉", "sheet": "npc_kafra", "outline": "#a34f68", "sourceOutline": "#9d5160"},
+    "owl": {"role": "圖書館員", "sheet": "npc_librarian", "outline": "#8c5644", "sourceOutline": "#77423e"},
+    "wolf": {"role": "遠征隊長", "sheet": "npc_knight", "outline": "#585888", "sourceOutline": "#4b456a", "markColor": "#b98289", "marks": {"front": [[0.4, 0.365, 0.336, 0.531]], "front-right": [[0.524, 0.36, 0.456, 0.53]], "right": [[0.821, 0.347, 0.72, 0.52]], "front-left": [[0.212, 0.355, 0.165, 0.525]]}},
+    "dog": {"role": "寵物管理員", "sheet": "npc_petkeeper", "outline": "#9a5c42", "sourceOutline": "#8b5046"},
+    "otter": {"role": "礦石商人", "sheet": "npc_vendor", "outline": "#86584a", "sourceOutline": "#663d36"},
+    "whale": {"role": "鐵匠", "sheet": "npc_smith", "outline": "#30509a", "sourceOutline": "#212e62"}
+  }
+}

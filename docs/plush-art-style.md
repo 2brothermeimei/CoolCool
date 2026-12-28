@@ -209,6 +209,17 @@ node scripts/plush-style/refresh-packs.mjs <manifest 裡的 id> [其他共用的
 
 可操作的力力有新造型和武器，屬於不適合的那一類，需要新的動作圖。這份教學的畫風規格、指令範本和驗收方式仍然適用。
 
+## 全新造型的 NPC（八方向圖）
+
+外形整個換掉的角色不能用 `plush.py`，改用 [`scripts/candy-npc/`](../scripts/candy-npc/)。它把高解析度的八方向圖縮到和力力相同的像素大小（高約 90），重畫 1 像素描邊，並統一色調。
+
+1. 圖要透明背景，兩列各四格：正面、右前、右側、右後／背面、左後、左側、左前。存成 `assets-src/candy-npc/<名稱>.webp`。
+2. 在 `npcs.json` 加一筆。`outline` 是新描邊色，`sourceOutline` 是原圖描邊的大概顏色，`dark` 把近黑的衣服或羽毛換成這個顏色，`sheet` 是要取代的圖集，還沒要用就填 `null`。縮小後會消失的細節（例如隊長的疤）用 `marks` 補畫。
+3. `python3 scripts/candy-npc/build.py <名稱>` 產生預覽，確認後加 `--write`。
+4. 依第 7 步更新啟動包。所有 `npc_` 圖集都在開場下載，每位約 15 到 21 KB。
+
+NPC 不會隨鏡頭轉身。擺放時不要用方向 3、4、5，否則玩家只看得到背面。
+
 ## 踩過的坑
 
 | 狀況 | 原因 | 做法 |
