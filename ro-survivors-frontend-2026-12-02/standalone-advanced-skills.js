@@ -35,11 +35,11 @@ const skills = {
     id: "advanced_spiral", source: "LK_SPIRALPIERCE", icon: "lk_spiralpierce",
     name: ["Spiral Pierce", ORIGINAL_ADVANCED_SKILL_NAMES.LK_SPIRALPIERCE],
     description: ["Strike one target five times, 0.12 seconds apart. The first hit stuns regular enemies for 0.7 seconds.", "對目標連續刺擊五次，每次間隔 0.12 秒，第一擊會暈眩非頭目敵人 0.7 秒。"],
-    type: "single", tags: ["physical", "melee", "single", "burst", "neutral"],
+    stun: 0.7, type: "single", tags: ["physical", "melee", "single", "burst", "neutral"],
     range: 210, damage: 18, cooldown: 6, castTime: 0.35, color: 0xfba45f, sound: "hit_sword",
     cast({ enemy, hit, repeat, show, point }) {
       show(point, 36);
-      repeat(5, 0.12, index => hit(enemy, 1, index === 0 ? { stun: 0.7 } : {}));
+      repeat(5, 0.12, index => hit(enemy, 1, index === 0 ? { stun: this.stun } : {}));
     },
   },
   paladin: {
@@ -95,10 +95,10 @@ const skills = {
     id: "advanced_marionette", source: "CG_MARIONETTE", icon: "cg_marionette",
     name: ["Marionette Control", ORIGINAL_ADVANCED_SKILL_NAMES.CG_MARIONETTE],
     description: ["Stun a regular target for 1.1 seconds and strike its position twice, 0.65 seconds apart, damaging nearby enemies.", "暈眩非頭目敵人 1.1 秒，並在抓住它的位置震擊兩次，傷害周圍敵人，兩次間隔 0.65 秒。"],
-    type: "zone", tags: ["magic", "ground", "area", "persistent", "neutral"],
+    primaryStun: 1.1, type: "zone", tags: ["magic", "ground", "area", "persistent", "neutral"],
     range: 365, radius: 120, damage: 38, cooldown: 8, color: 0xf59cbf, sound: "mc_loud",
     cast({ game, enemy, point, field, visualOnly }) {
-      if (!visualOnly) game.applyStatus(enemy, { stun: 1.1 });
+      if (!visualOnly) game.applyStatus(enemy, { stun: this.primaryStun });
       field(point, 2, 0.65, 1);
     },
   },
@@ -130,10 +130,10 @@ const skills = {
     id: "advanced_glacier_fist", source: "CH_TIGERFIST", icon: "ch_tigerfist",
     name: ["Tiger Fist", ORIGINAL_ADVANCED_SKILL_NAMES.CH_TIGERFIST],
     description: ["Punch a nearby target and hit surrounding enemies for 65% damage. Regular enemies hit are stunned for 1.4 seconds.", "重拳震擊近身目標，周圍敵人受到 65% 傷害。命中的非頭目敵人會暈眩 1.4 秒。"],
-    type: "aoe", tags: ["physical", "melee", "area", "neutral"],
+    stun: 1.4, type: "aoe", tags: ["physical", "melee", "area", "neutral"],
     range: 165, radius: 108, damage: 73, cooldown: 7, color: 0xf5be7f, sound: "hit_fist1",
     cast({ enemy, point, area }) {
-      area(point, target => target === enemy ? 1 : 0.65, { stun: 1.4 });
+      area(point, target => target === enemy ? 1 : 0.65, { stun: this.stun });
     },
   },
   assassin_cross: {
@@ -244,10 +244,10 @@ const additionalSkills = [
   {
     id: "advanced_ankle_snare", source: "HT_ANKLESNARE", icon: "ht_anklesnare", name: "Ankle Snare",
     description: ["Place a trap under the target. It stuns regular enemies for 1 second and slows them by 50% for 1.8 seconds.", "在目標腳下設置陷阱，暈眩非頭目敵人 1 秒，並使敵人移速降低 50%，持續 1.8 秒。"],
-    type: "aoe", tags: ["physical", "ground", "area", "neutral"], ground: true,
+    stun: 1, type: "aoe", tags: ["physical", "ground", "area", "neutral"], ground: true,
     range: 400, radius: 110, damage: 28, cooldown: 8,
     color: 0xd7bf8c, sound: "hit_arrow",
-    cast({ point, area }) { area(point, () => 1, { stun: 1, slow: 1.8 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun, slow: 1.8 }); },
   },
   {
     id: "advanced_freezing_trap", source: "HT_FREEZINGTRAP", icon: "ht_freezingtrap", name: "Freezing Trap",
@@ -275,10 +275,10 @@ const additionalSkills = [
   {
     id: "advanced_scream", source: "DC_SCREAM", icon: "dc_scream", name: "Scream",
     description: ["A piercing scream strikes nearby enemies and stuns regular enemies for 1 second.", "以尖叫聲攻擊附近敵人，並暈眩非頭目敵人 1 秒。"],
-    type: "aoe", tags: ["magic", "area", "neutral"], self: true,
+    stun: 1, type: "aoe", tags: ["magic", "area", "neutral"], self: true,
     range: 210, radius: 220, damage: 42, cooldown: 10,
     color: 0xe3b5e8, sound: "mc_loud",
-    cast({ point, area }) { area(point, () => 1, { stun: 1 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun }); },
   },
   {
     id: "advanced_lex_aeterna", source: "PR_LEXAETERNA", icon: "pr_lexaeterna", name: "Lex Aeterna",
@@ -326,10 +326,10 @@ const additionalSkills = [
   {
     id: "advanced_close_confine", source: "RG_CLOSECONFINE", icon: "rg_closeconfine", name: "Close Confine",
     description: ["Bind surrounding regular enemies for 1.2 seconds and slow enemies by 50% for 1.8 seconds.", "束縛周圍非頭目敵人 1.2 秒，並使敵人移速降低 50%，持續 1.8 秒。"],
-    type: "aoe", tags: ["physical", "melee", "area", "neutral"], self: true,
+    stun: 1.2, type: "aoe", tags: ["physical", "melee", "area", "neutral"], self: true,
     range: 160, radius: 145, damage: 31, cooldown: 9,
     color: 0xbfd0af, sound: "hit_sword",
-    cast({ point, area }) { area(point, () => 1, { stun: 1.2, slow: 1.8 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun, slow: 1.8 }); },
   },
   {
     id: "advanced_strip_armor", source: "RG_STRIPARMOR", icon: "rg_striparmor", name: "Divest Armor",
@@ -348,10 +348,10 @@ const additionalSkills = [
   {
     id: "advanced_hammer_fall", source: "BS_HAMMERFALL", icon: "bs_hammerfall", name: "Hammer Fall",
     description: ["Slam the ground around you, damaging enemies and stunning regular enemies for 1.3 seconds.", "重擊周圍地面造成傷害，並暈眩非頭目敵人 1.3 秒。"],
-    type: "aoe", tags: ["physical", "melee", "area", "neutral"], self: true,
+    stun: 1.3, type: "aoe", tags: ["physical", "melee", "area", "neutral"], self: true,
     range: 160, radius: 155, damage: 48, cooldown: 9,
     color: 0xe4b37f, sound: "hammerfall",
-    cast({ point, area }) { area(point, () => 1, { stun: 1.3 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun }); },
   },
   {
     id: "advanced_sphere_mine", source: "AM_SPHEREMINE", icon: "am_spheremine", name: "Summon Marine Sphere",
@@ -451,9 +451,9 @@ const additionalSkills = [
   {
     id: "advanced_spider_web", source: "PF_SPIDERWEB", icon: "pf_spiderweb", name: "Spider Web",
     description: ["Bind a group for 1 second and slow it for 2 seconds.", "束縛範圍內的非頭目敵人 1 秒，並緩速 2 秒。"],
-    type: "aoe", tags: ["magic", "area", "neutral"], range: 360, radius: 120, damage: 30,
+    stun: 1, type: "aoe", tags: ["magic", "area", "neutral"], range: 360, radius: 120, damage: 30,
     cooldown: 9, color: 0xd9dac2, sound: "ef_soulstrike",
-    cast({ point, area }) { area(point, () => 1, { stun: 1, slow: 2 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun, slow: 2 }); },
   },
   {
     id: "advanced_soul_burn", source: "PF_SOULBURN", icon: "pf_soulburn", name: "Soul Burn",
@@ -554,17 +554,17 @@ const additionalSkills = [
   {
     id: "advanced_meteor_assault", source: "ASC_METEORASSAULT", icon: "asc_meteorassault", name: "Meteor Assault",
     description: ["Blast surrounding enemies and stun regular enemies for 0.8 seconds.", "震擊周圍敵人，並暈眩非頭目敵人 0.8 秒。"],
-    type: "aoe", tags: ["physical", "melee", "area", "neutral"],
+    stun: 0.8, type: "aoe", tags: ["physical", "melee", "area", "neutral"],
     self: true, range: 150, radius: 155, damage: 73, cooldown: 8,
     color: 0xc8a4ec, sound: "hit_sword",
-    cast({ point, area }) { area(point, () => 1, { stun: 0.8 }); },
+    cast({ point, area }) { area(point, () => 1, { stun: this.stun }); },
   },
   {
     id: "advanced_deadly_poison", source: "ASC_EDP", icon: "asc_edp", name: "Enchant Deadly Poison",
-    description: ["Increase damage by 30% for 6 seconds.", "6 秒內傷害 +30%。"],
+    description: ["Increase damage by 40% for 6 seconds.", "6 秒內傷害 +40%。"],
     type: "buff", tags: ["buff", "poison"], self: true, range: 300, duration: 6, cooldown: 18,
     color: 0xb0dc82, sound: "ef_poisonattack",
-    cast({ buff }) { buff({ damage: 0.3 }); },
+    cast({ buff }) { buff({ damage: 0.4 }); },
   },
   {
     id: "advanced_katar_mastery", source: "ASC_KATAR", icon: "asc_katar", name: "Advanced Katar Mastery",
@@ -616,10 +616,10 @@ const additionalSkills = [
   },
   {
     id: "advanced_overthrust_max", source: "WS_OVERTHRUSTMAX", icon: "ws_overthrustmax", name: "Maximum Overthrust",
-    description: ["Increase damage by 30% for 7 seconds.", "7 秒內傷害 +30%。"],
+    description: ["Increase damage by 40% for 7 seconds.", "7 秒內傷害 +40%。"],
     type: "buff", tags: ["buff", "neutral"], self: true, range: 280, duration: 7, cooldown: 18,
     color: 0xf3b773, sound: "ef_endure",
-    cast({ buff }) { buff({ damage: 0.3 }); },
+    cast({ buff }) { buff({ damage: 0.4 }); },
   },
   {
     id: "advanced_slim_pitcher", source: "CR_SLIMPITCHER", icon: "cr_slimpitcher", name: "Aid Condensed Potion",

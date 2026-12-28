@@ -389,11 +389,11 @@ export async function auditAdvancedSkills(api, expected) {
             cast(game.weapons.find(w=>w.id==='advanced_shatter'));
             close(left(wp.id),17.5,'Wrong upgraded Weapon Perfection timer');
             close(left(id),10.5,'Wrong mastered Maximum Overthrust timer');
-            close(probe(),before*1.3,'Wrong overlapping damage',2);
+            close(probe(),before*(1+spec.effects.damage),'Wrong overlapping damage',2);
             game.time+=8;
             close(left(wp.id),9.5,'Upgrade lost after War Forge');
             close(left(id),2.5,'Mastery lost after War Forge');
-            close(probe(),before*1.3,'Maximum Overthrust ended early',2);
+            close(probe(),before*(1+spec.effects.damage),'Maximum Overthrust ended early',2);
             game.time+=2.5;
             close(left(id),0,'Mastery persisted');
             close(probe(),before*1.12,'Weapon Perfection lost after Maximum Overthrust',2);
@@ -430,7 +430,7 @@ export async function auditAdvancedSkills(api, expected) {
                 game.time=start+time;
                 const active=skill=>pair.includes(skill)&&time<duration[skill];
                 const poisonTalent=active(enchant)&&time<8,hidden=active(cloak)&&time<4;
-                const damage=Math.max(hidden ? .35 : 0, active(deadly) ? .30 : 0,
+                const damage=Math.max(hidden ? .35 : 0, active(deadly) ? expected[deadly].effects.damage : 0,
                   active(cloak) ? .20 : 0, active(id) ? .12 : 0, poisonTalent ? .06 : 0);
                 const crit=Math.max(active(id) ? .08 : 0, poisonTalent ? .06 : 0, active(cloak) ? .04 : 0);
                 const speed=hidden ? .20 : (active(cloak)||poisonTalent) ? .12 : 0;
@@ -445,8 +445,8 @@ export async function auditAdvancedSkills(api, expected) {
                   require(icons.length===(active(skill)?1:0),'Wrong icons for '+skill+' '+where);
                   if(icons.length)close(icons[0].left,duration[skill]-time,'Timer '+skill+' '+where);
                 }
-                if(active(deadly)&&hidden)require(hud.find(buff=>buff.skill===deadly).text.includes('35%'),
-                  'Tooltip must show the stronger Cloaking bonus');
+                if(active(deadly)&&hidden)require(hud.find(buff=>buff.skill===cloak).text.includes('40%'),
+                  'Tooltip must show the stronger Deadly Poison bonus');
               }
             }
           });

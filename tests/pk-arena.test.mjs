@@ -578,16 +578,39 @@ test("a player whose step was refused is put right after a second", () => {
   for (let i = 0; i < 8; i++) step(); assert.deepEqual(a.of("put"), [{ t: "put", x: 1770, y: 2256 }]);
 });
 
-test("a browser that ignores a slow is held to it; a stun stops skills, not walking", () => {
+test("the server halves walking speed during slows and blocks movement during stuns", () => {
   const { clock, enter, gather } = setup(), a = enter("A"); gather(a);
   const free = dash(a, clock), at = clock.at;
   a.p.slowed = { from: at, until: at + 1e5 }; const slowed = dash(a, clock); assert.ok(slowed < free * .6, `${slowed} of ${free}`);
-  a.p.slowed = null; a.p.effects.stun = { silence: 1, from: clock.at, until: clock.at + 1e5 }; assert.equal(dash(a, clock), free);
+  a.p.slowed = null; a.p.stunnedUntil = clock.at + 1e5; assert.equal(dash(a, clock), 0);
   // The service sets both itself, a moment later than the message leaves.
   const { enter: join, gather: meet, run, clock: time } = setup(), mage = { ...look, job: "mage", promotion: "wizard", equip: { weapon: 1601 } };
   const b = join("B", { who: mage, skills: ["coldbolt"], gear: { gear: [["weapon", 1601, 3, 3, 5, [], [], []]] } }), c = join("C"); meet(b, c);
   run(4000, () => { if (!c.of("hold").length) b.fight(c, ["coldbolt"]); });
   assert.ok(c.of("hold").length); assert.ok(c.p.slowed.until > 0); assert.ok(c.p.slowed.from > 0 && c.p.slowed.until <= time.at + 1000);
+});
+
+test("PK napalm uses the defender's actual VIT and freezes the accepted position through reconnect", () => {
+  const { enter, gather, clock } = setup();
+  const who = { ...look, job: "mage", promotion: "wizard", equip: { weapon: 1601 } };
+  const a = enter("A", { who, skills: ["napalm"], gear: { gear: [["weapon", 1601, 3, 3, 5, [], [], []]] } });
+  const b = enter("B", { gear: { gear: [SWORD] }, mhp: 50000 });
+  gather(a, b);
+  const { x, y, life } = b.p;
+  a.fight(b, ["napalm"]);
+  const ms = 400; // 0.8 seconds at 50 VIT
+  assert.equal(b.p.stunnedUntil, clock.at + ms);
+  assert.deepEqual(b.of("hold").at(-1), { t: "hold", stun: .4, slow: 0, x, y });
+  clock.at += ms - 1;
+  b.p.room.welcome(b.p);
+  assert.equal(b.of("welcome").at(-1).stun, .001);
+  const step = () => b.move(x + 2, y, [[b.p.kit.basic, a.p.id, a.p.life]]);
+  step();
+  assert.equal(b.p.x, x); assert.deepEqual(b.p.cooldowns, {});
+  clock.at++;
+  step();
+  assert.equal(b.p.x, x + 2); assert.ok(b.p.cooldowns.basic > clock.at);
+  assert.equal(b.p.life, life);
 });
 
 test("leaving and coming back does not shorten the wait, heal or bring back a revival", () => {
