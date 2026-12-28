@@ -165,6 +165,7 @@
 **還是 RO 外觀**：聖誕老人、塔之守護者。
 
 - 原圖在 [assets-src/candy-npc](assets-src/candy-npc)，由 [build.py](scripts/candy-npc/build.py) 產生圖集，對應關係寫在 [npcs.json](scripts/candy-npc/npcs.json)。
+- **遠征隊長的全套動作**已備好，尚未在遊戲裡使用：站立、走路、備戰、攻擊、受傷、坐下、倒下，圖集是 `expedition_captain`。攻擊是空手短拳，畫四個方向給八個方向共用，倒下只有正面。疤眼在自己的右側，不可左右翻轉。核准的影格在 [assets-src/expedition-captain](assets-src/expedition-captain)，由 [build-captain.py](scripts/candy-npc/build-captain.py) 組成圖集。廣場上的隊長仍用 `npc_knight`。
 - 序章婚禮的大臣改用 `npc_minister_guest`，保留原本的人類外觀，免得烏龜出現在 RO 劇情裡。
 
 ### The☆Crystal兔

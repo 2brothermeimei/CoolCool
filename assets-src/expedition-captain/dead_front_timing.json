@@ -1,0 +1,237 @@
+{
+  "name": "expedition_captain_dead_front",
+  "frameCount": 11,
+  "frameWidth": 128,
+  "frameHeight": 94,
+  "sheet": {
+    "file": "dead_front_sheet.png",
+    "layout": "horizontal",
+    "columns": 11,
+    "rows": 1
+  },
+  "durationsMs": [
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90,
+    90
+  ],
+  "totalMs": 990,
+  "loop": "oneshot",
+  "events": [],
+  "anchor": {
+    "x": 64.0,
+    "y": 93.0,
+    "note": "shared ground baseline: lowest pixel of every frame aligned to the standing feet baseline"
+  },
+  "facing": "front",
+  "outline": "#585888",
+  "videoFrames": [
+    0,
+    24,
+    32,
+    42,
+    50,
+    58,
+    65,
+    68,
+    71,
+    76,
+    86
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "videoFrame": 0,
+      "phase": "站立",
+      "durationMs": 90,
+      "startMs": 0,
+      "bbox": {
+        "x": 18,
+        "y": 4,
+        "w": 76,
+        "h": 89,
+        "bottom": 92,
+        "left": 18,
+        "right": 93
+      },
+      "source": "approved standing_front_1x.png, outer edge closed to #585888"
+    },
+    {
+      "index": 1,
+      "videoFrame": 24,
+      "phase": "踉蹌",
+      "durationMs": 90,
+      "startMs": 90,
+      "bbox": {
+        "x": 20,
+        "y": 1,
+        "w": 79,
+        "h": 92,
+        "bottom": 92,
+        "left": 20,
+        "right": 98
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 2,
+      "videoFrame": 32,
+      "phase": "踉蹌",
+      "durationMs": 90,
+      "startMs": 180,
+      "bbox": {
+        "x": 20,
+        "y": 3,
+        "w": 75,
+        "h": 90,
+        "bottom": 92,
+        "left": 20,
+        "right": 94
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 3,
+      "videoFrame": 42,
+      "phase": "開始下蹲",
+      "durationMs": 90,
+      "startMs": 270,
+      "bbox": {
+        "x": 19,
+        "y": 1,
+        "w": 75,
+        "h": 92,
+        "bottom": 92,
+        "left": 19,
+        "right": 93
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 4,
+      "videoFrame": 50,
+      "phase": "下蹲",
+      "durationMs": 90,
+      "startMs": 360,
+      "bbox": {
+        "x": 18,
+        "y": 10,
+        "w": 75,
+        "h": 83,
+        "bottom": 92,
+        "left": 18,
+        "right": 92
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 5,
+      "videoFrame": 58,
+      "phase": "蹲低",
+      "durationMs": 90,
+      "startMs": 450,
+      "bbox": {
+        "x": 15,
+        "y": 11,
+        "w": 77,
+        "h": 82,
+        "bottom": 92,
+        "left": 15,
+        "right": 91
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 6,
+      "videoFrame": 65,
+      "phase": "開始側倒",
+      "durationMs": 90,
+      "startMs": 540,
+      "bbox": {
+        "x": 8,
+        "y": 6,
+        "w": 95,
+        "h": 87,
+        "bottom": 92,
+        "left": 8,
+        "right": 102
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 7,
+      "videoFrame": 68,
+      "phase": "側倒中",
+      "durationMs": 90,
+      "startMs": 630,
+      "bbox": {
+        "x": 8,
+        "y": 12,
+        "w": 115,
+        "h": 81,
+        "bottom": 92,
+        "left": 8,
+        "right": 122
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 8,
+      "videoFrame": 71,
+      "phase": "倒地",
+      "durationMs": 90,
+      "startMs": 720,
+      "bbox": {
+        "x": 11,
+        "y": 30,
+        "w": 116,
+        "h": 63,
+        "bottom": 92,
+        "left": 11,
+        "right": 126
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 9,
+      "videoFrame": 76,
+      "phase": "躺地不動",
+      "durationMs": 90,
+      "startMs": 810,
+      "bbox": {
+        "x": 4,
+        "y": 31,
+        "w": 119,
+        "h": 62,
+        "bottom": 92,
+        "left": 4,
+        "right": 122
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    },
+    {
+      "index": 10,
+      "videoFrame": 86,
+      "phase": "躺地不動",
+      "durationMs": 90,
+      "startMs": 900,
+      "bbox": {
+        "x": 1,
+        "y": 31,
+        "w": 122,
+        "h": 62,
+        "bottom": 92,
+        "left": 1,
+        "right": 122
+      },
+      "source": "pixel_motion finish of direct-from-standing dead front take1, bottom aligned to shared ground baseline"
+    }
+  ]
+}

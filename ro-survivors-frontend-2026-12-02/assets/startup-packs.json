@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "manifestHash": "55056b0824c0905af8aff70e3f1f18d3899e5e6d2d1a1932b396ff10a4d7114c",
+  "manifestHash": "1267aec57abf098b6601caa58b27aa1c7c3a7f881ab8b2886c7d8edd0a19d1a7",
   "silentMaps": [
     "prt_fild08",
     "prontera",
@@ -326,8 +326,8 @@
     },
     "morePortraits": [
       {
-        "file": "packs/entry-faces-bda676941330f456.bin",
-        "sha256": "bda676941330f456f74b16e3a245bdf4c5c88e63955fc4cd688125e1d3926065",
+        "file": "packs/entry-faces-fdaac34ab459dc35.bin",
+        "sha256": "fdaac34ab459dc35242cb551226457667567646132f6965a43fdca12b9629d92",
         "keys": [
           "abysmal_knight",
           "acidus",
@@ -387,6 +387,7 @@
           "erdi",
           "erdi_pet",
           "erend",
+          "expedition_captain",
           "familiar",
           "familiar_pet",
           "ferus",
@@ -1808,7 +1809,7 @@
     }
   },
   "startup": {
-    "entries": 431,
+    "entries": 432,
     "packs": [
       {
         "file": "packs/startup-b924b3ae51ccbeaa.bin",
@@ -1819,12 +1820,12 @@
         "sha256": "c713dfc5bc1a94360f992147b02da6d792c7fe9f8a2a2df1e0465ae7c03cf278"
       },
       {
-        "file": "packs/startup-1dfe11fc866d4753.bin",
-        "sha256": "1dfe11fc866d47535c98d72ddcdbc219653fa2ad3a1d8639ec0d02b5787340f0"
+        "file": "packs/startup-806b7808e10238cc.bin",
+        "sha256": "806b7808e10238cc504a256331651d2a75d2e7ec3ebb10187e8d601c0f3fafd1"
       },
       {
-        "file": "packs/startup-08909b6810b26c30.bin",
-        "sha256": "08909b6810b26c308a29bf919967a33061ff13a357931d224e667c1d451c1257"
+        "file": "packs/startup-686faf69a956fb37.bin",
+        "sha256": "686faf69a956fb37107b42e658714e131a34a094f41b10f51e6475b1adab9dc9"
       }
     ]
   },
