@@ -154,7 +154,8 @@ test("a cooldown card boosts only its own siege attack, without changing PK dama
   const pk=run(undefined),war=run(true);
   const melee=(1+.045*((134+90)/15.46)**2)*1.25;
   const hybrid=(1+.045*((134+120+190)/15.46)**2)*1.25;
-  const raw=[46.8*melee*1.03,52*hybrid*1.03*1.08];
+  // Isolated Acid Terror has the shared adjustment in both modes.
+  const raw=[46.8*melee*1.03*1.8844,52*hybrid*1.03*1.08];
   assert.deepEqual(pk.hits,raw.map(Math.round));
   assert.deepEqual(war.hits,[Math.round(raw[0]*1.07),Math.round(raw[1]*1.2*1.10)]);
   assert.deepEqual(war.cooldowns,pk.cooldowns);
@@ -171,6 +172,56 @@ test("Spiral Pierce still respects the PvP burst cap after its siege bonuses",t=
   knight.cast("advanced_spiral",target);
   assert.equal(target.spawn[3]-target.hp(),Math.round((200-6)*.94*80/93));
 });
+
+// Record raw strikes before the target's defence and the per-player burst cap.
+// The server aggregates the six segments of a combo into one such strike.
+function castHits(siege,job,skill,positions){
+  const build=freshBuild(job),stats=warStats(job,build);
+  const p={id:1,guild:1,look:{job},build,skills:[skill],stats,mhp:stats.mhp,hp:stats.mhp,
+    picks:[],ready:true,x:0,y:0,fields:{}};
+  prepareCombat(p,0,true);
+  const enemies=positions.map(([x,y],i)=>({id:i+2,x,y,hp:99999,effects:{}}));
+  const hits=[];
+  const combat=createWarCombat({siege,players:new Map([[1,p]]),targets:()=>enemies,level:()=>1,
+    random:()=>.5,record(){},strike:(_,id,amount)=>{hits.push([id,amount]);return amount;}});
+  combat.cast(p,skill,2,1000);
+  return hits;
+}
+
+for(const siege of [false,true]){
+  const mode=siege?"Guild war":"PK arena";
+  const expected=(job,skill,damage)=>{
+    const s=warStats(job,freshBuild(job));
+    const power=s.attack+(profiles[skill].school==="melee"?90:120);
+    const scale=siege?warSkillDamageMultiplier(skill):1;
+    return Math.round(damage*(1+.045*(power/15.46)**2)*1.25*(1+(s.damageMult??0))*scale);
+  };
+  test(mode+" applies isolated, crowded and poison damage once per victim",()=>{
+    const spiral=damage=>expected("knight","advanced_spiral",18*5*damage);
+    assert.deepEqual(castHits(siege,"knight","advanced_spiral",[[80,0],[261,0]]),[[2,spiral(2.14511)]]);
+    // Outside the caster's reach but within 180 of the primary target.
+    assert.deepEqual(castHits(siege,"knight","advanced_spiral",[[80,0],[260,0]]),[[2,spiral(1.9501)]]);
+    assert.deepEqual(castHits(siege,"knight","brandish_spear",[[80,0]]),
+      [[2,expected("knight","brandish_spear",59.8*3.6456)]]);
+    assert.deepEqual(castHits(siege,"assassin","venom_dust",[[80,0]]),
+      [[2,expected("assassin","venom_dust",15.6*6*1.6695)]]);
+  });
+  test(mode+" keeps Bowling Bash collisions behind the main target and inside the lane",()=>{
+    const hit=d=>expected("knight","bowling_bash",119.6*d);
+    assert.deepEqual(castHits(siege,"knight","bowling_bash",[[80,0]]),[[2,hit(2.4967)]]);
+    // One at the lane's far corner, then one in front and two outside the lane.
+    const hits=castHits(siege,"knight","bowling_bash",[[0,80],[40,300],[0,50],[41,300],[0,301]]);
+    assert.deepEqual(hits,[[2,hit(2.4967+(2.036-2.4967)/4)],
+      [3,hit((2.4967+2.036)/2*.6*1.75)]]);
+  });
+  test(mode+" distinguishes piercing hits and scales only the Chain Crush finisher",()=>{
+    const shot=scale=>expected("hunter","advanced_sharpshot",74*scale);
+    assert.deepEqual(castHits(siege,"hunter","advanced_sharpshot",[[90,0],[50,0]]),
+      [[2,shot(1.505)],[3,shot(5.6474)]]);
+    assert.deepEqual(castHits(siege,"monk","advanced_chain_crush",[[70,0]]),
+      [[2,expected("monk","advanced_chain_crush",17*(5+1.8*5.9208))]]);
+  });
+}
 
 test("Martyr pays 5% HP once, keeps the original base and gets the advanced rank bonus",t=>{
   const g=battle(t,{initial:{...defaults,pvp:10}});
@@ -321,8 +372,8 @@ test("the dragon cards ward and resist magic from players, and raise the two wiz
   const caster=(job,skill,cards=[])=>({...freshBuild(job),...job==="wizard"?wizard:{},skills:[skill],cards});
   // One hit on a target wearing `cards`. Only draw number `lucky` comes out as `low`.
   // The low PvP rate keeps the target alive, so its HP never caps the hit.
-  function duel(cards,{job="mage",skill="firebolt",own,lucky=-1,low=.5}={}){
-    const g=battle(t,{initial:{...defaults,pvp:10}});
+  function duel(cards,{job="mage",skill="firebolt",own,lucky=-1,low=.5,pvpBurst=defaults.pvpBurst}={}){
+    const g=battle(t,{initial:{...defaults,pvp:10,pvpBurst}});
     const a=g.enter("a",job,caster(job,skill,own)),c=g.enter("c",job,caster(job,skill,own));
     const b=g.enter("b","swordsman",{...soldier(),cards});
     const hit=(from,at)=>{
@@ -352,9 +403,9 @@ test("the dragon cards ward and resist magic from players, and raise the two wiz
   assert.equal(duel([4386],{lucky:ward,low:.049}).later(4400).miss,true);
   assert.equal(duel([4386],{lucky:ward,low:.049}).later(4600).miss,false);
   assert.equal(duel([4384],{lucky:spell,low:.079}).later(4400).miss,false);
-  // An untrained Meteor Storm stays below the arena's burst limit, which would hide the bonus.
+  // Meteor Storm now hits the default cap. Give the card comparison room to measure its 8% bonus.
   for(const [skill,factor] of [["meteor_storm",1.08],["firebolt",1]]){
-    const fire=own=>duel([],{job:"wizard",skill,own}).first.hurt;
+    const fire=own=>duel([],{job:"wizard",skill,own,pvpBurst:1000}).first.hurt;
     assert.ok(Math.abs(fire([4380])/fire([])-factor)<.01,skill);
   }
 });
