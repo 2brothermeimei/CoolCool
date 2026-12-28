@@ -75,7 +75,12 @@ window.pkKits = ({ jobs, jewels, cards, body }, count, seed) => {
       hero.inventory.push(inst); hero.equipped[slot] = slot;
     } });
     if (next() < .7) { hero.pet = any(Object.keys($n)); pets.pets[hero.pet] = { intimacy: roll(1001), acc: !!$n[hero.pet].acc && next() < .5, at: 1 }; }
-    out.push({ look: Yf(hero), kit: characterKit(hero), power: timed("power", () => Math.round(hl(hero))), pieces: hero.inventory.map(inst => Xo(inst, job, hero)), bond: aI(hero, job), speed: _e(hero.promotion ?? job).speed * pm * K5(hero).speedMult, advancedJob: hero.advancedJob, jobLevel: hero.jobLevel });
+    // The combat service applies talents after the kit. Compare the six attributes
+    // before talents, with the character's allocation and all equipped bonuses.
+    const bare = Ia(Oc(hero)), worn = Ia(Oc(hero));
+    yg({ ...hero, talents: {} }).applyStats(worn);
+    const attributes = Object.fromEntries(stats.map(id => [id, 1 + worn[id] - bare[id]]));
+    out.push({ look: Yf(hero), kit: characterKit(hero), attributes, power: timed("power", () => Math.round(hl(hero))), pieces: hero.inventory.map(inst => Xo(inst, job, hero)), bond: aI(hero, job), speed: _e(hero.promotion ?? job).speed * pm * K5(hero).speedMult, advancedJob: hero.advancedJob, jobLevel: hero.jobLevel });
   }
   Math.random = random; Ln = readPets;
   console.log("spent", JSON.stringify(spent)); return JSON.stringify(out);
@@ -108,6 +113,10 @@ try {
     else {
       if (kit.dropped) note("dropped", entry, { dropped: kit.dropped });
       if (kit.power !== entry.power) note("power", entry, { game: entry.power, service: kit.power });
+      for (const [id, value] of Object.entries(entry.attributes)) {
+        const service = 30 + (kit.stats[id] ?? 0);
+        if (service !== value) note(id, entry, { game: value, service });
+      }
       if (Math.abs(kit.pace - entry.speed) > .01) note("speed", entry, { game: entry.speed, service: kit.pace });
       if (!kit.select([]).pool.length) note("no skills", entry);
     }
@@ -117,7 +126,7 @@ try {
   if (Object.keys(wrong).length) console.log(wrong);
   assert.deepEqual(Object.fromEntries(Object.entries(wrong).map(([what, { count }]) => [what, count])), {});
   assert.equal(seen.size, JOBS.length); assert.ok(Math.max(...size) < 12000, "fits into the first message");
-  console.log("Every piece of gear the game makes passes the arena's service with the same power and walking speed");
+  console.log("Generated kits match the arena's power, attributes and walking speed");
 } finally {
   server.kill();
   await Promise.race([Promise.resolve(browser?.close()), new Promise(resolve => setTimeout(resolve, 10000))]);

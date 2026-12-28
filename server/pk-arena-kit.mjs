@@ -7,12 +7,21 @@
 import { JOBS, RULES, ITEMS, AFFIXES, CARDS, JEWELS, PETS, PACE } from "./pk-arena-data.mjs";
 import { WAR_JOBS, WAR_CARDS, WAR_WEAPONS, WAR_ACTIONS, validWarTalents, warSkillSelection, warTotals } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import { AWAKENING, isAwakeningJob, trimStats } from "../ro-survivors-frontend-2026-12-02/standalone-awakening.js";
+import { applyKnightsCardStats } from "../ro-survivors-frontend-2026-12-02/standalone-glast-heim.js";
 
 const ABILITIES = ["str", "agi", "vit", "int", "dex", "luk"], ISSUED = 30, MAX_LEVEL = 99, MAX_REFINE = RULES.refine.length;
 const GEAR = new Map(RULES.slots), GROUP_MAX = [2, 1, 1], SKILL_ROLL = .2, BASIC_ROLL = .05;
 const record = value => value !== null && typeof value === "object" && !Array.isArray(value);
 const whole = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
-const add = (out, values, times = 1) => { for (const [key, n] of Object.entries(values ?? {})) out[key] = (out[key] ?? 0) + n * times; };
+// The game rounds each scaled attribute or count before stacking bonuses.
+// Rates, armor and regeneration keep their fractions.
+const INTEGER_BONUSES = new Set([...ABILITIES, "extraProjectiles", "revives"]);
+function add(out, values, times = 1) {
+  for (const [key, n] of Object.entries(values ?? {})) {
+    const amount = n * times;
+    out[key] = (out[key] ?? 0) + (INTEGER_BONUSES.has(key) ? Math.round(amount) : amount);
+  }
+}
 const knownId = (table, id) => (typeof id === "number" || typeof id === "string") && Object.hasOwn(table, id);
 const points = n => Math.max(0, Math.round(n));
 
@@ -138,6 +147,14 @@ export function pkKit(look, value) {
   const hand = worn.find(piece => piece.slot === "weapon"), off = worn.find(piece => piece.slot === "shield");
   const weapon = hand?.item.war?.[job];
   if (weapon === undefined) return { error: "weapon" };
+  // Card thresholds use the checked allocation, excluding equipment and pets.
+  // PK stores the game's extended stats directly in total and calls ATK power.
+  if (total.giantWhisper || total.counterStunChance) {
+    const card = { ext: total, atk: 0, critChance: 0 };
+    applyKnightsCardStats(card, stats);
+    if (card.atk) add(total, { power: card.atk });
+    if (card.critChance) add(total, { critChance: card.critChance });
+  }
   add(total, Object.fromEntries(ABILITIES.map(key => [key, stats[key] - ISSUED])));
   const combat = warTotals(job, total, talents);
   // The walking speed of the game itself, in map pixels per second.

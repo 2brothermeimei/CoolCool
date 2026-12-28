@@ -133,12 +133,16 @@ test("a high priest's ten relics keep every card and jewel and the displayed GS 
     ["acc1", 2678, 4, 5, 0, [["dex", 4], ["str", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.18, "holy_light"]], [4225, 4384], twice("g.int.4")],
     ["acc2", 2678, 4, 5, 0, [["agi", 4], ["dex", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.17, "holy_light"]], twice(4225), twice("y.signum_crucis.area.4")]
   ];
-  const score = gear => kitFor({ level: 60, advancedJob: "high_priest", spec: 0, gear }, who);
+  const score = (gear, pet = null) => kitFor({ level: 60, advancedJob: "high_priest", spec: 0, gear, pet }, who);
   const book = gear.find(([slot]) => slot === "weapon"), bookPower = score([book]).power;
   assert.deepEqual(gear.map(row => row === book ? bookPower : score([book, row]).power - bookPower),
     [167, 129, 130, 385, 227, 176, 210, 205, 139, 133]);
   const all = score(gear);
   assert.deepEqual([all.dropped, all.power], [0, 1901]);
+  for (const pet of [["dark_snake_lord", 910, false], ["goblin_leader", 1000, true]]) {
+    const withPet = score(gear, pet);
+    assert.deepEqual([withPet.dropped, withPet.power], [0, 1920]);
+  }
   const single = score(gear.map(row => row[4] ? row : [...row.slice(0, 7), row[7].slice(0, 1)]));
   assert.equal(all.power - single.power, 34);
   assert.equal(all.stats.int - single.stats.int, 5);
@@ -199,6 +203,51 @@ test("regeneration pets score their bonded HP/s before diminishing returns", () 
   assert.equal(petPower("cat_o_nine_tail", 801), 10);
   assert.equal(petPower("cat_o_nine_tail", 978), 12);
   assert.equal(petPower("rocker", 221, true), 8);
+});
+
+test("pet and refine bonuses round individual attributes, keeping fractional rates", () => {
+  const base = kitFor().stats, withPet = (...pet) => kitFor({ pet }).stats;
+  assert.deepEqual([0, 250, 749, 750, 909, 910, 1000].map(n => withPet("poring", n, false).luk - base.luk), [2, 2, 2, 2, 2, 3, 3]);
+  assert.equal(withPet("poring", 910, true).luk - base.luk, 5);
+  assert.equal(withPet("picky", 750, false).attack - base.attack, 4);
+  assert.equal(withPet("rocker", 750, true).regen, .5625);
+  assert.equal(withPet("maya", 250, false).armor, (base.armor ?? 0) + 1.5);
+  // The sword and the affix each give 2 * 1.28 INT, independently rounded to 3.
+  const sword = kitFor({ gear: [["weapon", 1128, 2, 3, 6, [["int", 2]], [], []]] });
+  assert.equal(sword.stats.int, POINTS.int - 30 + 6);
+  const bow = refine => kitFor({ gear: [["weapon", 1722, 4, 5, refine, [], [], []]] }, { job: "hunter", gender: "m" });
+  assert.equal(bow(8).stats.extraProjectiles, 1);
+  assert.equal(bow(9).stats.extraProjectiles, 2);
+});
+
+test("pet slots accept evolutions and empty saves, and reject malformed bonds once", () => {
+  const base = kitFor();
+  for (const pet of [null, undefined, ["aliza", 250, false], ["mastering", 1000, false]])
+    assert.equal(kitFor({ pet }).dropped, 0);
+  for (const pet of [{}, ["poring_acc", 750, true], ["poring", "910"], ["poring", -1], ["poring", 250.1], ["poring", 1001]]) {
+    const kit = kitFor({ pet });
+    assert.deepEqual([kit.dropped, kit.power, kit.stats], [1, base.power, base.stats]);
+  }
+});
+
+test("stackable cards use each copy and check allocated points before gear", () => {
+  const priest = { job: "priest", gender: "m" }, book = ["weapon", 1557, 4, 5, 0, [], [], []];
+  const hat = cards => kitFor({ gear: [book, ["head_top", 5038, 4, 5, 0, [], cards, []]] }, priest);
+  const bare = hat([]), books = hat([4185, 4185]);
+  assert.equal(books.dropped, 0);
+  assert.equal(books.stats.int - bare.stats.int, 4);
+  assert.equal(books.stats.armor, 2);
+  const cloak = ["garment", 2507, 4, 5, 0, [], [4303, 4303], ["g.str.4"]];
+  const giant = (key, value) => kitFor({ level: 99, stats: { str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1, [key]: value }, gear: [SWORD, cloak] }).stats;
+  assert.ok(giant("str", 79).str + 30 > 80);
+  assert.equal(giant("str", 80).attack - giant("str", 79).attack, 42);
+  assert.equal(giant("vit", 79).giantWhisperHp, undefined);
+  assert.equal(giant("vit", 80).giantWhisperHp, .06);
+  assert.ok(Math.abs(giant("luk", 80).critChance - giant("luk", 79).critChance - .06) < 1e-9);
+  const stun = (level, dex) => kitFor({ level, stats: { ...POINTS, dex }, gear: [SWORD, ["armor", 2303, 4, 5, 0, [], [4194], ["g.dex.4"]]] }).stats.counterStunChance;
+  assert.equal(stun(99, 76), .03);
+  assert.equal(stun(99, 77), .09);
+  assert.equal(stun(80, 77), .03, "the allocation exceeds the level 80 budget");
 });
 
 test("forged gear is cut back to what the game can produce, or does not count", () => {
