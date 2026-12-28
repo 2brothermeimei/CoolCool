@@ -7,7 +7,7 @@ import {createGuildWar} from "../server/guild-war.mjs";
 import {createWarCombat,prepareCombat,train,warSkillDamageMultiplier} from "../server/guild-war-combat.mjs";
 import {defaults} from "../server/guild-war-settings.mjs";
 import {profiles} from "../server/guild-war-data.mjs";
-import {WAR_PROTOCOL,freshBuild,warStats,CENTER,METAL_HP,WAR_MONSTERS,WAR_ACTIONS,WAR_WEAPONS,WAR_JOBS} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import {WAR_PROTOCOL,freshBuild,equipWeapon,warStats,CENTER,METAL_HP,WAR_MONSTERS,WAR_ACTIONS,WAR_WEAPONS,WAR_JOBS} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {advancedDamageScale,isAdvancedSkill} from "../ro-survivors-frontend-2026-12-02/standalone-advanced-skills.js";
 import {levelHand,addLevel,chestHand,addChest} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rolls.js";
 
@@ -186,6 +186,23 @@ test("Martyr pays 5% HP once, keeps the original base and gets the advanced rank
   const raw=Math.round((78+spent*2)*melee*1.08*1.10);
   assert.equal(target.spawn[3]-target.hp(),Math.round((raw*.1-6)*.94*80/93));
   assert.ok(nearby.hp()<nearby.spawn[3]);
+});
+test("assassin siege crit doubles the base, LUK and accessory only while a katar is equipped",t=>{
+  function damage(attack,roll){
+    // Use full damage so armor doesn't round both dagger hits down to 1 HP.
+    const g=battle(t,{initial:{...defaults,pvp:100}}),kit=freshBuild("assassin");
+    equipWeapon(kit,Object.values(WAR_WEAPONS).findIndex(w=>w.attack===attack));
+    const a=g.enter("a","assassin",kit),b=g.enter("b");
+    g.time(2500);
+    g.roll(roll);
+    a.cast(attack,b);
+    return b.spawn[3]-b.hp();
+  }
+  // 3% + 30 LUK * 0.3% + 8% from the badge. Rolls straddle each threshold.
+  for(const [attack,chance] of [["atk_dagger",.2],["atk_katar",.4]]){
+    const regular=damage(attack,chance+.0001);
+    assert.ok(regular>0 && damage(attack,chance-.0001)>regular*1.5,attack);
+  }
 });
 test("same-guild healing, regeneration and cooldown use server time and never heal an enemy",t=>{
   const g=battle(t),a=g.enter("a"),b=g.enter("b");
