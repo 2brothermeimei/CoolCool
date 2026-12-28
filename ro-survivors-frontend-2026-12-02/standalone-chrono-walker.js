@@ -2,6 +2,7 @@
  * definitions; the adapters in the shipped bundles only join the registries. */
 import { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, CHRONO_SWEEP, isChronoSword } from "./standalone-chrono-talents.js";
 import { swordRank, chronoSize, chronoCombatFx, chronoFieldSlow, chronoLeaveMark, resolveChronoPawHit, chronoRank, chronoRun, registerChronoOthers } from "./standalone-chrono-combat.js";
+import { paintChronoPaw, paintChronoSweep, paintChronoMoon } from "./standalone-chrono-vfx.js";
 export { CHRONO_JOB, CHRONO_PAW, CHRONO_MOON, isChronoSword };
 export const CHRONO_SWORD_BODY = "chrono_walker_1_sword";
 export const chronoBody = type => isChronoSword(type) ? CHRONO_SWORD_BODY : CHRONO_JOB;
@@ -208,51 +209,11 @@ export function registerChronoSkills(registry, Weapon, adapters) {
 
 function paint(game, Graphics, point, angle, spec, phase) {
   if (!Graphics || !game.fxRoom()) return;
-  const view = new Graphics();
-  view.position.set(point.x, point.y);
-  const duration = phase === "mark" ? MOON.delay * 1000 : phase === "claw" ? 150 : phase === "sweep" ? 270 : 440;
-  let elapsed = 0;
-  const trace = (radius, start, end, color, alpha, width = 1, edges = false) => {
-    const count = 38;
-    if (edges) view.moveTo(0, 0);
-    for (let i = 0; i <= count; i++) {
-      const a = start + (end - start) * i / count;
-      const x = Math.cos(a) * radius, y = Math.sin(a) * radius;
-      if (!edges && i === 0) view.moveTo(x, y); else view.lineTo(x, y);
-    }
-    if (edges) view.closePath().fill({ color, alpha: alpha * .17 });
-    view.stroke({ color, alpha, width });
-  };
-  const draw = () => {
-    view.clear();
-    const t = elapsed / duration, a = Math.max(0, 1 - t);
-    const left = angle - spec.halfAngle, right = angle + spec.halfAngle;
-    if (phase === "mark") {
-      trace(spec.radius, left, right, 0x69a8e6, .58 - t * .13, 2, true);
-      if (t < .5) trace(spec.radius * (.67 + t * .66), left, right, 0xa4dbff, a * .62, 4);
-    } else if (phase === "burst") {
-      trace(spec.radius, left + t * .55, right, 0x4d9ff6, .75 * a, 14 * a + 1);
-      trace(spec.radius - 2, left + t * .55, right, 0xd3f4ff, a, 4 * a + 1);
-      trace(spec.radius * .79, left, right - t * .55, 0x8fcfff, .92 * a, 11 * a + 1);
-      trace(spec.radius * .79, left, right - t * .55, 0xffffff, a, 2 * a + 1);
-      for (let i = 0; i < 12; i++) {
-        const theta = left + (right - left) * (i + .4) / 12;
-        const r = spec.radius * (.48 + .09 * (i % 5) + .11 * t);
-        const x = Math.cos(theta) * r, y = Math.sin(theta) * r;
-        view.rect(x, y, i % 3 === 0 ? 4 : 2, i % 3 === 0 ? 4 : 2).fill({ color: 0xceeeff, alpha: a * .8 });
-      }
-    } else if(phase==="sweep"){
-      const lead=Math.min(right,left+(right-left)*(.27+t*2.7));
-      for(let i=0;i<3;i++){
-        trace(spec.radius-i*13,left+(.13*t+i*.11),Math.max(left+.13*t+i*.11,lead-i*.15),i?0xd88d6d:0xffdcb8,a*(1-.12*i),i?2:4);
-      }
-    } else {
-      for (let i = -1; i <= 1; i++) {
-        const x = Math.cos(angle + Math.PI / 2) * i * 5, y = Math.sin(angle + Math.PI / 2) * i * 5;
-        view.moveTo(x - 4, y - 5).lineTo(x + 6, y + 2).stroke({ color: 0xffdf91, alpha: a, width: 2 });
-      }
-    }
-  };
-  draw();
-  game.addFx({ view, update(ms) { elapsed += ms; if (elapsed >= duration) return true; draw(); return false; } });
+  if (phase === "mark" || phase === "burst") {
+    paintChronoMoon(game, Graphics, point, angle, spec, phase);
+  } else if (phase === "sweep") {
+    paintChronoSweep(game, Graphics, point, angle, spec);
+  } else {
+    paintChronoPaw(game, Graphics, point, angle);
+  }
 }

@@ -31,6 +31,9 @@ import {
   setNoahAuraSetting,
   hasVisibleNoahAura,
   createNoahPixiAura,
+  drawNoahCanvasAura,
+  NOAH_AURA_SHEET,
+  NOAH_AURA_FRAMES,
   syncNoahTownAura,
   mountNoahAuraToggles,
   noahTick,
@@ -213,7 +216,7 @@ test("Noah-only unlimited banish 「諾亞不喜歡這個」: unlimited uses, so
   assert.equal(canNoahBanishCard({ id: "potion" }, [{ id: "potion" }], true), false);
 });
 
-test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 657,000 bytes", () => {
+test("Noah sprite sheets, head icons, manifest entries, and startup pack budget <= 837,000 bytes", () => {
   const manifest = JSON.parse(readFileSync(path.join(ASSETS, "manifest.json"), "utf8"));
   for (const key of ["noah", "noah_bag", "noah_ball", "noah_enma", "rabbit_walker"]) {
     const entry = manifest.characters.bodies[key];
@@ -240,7 +243,7 @@ test("Noah sprite sheets, head icons, manifest entries, and startup pack budget 
     (sum, p) => sum + statSync(path.join(ASSETS, p.file)).size,
     0,
   );
-  assert.ok(totalStartupBytes <= 657000, `startup pack ${totalStartupBytes} exceeds 657000`);
+  assert.ok(totalStartupBytes <= 837000, `startup pack ${totalStartupBytes} exceeds 837000`);
 });
 
 test("Main bundle hooks: Noah weapon equipability, weapon-type immunity, and Job 70 requirements", () => {
@@ -332,6 +335,93 @@ test("Noah Pixi/Town aura respects toggles, attaches at index 0, and cleans up o
   assert.equal(removed, null);
   assert.equal(lobby._noahTownAura, null);
   assert.equal(playerView.children.length, 1);
+});
+
+test("Noah aura sheet holds every strip and sprite the game cuts out of it", () => {
+  const size = name => {
+    const png = readFileSync(path.join(ASSETS, name));
+    return [png.readUInt32BE(16), png.readUInt32BE(20)];
+  };
+  const [width, height] = size("noah_aura.png");
+  for (const [name, [x, y, w, h]] of Object.entries(NOAH_AURA_SHEET)) {
+    const strip = /^(flat|ribbon|ring|veil)/.test(name);
+    assert.ok(x + w * (strip ? 8 : 1) <= width, `${name} is wider than the sheet`);
+    assert.ok(y + h * (strip ? NOAH_AURA_FRAMES / 8 : 1) <= height, `${name} is taller than the sheet`);
+  }
+  const floor = size("noah_aura_floor.png");
+  assert.equal(floor[0], floor[1], "the ground circle turns, so it must be square");
+});
+
+test("Noah aura lies on the ground, follows him, and is taken away again", () => {
+  const saved = { Image: globalThis.Image, document: globalThis.document };
+  const calls = [];
+  const ctx = new Proxy({}, { get: (o, k) => o[k] ?? ((...a) => { calls.push([k, ...a]); }), set: (o, k, v) => { o[k] = v; return true; } });
+  globalThis.Image = class { naturalWidth = 112; naturalHeight = 112; set src(_) { this.onload(); } };
+  globalThis.document = { createElement: () => ({ getContext: () => ctx }) };
+  try {
+    class Container {
+      children = [];
+      addChild(c) { c.parent?.removeChild(c); c.parent = this; this.children.push(c); }
+      removeChild(c) { this.children = this.children.filter(x => x !== c); c.parent = null; }
+      destroy() {}
+    }
+    class Sprite extends Container { anchor = { set() {} }; }
+    const Texture = { from: () => ({ source: { update() {} }, destroy() {} }) };
+    const world = laid => ({ addGroundSprite(texture, additive) {
+      assert.equal(additive, false, "additive light washes out on the pale plaza");
+      const sprite = { mat: { map: {} }, dispose() { this.gone = true; } };
+      laid.push(sprite);
+      return sprite;
+    } });
+    const laid = [], next = [];
+    const aura = createNoahPixiAura({ Container, Sprite, Texture }, { job: RABBIT_WALKER_JOB_ID });
+    const view = Object.assign(new Container(), { x: 40, y: 70, visible: true, alpha: 1 });
+    const body = new Container();
+    view.addChild(aura.view);
+    view.addChild(body);
+    const first = world(laid);
+    aura.update(0.1, first);
+    aura.update(0.1, first);
+    assert.equal(laid.length, 1);
+    assert.deepEqual([laid[0].x, laid[0].y, laid[0].size, laid[0].visible], [40, 70, 112, true]);
+    // One layer under the body and one over it, also after something else joins the view.
+    assert.deepEqual(view.children.map(c => c.label ?? "body"), ["noah-aura", "body", "noah-aura-front"]);
+    view.addChild(new Container());
+    aura.update(0.1, first);
+    assert.equal(view.children.at(-1).label, "noah-aura-front");
+    view.visible = false;
+    aura.update(0.1, first);
+    assert.equal(laid[0].visible, false);
+    aura.update(0.1, world(next));          // a new map brings a new world
+    assert.equal(laid[0].gone, true);
+    assert.equal(next.length, 1);
+    aura.destroy();
+    assert.equal(next[0].gone, true);
+    assert.equal(view.children.some(c => /aura/.test(c.label)), false);
+    // Panels have no ground, so the circle is part of the picture, in whole or half steps.
+    calls.length = 0;
+    drawNoahCanvasAura(ctx, 10.4, 20.6, { job: RABBIT_WALKER_JOB_ID }, 0, .76);
+    assert.deepEqual(calls.find(c => c[0] === "translate"), ["translate", 10, 21]);
+    assert.deepEqual(calls.find(c => c[0] === "scale"), ["scale", 1.5, 1.5]);
+    assert.ok(calls.some(c => c[0] === "drawImage" && c[4] === NOAH_AURA_SHEET.flat[2]));
+    // The halo is on his back: behind him while he faces us, in front once he turns away.
+    const sn = { job: RABBIT_WALKER_JOB_ID, advancedJob: SUPERNOVA_NOAH_ID };
+    const drew = (name, side, dir) => {
+      calls.length = 0;
+      drawNoahCanvasAura(ctx, 0, 0, sn, 0, 1, { side, dir });
+      const [, y, w, h] = NOAH_AURA_SHEET[name];
+      return calls.some(c => c[0] === "drawImage" && c[3] === y && c[4] === w && c[5] === h);
+    };
+    for (const [dir, ring, side] of [[0, "ring0", "back"], [1, "ring45", "back"], [2, "ring90", "back"], [3, "ring45", "front"],
+      [4, "ring0", "front"], [5, "ring45", "front"], [6, "ring90", "back"], [7, "ring45", "back"]]) {
+      assert.equal(drew(ring, side, dir), true, `facing ${dir}: ${ring} belongs in the ${side}`);
+      assert.equal(drew(ring, side === "back" ? "front" : "back", dir), false);
+    }
+    // The ribbons wrap round him whichever way he faces.
+    assert.equal(drew("ribbon_far", "back", 4) && drew("ribbon_near", "front", 4), true);
+  } finally {
+    Object.assign(globalThis, saved);
+  }
 });
 
 test("mountNoahAuraToggles mounts 1 button for 2nd job, 2 for Advanced, saves & triggers onChange", () => {

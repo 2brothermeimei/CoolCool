@@ -52,7 +52,7 @@ async function verifyHomeScreen(context, usePassword) {
     window.open = () => { throw new Error("No popup in a Home Screen app"); };
   });
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  const start = page.getByRole("button",{name:usePassword ? "使用 RO Survivors 官方帳號登入" : "使用 Email 驗證碼登入"});
+  const start = page.getByRole("button",{name:usePassword ? "使用糖果王國倖存者官方帳號登入" : "使用 Email 驗證碼登入"});
   const modal = page.locator("#official-whispers");
   const frame = page.frameLocator("#official-whispers iframe");
   const next = frame.locator("#next");
@@ -77,7 +77,7 @@ async function verifyHomeScreen(context, usePassword) {
     await page.route(officialAPI+"/ro-login/v1/start",route=>route.fulfill({
       status:503,headers:{"access-control-allow-origin":officialSite},json:{},
     }));
-    await page.getByRole("button",{name:"使用 RO Survivors 官方帳號登入"}).click();
+    await page.getByRole("button",{name:"使用糖果王國倖存者官方帳號登入"}).click();
     await frame.getByText(/暫時無法開啟官方登入頁/).waitFor();
     assert.equal(await frame.locator('input[type="password"]').count(),0);
     await activate(frame.locator("#cancel"));
@@ -363,7 +363,7 @@ async function run() {
       status:403,headers:{"access-control-allow-origin":officialSite},json:{code:"42501",message:"lease_required"},
     });
     const response = db.rpc(name,alice,body);
-    if (name === "ro_cloud_claim") released = false;
+    if (name === "ro_cloud_claim") { released = false; response.full_text = 1; }
     if (name === "ro_cloud_claim" && saved) response.head = {revision:saved.revision,updated_at:saved.updated_at};
     return reply(response);
   });
@@ -386,7 +386,7 @@ async function run() {
   let page = await context.newPage();
   page.setDefaultTimeout(12000);
   await page.goto(base,{waitUntil:"domcontentloaded"});
-  const loginButton = () => page.getByRole("button",{name:"使用 RO Survivors 官方帳號登入"});
+  const loginButton = () => page.getByRole("button",{name:"使用糖果王國倖存者官方帳號登入"});
   let login = loginButton();
   await login.waitFor();
   assert.equal(await page.locator("#sp-login-panel input").count(),0);
@@ -549,8 +549,22 @@ async function run() {
   console.log("Friend and guild whispers, drafts and history stay inside the official origin.");
   await page.locator("#btn-create").click();
   await page.locator("#cc-name").fill("ForkHero");
+  const firstUpload = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") && r.request().method()==="POST");
   await page.locator("#cc-ok").click();
   await page.waitForFunction(() => document.querySelector("#pb-name").textContent === "fork_player");
+  assert.match((await firstUpload).request().headers()["content-type"], /^application\/json/);
+  const largeUpload = page.waitForResponse(r => r.url().endsWith("/rpc/ro_cloud_commit") &&
+    r.request().method()==="POST" && r.request().postDataJSON()?.p_save?.data?.["ro-survivors.characters.v1"]?.[0]?.future);
+  await page.evaluate(async () => {
+    const {progressStorage} = await import("./save-storage.js");
+    const {saveKey} = await import("./save-slots.js");
+    const key = saveKey("ro-survivors.characters.v1");
+    const chars = JSON.parse(progressStorage.getItem(key));
+    chars[0].future = "倉".repeat(100000);
+    progressStorage.setItem(key,JSON.stringify(chars));
+    window.dispatchEvent(new Event("ro-save-important"));
+  });
+  assert.equal((await largeUpload).request().headers()["content-type"], "text/plain");
   await page.locator("#save-cloud").click();
   assert.equal(await page.getByRole("button",{name:/設定.*密碼/}).count(),0);
   await page.evaluate(() => {

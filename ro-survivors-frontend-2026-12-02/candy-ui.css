@@ -4316,3 +4316,137 @@ body:has(> main #pair-code) #status.info {
     border-radius: 10px 10px 0 0;
   }
 }
+
+/* === 階段 7：名稱（主城兩行載入標題與水晶貨幣圖示）=== */
+:root[data-game-mode] .candy-city-title {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  text-align: center;
+  max-width: min(92vw, 520px);
+  line-height: 1.25;
+  padding: 12px 26px 14px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, var(--candy-hud-top), var(--candy-hud-bottom));
+  border: 1.5px solid var(--candy-edge-outer);
+  box-shadow: 0 8px 24px var(--candy-shadow-soft), inset 0 1px 0 var(--candy-white);
+}
+
+:root[data-game-mode] .candy-city-sub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: clamp(11px, 2vw, 13px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--candy-muted);
+  text-wrap: balance;
+  text-shadow: 0 1px 0 var(--candy-white-soft);
+}
+
+:root[data-game-mode] .candy-city-sub::before,
+:root[data-game-mode] .candy-city-sub::after {
+  content: "✦";
+  font-size: 0.85em;
+  color: var(--candy-heart);
+  flex: 0 0 auto;
+}
+
+:root[data-game-mode] .candy-city-main {
+  font-size: clamp(22px, 4.6vw, 30px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: var(--candy-ink);
+  text-wrap: balance;
+  text-shadow: 0 2px 0 var(--candy-white), 0 4px 12px var(--candy-violet-glow);
+}
+
+:root[data-game-mode] .candy-crystal-bal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  flex-wrap: wrap;
+  line-height: 1.2;
+}
+
+:root[data-game-mode] .candy-crystal-icon,
+:root[data-game-mode] label.tr-kafra::before {
+  content: "";
+  display: inline-block;
+  width: 0.92em;
+  height: 1.12em;
+  min-width: 11px;
+  min-height: 13px;
+  margin-right: 0.32em;
+  vertical-align: -0.16em;
+  flex: 0 0 auto;
+  clip-path: polygon(50% 0%, 88% 24%, 88% 74%, 50% 100%, 12% 74%, 12% 24%);
+  background: linear-gradient(135deg, var(--candy-white) 0%, var(--candy-pink-top) 20%, var(--candy-heart) 54%, var(--candy-violet) 82%, var(--candy-violet-deep) 100%);
+  filter: drop-shadow(0 0 0.6px var(--candy-violet-deep)) drop-shadow(0 1px 1.5px var(--candy-shadow-ink));
+}
+
+:root[data-game-mode] .candy-crystal-bal > .candy-crystal-icon {
+  margin-right: 0;
+  vertical-align: middle;
+}
+
+:root[data-game-mode] label.tr-kafra {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+@media (max-width: 900px) and (max-height: 480px) {
+  :root[data-game-mode] .candy-city-title {
+    padding: 9px 18px 11px;
+    border-radius: 14px;
+  }
+  :root[data-game-mode] .candy-city-sub {
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    gap: 6px;
+  }
+  :root[data-game-mode] .candy-city-main {
+    font-size: 21px;
+  }
+}
+
+/* ==========================================================================
+   階段 8：收尾總體檢（3 項最不像糖果王國的細節）
+   所有規則僅引用頂部 --candy-* 變數，不另寫硬編碼色碼。
+   ========================================================================== */
+
+/* 修正 1：視窗底部按鈕列（.btn-row.pad）仍是原介面的冷灰藍底，改為暖奶油粉底配粉色分隔線 */
+:root[data-game-mode] .ro-window > .btn-row.pad {
+  background: var(--candy-surface-2);
+  border-top-color: var(--candy-line);
+}
+
+/* 修正 2：電腦版標題頁與選角頁右上角 Discord 鈕仍是 Discord 品牌藍，改為與手機版一致的糖果紫圓潤鈕 */
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord {
+  color: var(--candy-white);
+  background: linear-gradient(var(--candy-violet-top), var(--candy-violet) 60%, var(--candy-violet-bottom));
+  border: 1px solid var(--candy-violet-deep);
+  text-shadow: 0 1px 1px var(--candy-violet-shadow);
+  box-shadow: 0 2px var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord:hover {
+  background: linear-gradient(var(--ro-blue-1), var(--candy-violet-top) 60%, var(--candy-violet));
+}
+:root[data-game-mode]:not(.phone-ui) .sp-links a.discord:active {
+  box-shadow: 0 0 var(--candy-violet-deep), inset 0 1px var(--candy-white-hi);
+}
+
+/* 修正 3：背包／卡片分類與排序鈕（.inv-chip）未選中文字仍是 RO 灰藍，改為糖果次要文字色，滑過轉深紫 */
+:root[data-game-mode] .inv-chip:not(.active) {
+  color: var(--candy-muted);
+}
+:root[data-game-mode] .inv-chip:hover:not(:disabled):not(.active) {
+  color: var(--candy-ink);
+  background: var(--candy-pink-top);
+  border-color: var(--candy-edge);
+}

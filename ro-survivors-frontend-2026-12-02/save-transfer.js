@@ -4,6 +4,7 @@ import {saveHistory} from "./save-history.js";
 import {guestPrefix, savePrefix, writeSaveJSON} from "./save-slots.js";
 
 import {installCloudSave} from "./cloud-save.js";
+import {installSaveStatus} from "./save-status.js";
 import {sameProgress} from "./cloud-save-sync.js";
 
 const format = "ro-survivors-save";
@@ -135,7 +136,7 @@ function replaceProgress(storage, previous, data, check) {
   if (typeof storage.replace === "function") {
     const changes = new Map(writes.map(key => [prefix + key, next.get(key)]));
     for (const key of obsolete) changes.set(prefix + key, null);
-    return storage.replace(changes, check);
+    return storage.replace(changes, check).then(() => next);
   }
   // Browsers with no IndexedDB support still use the old storage adapter.
   const applied = [];
@@ -165,6 +166,7 @@ function replaceProgress(storage, previous, data, check) {
       if (storage.getItem(prefix + key) !== value) throw new Error("Save write failed");
     }
     removeObsolete();
+    return next;
   } catch (error) {
     // Undo only successful mutations, in reverse order to free space before
     // restoring larger values. A blocked key must not stop other recoveries.
@@ -629,6 +631,7 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
   window.addEventListener("ro-lang", updateLabels);
   actions.classList.remove("hidden");
   void installCloudSave({
+    reportSync: installSaveStatus(progressStorage, translate),
     friendGame,
     translate,
     setPlayBlocked,
@@ -653,8 +656,9 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
           if (!isCurrent() || !sameProgress(readProgress(progressStorage), previous)) throw new Error("Local progress changed");
           await beforeApply();
         }
-        await applySave(save, previous, record, isCurrent, offerBackup);
+        const restored = await applySave(save, previous, record, isCurrent, offerBackup);
         refresh();
+        return restored;
       } finally {
         writing = false;
       }
@@ -718,7 +722,7 @@ export function installSaveTransfer({translate, dialog, describeCharacter, descr
     } catch (error) {
       console.error("Read save", error);
       if (isSelecting()) {
-        showMessage(importTitle(), translate("Elige un archivo JSON de RO Survivors compatible.", "Choose a compatible RO Survivors JSON save.", "請選擇相容的 RO Survivors JSON 存檔。", "Escolha um save JSON compatível de RO Survivors.", "対応する RO Survivors の JSON セーブを選んでください。"));
+        showMessage(importTitle(), translate("Elige un archivo JSON de Candy Kingdom Survivors compatible.", "Choose a compatible Candy Kingdom Survivors JSON save.", "請選擇相容的糖果王國倖存者 JSON 存檔。", "Escolha um save JSON compatível de Candy Kingdom Survivors.", "対応するキャンディ王国サバイバーズの JSON セーブを選んでください。"));
       }
     } finally {
       importButton.disabled = false;

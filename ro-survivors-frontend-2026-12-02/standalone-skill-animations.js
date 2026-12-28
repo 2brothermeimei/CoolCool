@@ -1,4 +1,5 @@
 import { fetchAsset } from "./standalone-asset-timeout.js";
+import { playAsuraStrike, preloadAsuraStrike } from "./standalone-asura-strike-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -148,8 +149,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   function preload(id) {
+    if (quality() === "off") return;
     const spec = resolve(id);
     if (!spec) return;
+    if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
     return Promise.all([spec.name, spec.bottom, spec.second, spec.caster, spec.field,
       spec.projectile, spec.hit, spec.waiting, spec.reaction]
       .filter(Boolean).map(request));
@@ -251,6 +254,12 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   function play(game, id, x, y, radius, duration = 0, loop = false, roll, target) {
     const spec = resolve(id);
     if (!spec || !game.fxRoom?.()) return;
+    // 阿修羅霸凰拳: the approved reconstruction replaces the old STR clip. (x, y) is the target.
+    // Until its art has loaded the cast shows nothing, instead of flashing the old clip.
+    if (id === "asura_strike" && !legacy(id)) {
+      if (game.player) playAsuraStrike(game, Sprite, Container, x - game.player.x, y - game.player.y);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -278,6 +287,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function impact(id, x, y) {
     const spec = resolve(id);
+    // The approved asura_strike effect already draws its own impact.
+    if (id === "asura_strike" && !legacy(id)) return null;
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
@@ -422,7 +433,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   // only interpolate between projected endpoints, never creating colliders.
   function arrow(game, id, from, to, side, duration, sprite) {
     if (!game.fxRoom?.()) return;
-    const view = movingView(id, sprite);
+    // A custom look may bring its own arrow. The path and timing stay the same.
+    const own = game.player?.dead ? null : game.player?.sprite?.sheets?.custom?.battle?.arrowView?.(game, { from, duration, many: id === "arrow_shower" });
+    if (own) sprite?.destroy();
+    const view = own ?? movingView(id, sprite);
     const anchor = { x: from.x, y: from.y };
     let elapsed = 0;
     const effect = {
@@ -445,6 +459,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   function volley(game, x, y, angle, reach, half, makeArrow) {
+    if (quality() === "off") return;
     const count = quality() === "low" ? 5 : 9;
     for (let i=0; i<count; i++) {
       const direction = angle + half*(2*i/(count-1)-1);

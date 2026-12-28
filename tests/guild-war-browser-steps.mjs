@@ -129,8 +129,9 @@ function farmTo(war,target){
 // The service must know how fast each player really walks, battle loot included,
 // or it would hold back honest ones.
 async function verifyWalking(page,war,label){
-  const speed=()=>page.evaluate(()=>{const g=window.__warGame();return {me:g.guildWar.me,own:g.classDef.speed*1.3*g.stats.speedMult};});
-  const {me,own}=await speed(),p=war.arena.player(me);
+  const speed=()=>page.evaluate(()=>{const g=window.__warGame();return {me:g.guildWar.me,own:g.classDef.speed*1.3*g.stats.speedMult,artifact:g.guildArtifact};});
+  const {me,own,artifact}=await speed(),p=war.arena.player(me);
+  assert.ok(!artifact,`${label}: the recalled boots no longer boost guild war movement`);
   assert.ok(Math.abs(walkPace(p)-own)<.01,`${label}: the game walks ${own}, the service expects ${walkPace(p)}`);
   const {control}=war.arena;let steps=0,refused=0,far=0;
   war.arena.control=(id,input)=>{
@@ -1192,12 +1193,12 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人");
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/capture.png"});
   war.nextHour();
-  await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領普隆德拉").waitFor({timeout:10000});
+  await b.locator('.town-war-news[data-kind="result"]').getByText("遠征騎士團 佔領糖果王國").waitFor({timeout:10000});
   await b.locator('.town-war-news[data-kind="result"] .guild-custom').waitFor();
-  assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領普隆德拉");
+  assert.equal(await b.locator(".town-war-news strong").textContent(),"遠征騎士團 佔領糖果王國");
   assert.equal(await b.locator(".town-war-news span").textContent(),"攻佔 1 次 · 擊殺 0 人 · 守城 +5 · 結算 6 分 · 城主戰功 +100");
   assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 攻佔華麗金屬/).count(),1);
-  assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領普隆德拉/).count(),1);
+  assert.equal(await b.locator("#chat-log").getByText(/遠征騎士團 佔領糖果王國/).count(),1);
   if(process.env.GUILD_SCREENSHOTS)await b.screenshot({path:process.env.GUILD_SCREENSHOTS+"/result.png"});
   console.log("A guildless visitor received the capture and final owner on the public town stream.");
   const initialGuild=guildDB.rpc("ro_guild_snapshot",alice).guild;
@@ -1438,6 +1439,23 @@ export async function verifyWar({a,b,alice,bob,guildDB,war,click,guild,screen}){
       peer.player.sprite.sprites.get("hg0")?.visible),hat,{timeout:15000});
   }
   console.log("Both players retained their town headgear in the HUD portrait, local and remote sprites.");
+  // Both sides must see an authenticated rental, with no change to the
+  // other player's stats. The original gear returns on a live recall.
+  const movement=page=>page.evaluate(()=>window.__warGame().stats.speedMult);
+  const beforeBoot=await movement(a),otherSpeed=await movement(b);
+  war.testRental=2410;
+  await a.waitForFunction(()=>window.__warGame().guildArtifact===2410,null,{timeout:10000});
+  await b.waitForFunction(()=>[...window.__warPeers.values()].some(peer=>peer.player?.sprite.guildOutfit?.item===2410),null,{timeout:10000});
+  assert.ok(Math.abs(await movement(a)-beforeBoot*1.12)<1e-6);
+  assert.equal(await movement(b),otherSpeed);
+  war.testRental=5022;
+  await a.waitForFunction(()=>window.__warGame().player.sprite.guildOutfit?.parts?.headgear.length>0,null,{timeout:10000});
+  await b.waitForFunction(()=>[...window.__warPeers.values()].some(peer=>peer.player?.sprite.guildOutfit?.item===5022&&peer.player.sprite.guildOutfit.parts),null,{timeout:10000});
+  war.testRental=null;
+  await a.waitForFunction(()=>!window.__warGame().guildArtifact&&!window.__warGame().player.sprite.guildOutfit,null,{timeout:10000});
+  await b.waitForFunction(()=>![...window.__warPeers.values()].some(peer=>peer.player?.sprite.guildOutfit),null,{timeout:10000});
+  assert.equal(await movement(a),beforeBoot);
+  console.log("Verified boots, helmet and live recall updated both war clients.");
   for(const page of [a,b]){
 
     await page.locator(".war-ranks").click();

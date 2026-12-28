@@ -14,7 +14,7 @@ export function createOfficialInbox({rpc,send,active,client}) {
   const places = {
     select:["Selección de personaje","Character selection","角色選擇","Seleção de personagem","キャラクター選択"],
     plaza:["Plaza de la Fuente","Fountain Plaza","噴泉廣場","Praça da Fonte","噴水広場"],
-    town:["Puerta Sur","South Gate","普隆德拉南門","Portão Sul","南門"],
+    town:["Puerta Sur","South Gate","糖果王國南門","Portão Sul","南門"],
     menu:["Menú principal","Main menu","主選單","Menu principal","メインメニュー"],
     battle:["Expedición en solitario","Solo expedition","單人遠征","Expedição solo","ソロ遠征"],
     party:["Combate en grupo","Party battle","組隊戰鬥","Batalha em grupo","パーティ戦"],

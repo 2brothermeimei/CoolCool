@@ -80,7 +80,7 @@ test("first entry is free per character, later entries cost 100,000 kafra", () =
   assert.equal(h.stash.kafra, 250000);
 
   h.api.openStage();
-  assert.ok(h.dialogs.at(-1).html.includes("需花費 100,000 卡普拉幣"));
+  assert.ok(h.dialogs.at(-1).html.includes('需花費 <span class="candy-crystal-icon" aria-hidden="true"></span>100,000 水晶'));
   assert.ok(h.dialogs.at(-1).html.includes("250,000"));
   h.press("協助");
   assert.equal(h.launches(), 2);
@@ -98,7 +98,7 @@ test("insufficient kafra refuses entry", () => {
   const h = dialogHarness({ jobLevel: 45, kafra: 99999, character: { mooncakeFreeUsed: true, mooncakeFreeVersion: 2 } });
   h.api.openStage();
   h.press("協助");
-  assert.ok(h.dialogs.at(-1).html.includes("卡普拉幣不足"));
+  assert.ok(h.dialogs.at(-1).html.includes("水晶不足"));
   assert.equal(h.launches(), 0);
   assert.equal(h.stash.kafra, 99999);
   assert.equal(MOONCAKE_ENTRY_COST, 100000);
@@ -122,7 +122,7 @@ test("free entry reset: old saves that used the v1 free entry get one free entry
 
   // Next entry costs 100,000 kafra.
   h.api.openStage();
-  assert.ok(h.dialogs.at(-1).html.includes("需花費 100,000 卡普拉幣"));
+  assert.ok(h.dialogs.at(-1).html.includes('需花費 <span class="candy-crystal-icon" aria-hidden="true"></span>100,000 水晶'));
   h.press("協助");
   assert.equal(h.launches(), 2);
   assert.equal(h.stash.kafra, 150000);
@@ -556,7 +556,7 @@ test("max equipment tier is resolved dynamically from the game's tier table and 
   assert.equal(expected, 4, "current game tops out at Tier 4");
   const topLevel = Math.max(...stages.filter(s => s.tier === expected).map(s => Number(s.levels.match(/\d+/g).pop())));
   assert.equal(resolveMaxItemLevel(stages, expected), topLevel);
-  assert.equal(topLevel, 90); // 上游 2.10.0 烏龜島 T4 Lv 84–90
+  assert.equal(topLevel, 95); // 上游 2.13.0 冰之洞窟 T4 Lv 90–95
 });
 
 test("max equipment tier follows future higher tiers (Tier 5 / Tier 6)", async () => {

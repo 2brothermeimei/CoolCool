@@ -1,4 +1,5 @@
 import { CHRONO_MOON, isChronoSword, CHRONO_JOB, CHRONO_FIELD, CHRONO_WHEEL, CHRONO_CHIME, CHRONO_GUARD } from "./standalone-chrono-talents.js";
+import { paintChronoMark, paintChronoField, paintChronoGuard, paintChronoWheel, paintChronoTurn, paintChronoBeats, paintChronoChime } from "./standalone-chrono-vfx.js";
 // Weapon.mod folds in skill upgrades, equipment effects and the native soft caps.
 // Global area/reach still use the same multipliers as other melee attacks.
 export function chronoSize(game, mod, key="area") {
@@ -69,101 +70,29 @@ export function resolveChronoPawHit(game,enemy,deal) {
     if(hunt)zone.firstElite=true;
   }
 }
-export function chronoCombatFx({ Graphics, Sprite, atlas }) {
-  const cache=new WeakMap();
-  const sheetFrame=(id,i,w,h,cols)=>{
-    const base=atlas?.(id);
-    if(!base?.source||!base.frame||!Sprite)return null;
-    let map=cache.get(base);
-    if(!map){map=new Map();cache.set(base,map);}
-    if(!map.has(i)){
-      map.set(i,new base.constructor({source:base.source,frame:new base.frame.constructor(
-        base.frame.x+(i%cols)*w,base.frame.y+Math.floor(i/cols)*h,w,h)}));
-    }
-    return map.get(i);
-  };
-  const draw=(game,ms,update)=>{
-    if(!Graphics||!game.fxRoom())return;
-    const view=new Graphics(); let t=0;
-    const redraw=()=>{view.clear();update(view,t);};
-    redraw();
-    game.addFx({view,update(dt){t+=dt;if(t>=ms||!alive(game))return true;redraw();return false;}});
-  };
-  const animate=(game,id,center,w,h,cols,count,ms,stretch=1,start=0,visible=()=>true)=>{
-    if(!game.fxRoom())return;
-    const frame=sheetFrame(id,start,w,h,cols);
-    if(!frame)return;
-    const view=new Sprite(frame);view.anchor.set(.5);view.scale.set(stretch);
-    let t=0;
-    const place=()=>{const pos=typeof center==="function"?center():center;view.position.set(pos.x,pos.y);};
-    place();
-    game.addFx({view,update(dt){
-      if(!visible()||!alive(game)||(t+=dt)>=ms)return true;
-      place();view.texture=sheetFrame(id,start+Math.min(count-1,Math.floor(t*count/ms)),w,h,cols);return false;
-    }});
-  };
+export function chronoCombatFx({ Graphics }) {
   return {
-    claw(game,enemy){animate(game,"chrono_hit_fx",{x:enemy.x,y:enemy.y-15},24,24,2,2,100);},
-    mark(game,mark){
-      draw(game,(mark.until-game.time)*1000,(v,t)=>{
-        if(get(game).mark!==mark)return;
-        const alpha=t<400?.35+t/1000:.72;
-        v.ellipse(mark.x,mark.y,9,5).stroke({color:0xf2c269,width:2,alpha});
-        v.moveTo(mark.x-2,mark.y+1).lineTo(mark.x+2,mark.y-1).stroke({color:0xffebad,width:2,alpha});
-      });
+    claw() {},
+    mark(game, mark) {
+      paintChronoMark(game, Graphics, mark, () => get(game).mark === mark, () => alive(game));
     },
-    field(game,zone){
-      draw(game,(zone.until-game.time)*1000,(v,t)=>{
-        const a=.45+.16*Math.sin(t/150);
-        v.circle(zone.x,zone.y,zone.radius).fill({color:0x397790,alpha:.10}).stroke({color:0x6cddd7,width:2,alpha:a});
-      });
-      // The atlas's first 18 cells are the amber mark cue before the activated field.
-      animate(game,"chrono_field_fx",zone,128,80,8,30,(zone.until-game.time)*1000,zone.radius/52,18);
+    field(game, zone) {
+      paintChronoField(game, Graphics, zone, () => alive(game));
     },
-    guard(game,seconds){
-      draw(game,1000*seconds,(v,t)=>{
-        const {x,y}=game.player;
-        v.circle(x,y,24).stroke({color:0x649df6,width:2,alpha:.62*(1-t/(1000*seconds))});
-      });
-      animate(game,"chrono_guard_fx",()=>game.player,64,56,5,20,seconds*1000);
+    guard(game, seconds) {
+      paintChronoGuard(game, Graphics, seconds, () => alive(game));
     },
-    wheel(game,w){
-      if(!game.fxRoom())return;
-      const first=sheetFrame("chrono_wheel_fx",0,48,48,16);
-      const view=first?new Sprite(first):Graphics?new Graphics():null;
-      if(!view)return;
-      if(first)view.anchor.set(.5);
-      view.scale.set(w.area);
-      const redraw=()=>{
-        view.position.set(w.x,w.y);
-        if(first){
-          const f=(Math.round(w.angle/(Math.PI/8))+16)%16+(w.back?16:0);
-          view.texture=sheetFrame("chrono_wheel_fx",f,48,48,16);
-        }else{
-          view.clear();view.rotation=w.angle;
-          view.moveTo(-9,0).lineTo(0,-4).lineTo(10,0).lineTo(0,4).closePath().fill(w.back?0xffedb0:0xc49039);
-        }
-      };
-      redraw();
-      game.addFx({view,update(){if(get(game).wheel!==w||!alive(game))return true;redraw();return false;}});
+    wheel(game, w) {
+      paintChronoWheel(game, Graphics, w, () => get(game).wheel === w, () => alive(game));
     },
-    turn(game,point){
-      animate(game,"chrono_turn_fx",point,32,32,7,7,350);
+    turn(game, point) {
+      paintChronoTurn(game, Graphics, point, () => alive(game));
     },
-    beats(game,beat){
-      const base=sheetFrame("chrono_beats_fx",0,32,16,4);
-      if(!base||!game.fxRoom())return;
-      const view=new Sprite(base);view.anchor.set(.5);
-      game.addFx({view,update(){
-        if(!alive(game)||!wearing(game,CHRONO_CHIME)){beat.view=false;return true;}
-        view.visible=beat.count>0;view.texture=sheetFrame("chrono_beats_fx",beat.count,32,16,4);
-        view.position.set(game.player.x,game.player.y-76);return false;
-      }});
-      beat.view=true;
+    beats(game, beat) {
+      paintChronoBeats(game, Graphics, beat, () => wearing(game, CHRONO_CHIME), () => alive(game));
     },
-    chime(game,p,r){
-      draw(game,450,(v,t)=>v.circle(p.x,p.y,r*Math.min(1,.35+t/520)).stroke({color:0xbc94fb,width:3,alpha:.85*(1-t/450)}));
-      animate(game,"chrono_wave_fx",p,208,100,5,15,750,r/90);
+    chime(game, p, r) {
+      paintChronoChime(game, Graphics, p, r, () => alive(game));
     },
   };
 }

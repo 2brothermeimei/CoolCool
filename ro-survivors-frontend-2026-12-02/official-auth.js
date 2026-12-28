@@ -1,3 +1,4 @@
+import {fullSaveFetch} from "./cloud-full-transport.js";
 import {officialSite, officialAPI} from "./official-account.js";
 import {siteSessions} from "./official-session.js";
 import {startPairing, reviewPairing} from "./official-pairing.js";
@@ -73,7 +74,7 @@ async function officialClient(refresh, saved, config) {
   return createClient(officialAPI, publishableKey, {
     auth:{persistSession:Boolean(saved), autoRefreshToken:refresh, detectSessionInUrl:false,
       storageKey:saved?.key ?? "ro-grant-" + state},
-    global:{fetch:request},
+    global:{fetch:fullSaveFetch(request)},
   });
 }
 
@@ -460,7 +461,7 @@ function review(port, {site, canRemember, finish}, byCode = false) {
 function prepare() {
   document.documentElement.lang = pageLanguage;
   for (const [id, label] of Object.entries(permission)) byId(id).textContent = label;
-  document.title = "RO Survivors · " + permission.title;
+  document.title = "Candy Kingdom Survivors · " + permission.title;
   main.hidden = false;
 }
 

@@ -11,7 +11,7 @@
 | 類型 | 內容 |
 |---|---|
 | 可玩角色 | 諾亞 → 兔行者 → 超新星諾亞 |
-| NPC | 兔二弟、力力 |
+| NPC | 兔二弟、力力、[廣場居民](#廣場居民) 13 位（另有 5 位已備好圖，尚未登場） |
 | 只在設定中出現 | The☆Crystal兔 |
 | 寵物 | 兔二弟 |
 | 敵人（中秋限定） | 月餅怪、流沙月餅怪、中毒特殊月餅、月餅大王 |
@@ -77,18 +77,21 @@
 
 ### 諾亞
 
-粉紅色的兔子，全能型可玩職業。花 30,000 卡普拉幣解鎖，整個帳號永久有效。
+粉紅色的兔子，全能型可玩職業。花 30,000 水晶解鎖，整個帳號永久有效。
 
 | 階段 | 名稱 | 外觀特色 |
 |---|---|---|
 | 一轉 | 諾亞 | 粉紅兔子 |
-| 二轉 | 兔行者 | 腳下有粉金愛心蕾絲魔法陣 |
-| 進階 | 超新星諾亞 | 保留兔行者光圈，背後再加直立星辰環 |
+| 二轉 | 兔行者 | 腳下有平鋪的粉金愛心蕾絲魔法陣 |
+| 進階 | 超新星諾亞 | 保留兔行者光圈，背後再加糖果星雲光環 |
 
 - **四種形態**：依武器自動切換。空手時沒有道具，近戰提粉色公事包，遠程運粉紅蕾絲愛心籃球，普攻也會丟出籃球。裝備二弟的閻魔刀時，改為親手持刀，平時刀自然垂下、斜指前下方，手臂斜伸到護手，刀柄順著刀身穿過手心、手指在下面包住，攻擊時舉過頭往前劈。
 - **體質**：全素質 +10，可裝備所有武器，武器限定的被動也都能觸發。
 - **專屬放逐**：「諾亞不喜歡這個」，局內升級時可不限次數移除不要的技能卡。
 - **倒地動作**：先做 `><` 表情轉圈，再倒下。
+- **兔行者光圈**：腳下的愛心蕾絲魔法陣平鋪在地面上慢慢轉動，外圈是蕾絲和愛心，內圈是奶油金色圓盤。粉金光帶和金色愛心前後環繞諾亞：前半圈在身前，後半圈被身體擋住。兩側有星光。[參照圖](assets-src/noah-aura/rabbit-walker.webp)
+- **超新星光圈**：背後的蕾絲邊金環，環裡是棒棒糖漩渦星雲，頂端掛著水晶月亮，五顆糖果星星沿著金環移動。環掛在諾亞背上，會跟著他轉身：正面時在身後，側面時變窄並靠向背側，背面時在鏡頭這一側，星雲變淡以免擋住諾亞。
+- **光圈素材**：和諾亞同樣大小的像素，由 [build-noah-aura.py](scripts/build-noah-aura.py) 產生。
 - **光圈開關**：兔行者光圈和超新星光圈可以分別關閉。
 
 原創技能（以下都是被動）：
@@ -134,6 +137,36 @@
 - **廣場功能**：猜拳、神秘挑戰、消滅月餅怪大作戰、打開力力的禮物。
 
 來源：PR #2、#24、#36、#37、#60　程式：[standalone-lili.js](ro-survivors-frontend-2026-12-02/standalone-lili.js)
+
+### 廣場居民
+
+噴泉廣場和南門的服務 NPC，2026 年 12 月起換成糖果王國的毛絨玩偶。名稱、位置和功能沿用原本的 NPC，只換外觀。每位都有八個方向和輕微的呼吸動作。
+
+![廣場居民與預備角色](docs/images/candy-npc.png)
+
+| 職務 | 玩偶 | 特徵 | 圖集 |
+|---|---|---|---|
+| 遠征隊長 | 狼 | 右眼有疤，破損紅披風用薄荷糖別針固定，背著劍 | `npc_knight` |
+| 礦石商人 | 海獺 | 抱著虹彩貝殼 | `npc_vendor` |
+| 武器商人 | 白熊 | 雪花藍圍巾 | `npc_weapons` |
+| 鐵匠 | 鯨魚 | 皮圍裙、鐵鎚、臉上有煤灰，表情很兇 | `npc_smith` |
+| 珠寶商 | 喜鵲 | 金色眼睛，胸前別著星星 | `npc_jeweler` |
+| 事蹟記錄者 | 烏龜 | 頭上長嫩芽，拿鉛筆和記事本 | `npc_minister` |
+| 寵物管理員 | 狗 | 藍色領巾和金鈴鐺 | `npc_petkeeper` |
+| 節慶主持人 | 兔子 | 一耳垂下，戴花、抱著花束 | `npc_lantern_girl` |
+| 預設組合卡普拉 | 貓 | 粉紅女僕裝 | `npc_kafra` |
+| 造型師 | 狐狸 | 綠眼睛、白毛領 | `npc_stylist` |
+| 圖書館員 | 貓頭鷹 | 金框單片眼鏡、紅皮書。技能測試場共用這份圖 | `npc_librarian` |
+| 郵差 | 烏鴉 | 斜背郵差包，裝著愛心信 | `npc_postman` |
+| 特殊副本負責人 | 大象 | 粉紅大蝴蝶結 | `npc_dungeon` |
+
+**已備好圖，尚未登場**：招魂師（白鴿）、修女（羊）、神父（鹿）、酒館老闆（袋鼠）、園丁鳥居民。等教會、酒館等區域做出來再放。
+
+**還是 RO 外觀**：聖誕老人、塔之守護者。
+
+- 原圖在 [assets-src/candy-npc](assets-src/candy-npc)，由 [build.py](scripts/candy-npc/build.py) 產生圖集，對應關係寫在 [npcs.json](scripts/candy-npc/npcs.json)。
+- **遠征隊長的全套動作**已備好，尚未在遊戲裡使用：站立、走路、備戰、攻擊、受傷、坐下、倒下，圖集是 `expedition_captain`。攻擊是空手短拳，畫四個方向給八個方向共用，倒下只有正面。疤眼在自己的右側，不可左右翻轉。核准的影格在 [assets-src/expedition-captain](assets-src/expedition-captain)，由 [build-captain.py](scripts/candy-npc/build-captain.py) 組成圖集。廣場上的隊長仍用 `npc_knight`。
+- 序章婚禮的大臣改用 `npc_minister_guest`，保留原本的人類外觀，免得烏龜出現在 RO 劇情裡。
 
 ### The☆Crystal兔
 
@@ -266,7 +299,8 @@
 | 四周 | 八棟瓦頂小屋（都不能進入），每棟門口都有寬約 6 的餅乾踏石與石板小徑直連廣場鋪面或西側道路；籬笆只圍院子、遇門前小徑開口，繡球花沿籬笆內側、屋牆兩側與河岸成排種植 |
 
 - 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
-- **BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒，可循環。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)
+- **BGM**：目前播放〈Candy Kingdom Plaza (Morning Version)〉（[candy_plaza_morning.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza_morning.mp3)），專案擁有者重製的版本，2 分 22 秒，循環播放。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。
+- **保留的舊 BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)。要換回來，把 `assets/manifest.json` 的 `bgm.candy_plaza` 改成 `bgm/candy_plaza.mp3`，再更新 `startup-packs.json` 的 `manifestHash`。
 - 外觀重點：櫻花樹由亮、中、暗三層花簇組成；道路用暖奶油色小石塊，廣場用薰衣草、長春花藍、玫瑰紫三種圓石；噴泉環道有玫瑰與淡紫色環紋、蕾絲石圈；南側兩塊空地各有一朵可踩踏的櫻花地磚；屋頂有老虎窗；台階鋪玫瑰色地毯。
 - 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
 - 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
@@ -295,7 +329,7 @@
 
 月餅怪一族設定為**中秋限定**敵人，不是糖果王國的常駐敵人。目前程式沒有日期限制，關卡全年都能進入。
 
-- **入場**：JOB 40 以上。每個角色目前有 1 次免費，之後每次 100,000 卡普拉幣。
+- **入場**：JOB 40 以上。每個角色目前有 1 次免費，之後每次 100,000 水晶。
 - **地圖**：月糖森林。藍紫色草地，有粉紫小徑、紫色樹叢、蘑菇、溪流和棒棒糖。
 - **經驗**：BASE 0.1 倍，JOB 10 倍。
 - **流程**：第 1～9 分鐘，每分鐘來一波月餅怪物潮，另有 10% 機率出現中毒特殊月餅。第 10 分鐘月餅大王登場，打倒他就通關。
@@ -345,3 +379,100 @@
 - **開箱**：在力力的選單開啟。1% 機率得到隨機卡片，99% 得到一件最高 Tier 的裝備。
 
 來源：PR #37、#39　程式：[standalone-mooncake-stage.js](ro-survivors-frontend-2026-12-02/standalone-mooncake-stage.js)
+
+## 介面名稱對照表（階段 7，暫定）
+
+為了方便日後調整暫定名稱，以下列出遊戲名、主城與相關地點、貨幣的五語對照與本次改動檔案。所有程式內部代號（`prontera`、`prontera_plaza`、`prontera_field`、`kafra`、`ro-survivors.*`）與西班牙文翻譯查詢鍵皆維持原樣，僅變更畫面顯示文字。
+
+### 遊戲名稱
+
+| 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|
+| 糖果王國倖存者 | Candy Kingdom Survivors | キャンディ王国サバイバーズ | Candy Kingdom Survivors | Candy Kingdom Survivors |
+
+### 主城與相關地點
+
+進入主城載入畫面採「小字副標＋大字主標」兩行顯示；按鈕、提示、對話與地圖名一律使用短名。**噴泉廣場**不改。
+
+| 項目 | 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|---|
+| 主城載入小字 | 甜蜜之地西部首都 | Western Capital of the Sweet Land | 甘美の地・西の都 | Capital occidental de la Tierra Dulce | Capital ocidental da Terra Doce |
+| 主城短名 | 糖果王國 | Candy Kingdom | キャンディ王国 | Reino de los Dulces | Reino dos Doces |
+| 南門 | 糖果王國南門 | Candy Kingdom South Gate | キャンディ王国南門 | Puerta Sur del Reino de los Dulces | Portão Sul do Reino dos Doces |
+| 廣場 | 糖果王國廣場 | Candy Kingdom Plaza | キャンディ王国広場 | Plaza del Reino de los Dulces | Praça do Reino dos Doces |
+| 原野 | 糖果王國原野 | Candy Kingdom Fields | キャンディ王国原野 | Campos del Reino de los Dulces | Campos do Reino dos Doces |
+| 城堡 | 糖果王國城堡 | Candy Kingdom Castle | キャンディ王国城 | Castillo del Reino de los Dulces | Castelo do Reino dos Doces |
+| 王座廳 | 糖果王國王座廳 | Candy Kingdom Throne Room | キャンディ王国玉座の間 | Sala del Trono del Reino de los Dulces | Salão do Trono do Reino dos Doces |
+| 地下水道 | 糖果王國地下水道 | Candy Kingdom Culverts | キャンディ王国地下水路 | Alcantarillas del Reino de los Dulces | Esgotos do Reino dos Doces |
+| 公會戰 | 糖果王國公會戰 | Candy Kingdom Siege | キャンディ王国攻城戦 | Asedio del Reino de los Dulces | Cerco do Reino dos Doces |
+| 城主 | 糖果王國城主 | Candy Kingdom castle owner | キャンディ王国城主 | Dueño del Reino de los Dulces | Dono do Reino dos Doces |
+
+### 貨幣
+
+程式欄位仍為 `kafra`，畫面統一改名並於餘額旁加上固定水晶圖示（`.candy-crystal-icon`）。人物與公司（預設組合卡普拉、卡普拉職員、卡普拉公司）及其他系統名詞（水晶生命／強化／回復、黃水晶、水晶碎片、糖晶）皆不改。
+
+| 繁中（zh-TW） | 英文（en） | 日文（ja） | 西文（es） | 葡文（pt-BR） |
+|---|---|---|---|---|
+| 水晶 | Crystals | クリスタル | Cristales | Cristais |
+
+### 階段 7 修改檔案清單
+
+- 核心翻譯與主程式：`ro-survivors-frontend-2026-12-02/build/soul_linker-JI7_ZzFw.js`、`ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js`、`ro-survivors-frontend-2026-12-02/build/talents-C3qgea03.js`、`ro-survivors-frontend-2026-12-02/candy-ui.css`
+- 獨立模組與多語表：`standalone-ui-en.js`、`standalone-ui-es.js`、`standalone-ui-ja.js`、`standalone-ui-pt-br.js`、`standalone-town.js`、`standalone-town-banners.js`、`standalone-town-war-news.js`、`standalone-guilds.js`、`standalone-guild-war.js`、`standalone-friends.js`、`standalone-mystery-challenge.js`、`standalone-party-ui.js`、`standalone-content.js`、`standalone-mooncake-stage.js`、`standalone-battle-controls.js`、`standalone-support-mail.js`、`standalone-wiki-library.js`
+- 登入、轉移與網頁：`cloud-save.js`、`save-transfer.js`、`official-inbox.js`、`official-login.js`、`official-auth.js`、`official-challenge.html`、`authorize.html`、`talents.html`
+- 補丁與測試同步：`scripts/custom-bundle-patches.json`、`tests/standalone-mooncake-stage.test.mjs`、`tests/standalone-content.test.mjs`、`tests/standalone-revive-perk.test.mjs`、`tests/revive-perk-browser.mjs`、`tests/guild-war.test.mjs`、`tests/guild-war-browser-steps.mjs`、`tests/game-friends-browser.mjs`、`tests/guild-browser-steps.mjs`、`tests/standalone-wiki-browser.mjs`、`tests/official-login-browser.mjs`
+
+## 介面改版（介面去 RO 化，階段 0～8）
+
+介面改版的第一階段「介面去 RO 化」已完成：階段 0 建立截圖對照，階段 1 主題基礎，階段 2 第一印象，階段 3 選單和視窗，階段 4 戰鬥介面，階段 5 手機版，階段 6 其他系統與獨立網頁，階段 7 五語名稱，階段 8 收尾。
+
+- 介面樣式集中在 [candy-ui.css](ro-survivors-frontend-2026-12-02/candy-ui.css)，色票、元件、手機規則和踩過的坑整理在[介面規範](docs/candy-ui-style.md)。
+- 截圖工具：[scripts/candy-ui/preview.mjs](scripts/candy-ui/preview.mjs)。
+- 這次只換介面外觀和品牌。怪物、職業、技能圖示、道具圖、關卡圖和玩法都沒有動，下面列出還留著的 RO 內容。
+
+### 下一階段待處理的剩餘 RO 內容清單
+
+以下是階段 8 實際檢查 repo 後整理的清單。路徑以 `ro-survivors-frontend-2026-12-02/` 為準，另外註明的除外。
+
+#### 怪物、Boss、MVP 與地圖／關卡美術
+
+- 怪物、MVP 與寵物精靈圖：`assets/sprites/`（約 270 張 PNG，例如 `poring`、`drops`、`eddga`、`baphomet`、`angeling`）。
+- 地圖：`assets/maps/` 裡除了已重做的主城廣場 `prontera_plaza` 和月糖森林 `mooncake_grove`，其餘仍是原有場景，例如 `prontera`、`prontera_field`、`prt_sewer`、`prt_throne`、`gl_chyard`、`gl_knt01`、`gl_prison1`。
+- 遠征選單的關卡封面：`assets/stages/*.jpg`（例如 `prontera.jpg`、`sewer.jpg`、`glast_heim.jpg`）。
+- BGM：`assets/bgm/` 共 24 首，只有主城廣場的 `candy_plaza.mp3` 是原創；劇情和城堡關卡仍用 `prontera.mp3`。原曲名「普隆德拉進行曲」（`Marcha de Prontera`）在 `build/soul_linker-JI7_ZzFw.js`。
+
+#### 職業、技能圖示、道具與卡片圖示及名稱
+
+- RO 職業體系與角色圖：`assets/parts/`（`body_swordsman`、`body_mage`、`body_knight`、`body_lord` 等），選角和建立角色畫面仍顯示這些職業。
+- 技能圖示：`assets/icons/`（約 1,560 個）。道具圖：`assets/items/`（約 820 個）。卡片圖：`assets/cards/`（約 190 個）。
+- 名稱裡有舊地名的道具：「普隆德拉卷軸」（原文 `Prontera Patrol Badge`）與劇情中的「普隆德拉巡邏隊徽章」，都在 `build/soul_linker-JI7_ZzFw.js`。
+
+#### NPC 與人物／公司名稱
+
+- 廣場 NPC 的外觀和位置沒有改（見「主城廣場」），多數仍是 RO 角色圖：`assets/sprites/npc_*.png`（例如 `npc_kafra`、`npc_smith`、`npc_guard`、`npc_knight`、`npc_princess`）。已換成糖果王國角色的只有兔二弟（`npc_erdi`）和力力（`npc_lili`）。
+- 卡普拉人物與公司：「預設組合卡普拉」（`index.html`、`standalone-wiki-library.js`）、「卡普拉職員」「卡普拉公司」（`build/soul_linker-JI7_ZzFw.js`）。
+
+#### 劇情對白與劇情稱呼
+
+- `build/soul_linker-JI7_ZzFw.js` 譯表與 `build/main-B5fPZH1M.js` 的呼叫點：普隆德拉公主、普隆德拉菁英、向普隆德拉報告、普隆德拉巡邏隊徽章等劇情對白。
+- `standalone-glast-heim-story.js`（第 339～341 行，普隆德拉王冠）與 `standalone-biolab-story.js`（第 1 行註解提到在 Prontera 見公主）。
+- `standalone-ui-es.js`（第 1659 行）、`standalone-ui-ja.js`（第 1689 行）：同一句王冠劇情的西文、日文譯文。
+- 這些是 RO 的故事，之後整段重寫。
+
+#### 伺服器端 AI 圖書館員問答資料
+
+- `server/guide-corpus.json`：約 247 行含舊名稱（普隆德拉、Prontera、卡普拉、RO Survivors 等）。
+- `server/guide-model.mjs`（第 42、55、62、69、135 行）：提示詞裡的「RO Survivors」。
+- `server/guide-rag.mjs`（第 6、234、248 行）：拒答訊息與「卡普拉點數」。
+- `server/guide-lists.mjs`（第 223、302、324 行）：「卡普拉」「卡普拉點數」。
+
+#### 法律聲明、製作名單與歷史更新公告
+
+- `legal.html`、`credits.html`、標題頁下方的 Gravity 免責聲明（`index.html`）與「原作者為R大」。**只要遊戲仍含 RO 素材就必須保留**，而且要看得清楚。
+- 已發布的舊更新公告：`build/main-B5fPZH1M.js` 內嵌的歷史更新紀錄、`release.json`、`release-translations.json`。
+
+#### 程式內部代號與存檔／連線相容層
+
+- `ro-survivors.*`、`ro-survivors:` 開頭的儲存鍵、事件名稱、房間名稱與通訊協定。
+- 地圖代號 `prontera`、`prontera_plaza`、`prontera_field`，以及貨幣欄位 `kafra`。
+- 這些不是畫面文字。若未來要遷移，必須另外設計存檔遷移與相容計畫，不可直接改名。

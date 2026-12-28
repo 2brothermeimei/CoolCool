@@ -105,8 +105,8 @@ export function mountTownBanners({ area, world, three, serverUrl, root }) {
       });
       root.dataset.castleBanners = flags.some(flag => flag.name) ? "owned" : "neutral";
       map.setAttribute("aria-description", banner.left
-        ? uiText("普隆德拉城主公會　左旗 {0}　右旗 {1}",banner.left.name ?? uiText("無"),banner.right.name ?? uiText("無"))
-        : banner.name ? uiText("普隆德拉城主公會　{0}",banner.name) : uiText("普隆德拉尚無城主"));
+        ? uiText("糖果王國城主公會　左旗 {0}　右旗 {1}",banner.left.name ?? uiText("無"),banner.right.name ?? uiText("無"))
+        : banner.name ? uiText("糖果王國城主公會　{0}",banner.name) : uiText("糖果王國尚無城主"));
     } catch (error) {
       remove();
       console.warn("[south-gate] Could not draw guild banners", error);

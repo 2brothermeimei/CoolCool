@@ -200,10 +200,11 @@ test("Revive's texts are translated in every language", () => {
   assert.deepEqual(pairs("Revivir"), ["Revive", "復活", "Reviver", "復活"]);
   assert.deepEqual(pairs("Terminar partida"), ["End run", "ランを終了", "Encerrar partida", "結算"]);
   assert.deepEqual(pairs(DESC), [
-    "When you die, a button on the results screen brings you back at full HP to keep playing for 50 × (Base Lv + Job Lv) Kafra Points. Once per run.",
-    "死亡時、結果画面のボタンで 50 ×（ベースLv + ジョブLv）カプラポイントを払うと、HP全快で復活してランを続けられます。1回のランにつき1回。",
-    "Ao morrer, um botão no resumo levanta você com toda a vida para continuar a partida por 50 × (Nv de Base + Nv de Classe) Pontos Kafra. Uma vez por partida.",
-    "死亡後，結算畫面會出現復活按鈕，支付 50 ×（基本等級 + 職業等級）卡普拉點數即可滿血復活並繼續這局。每局一次。",
+    "When you die, a button on the results screen brings you back at full HP to keep playing for 50 × (Base Lv + Job Lv) Crystals. Once per run.",
+    "死亡時、結果画面のボタンで 50 ×（ベースLv + ジョブLv）クリスタルを払うと、HP全快で復活してランを続けられます。1回のランにつき1回。",
+    "Ao morrer, um botão no resumo levanta você com toda a vida para continuar a partida por 50 × (Nv de Base + Nv de Classe) Cristais. Uma vez por partida.",
+    "死亡後，結算畫面會出現復活按鈕，支付 50 ×（基本等級 + 職業等級）水晶即可滿血復活並繼續這局。每局一次。",
+    "Al morir, aparece un botón en el resumen para levantarte con toda la vida y seguir la partida pagando 50 × (Base Lv + Job Lv) Cristales. Una vez por partida.",
   ]);
   assert.match(main, /focus:"🎯",revive:"👼",deity:"🌟"/);
 });

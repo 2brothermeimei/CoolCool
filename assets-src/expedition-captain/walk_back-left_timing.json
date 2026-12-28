@@ -1,0 +1,184 @@
+{
+ "name": "expedition_captain_walk_back-left",
+ "frameCount": 8,
+ "frameWidth": 67,
+ "frameHeight": 98,
+ "sheet": {
+  "file": "walk_back-left_sheet.png",
+  "layout": "horizontal",
+  "columns": 8,
+  "rows": 1
+ },
+ "durationsMs": [
+  95,
+  95,
+  95,
+  95,
+  95,
+  95,
+  95,
+  95
+ ],
+ "totalMs": 760,
+ "loop": true,
+ "events": [],
+ "anchor": {
+  "x": 33.5,
+  "y": 96.0,
+  "note": "lowest foot pixel shared baseline after vertical shift"
+ },
+ "facing": "back-left",
+ "outline": "#585888",
+ "videoFrames": [
+  12,
+  16,
+  19,
+  23,
+  26,
+  30,
+  33,
+  37
+ ],
+ "baselineAligned": true,
+ "verticalShifts": [
+  0,
+  3,
+  3,
+  1,
+  2,
+  4,
+  2,
+  1
+ ],
+ "sourceTake": 1,
+ "frames": [
+  {
+   "index": 0,
+   "videoFrame": 12,
+   "phase": "落地",
+   "durationMs": 95,
+   "startMs": 0,
+   "bbox": {
+    "x": 1,
+    "y": 4,
+    "w": 63,
+    "h": 93,
+    "bottom": 96,
+    "left": 1,
+    "right": 64
+   }
+  },
+  {
+   "index": 1,
+   "videoFrame": 16,
+   "phase": "經過",
+   "durationMs": 95,
+   "startMs": 95,
+   "bbox": {
+    "x": 1,
+    "y": 8,
+    "w": 64,
+    "h": 89,
+    "bottom": 96,
+    "left": 1,
+    "right": 65
+   }
+  },
+  {
+   "index": 2,
+   "videoFrame": 19,
+   "phase": "抬腳",
+   "durationMs": 95,
+   "startMs": 190,
+   "bbox": {
+    "x": 1,
+    "y": 8,
+    "w": 65,
+    "h": 89,
+    "bottom": 96,
+    "left": 1,
+    "right": 66
+   }
+  },
+  {
+   "index": 3,
+   "videoFrame": 23,
+   "phase": "落下",
+   "durationMs": 95,
+   "startMs": 285,
+   "bbox": {
+    "x": 1,
+    "y": 5,
+    "w": 64,
+    "h": 92,
+    "bottom": 96,
+    "left": 1,
+    "right": 65
+   }
+  },
+  {
+   "index": 4,
+   "videoFrame": 26,
+   "phase": "落地",
+   "durationMs": 95,
+   "startMs": 380,
+   "bbox": {
+    "x": 1,
+    "y": 6,
+    "w": 64,
+    "h": 91,
+    "bottom": 96,
+    "left": 1,
+    "right": 65
+   }
+  },
+  {
+   "index": 5,
+   "videoFrame": 30,
+   "phase": "經過",
+   "durationMs": 95,
+   "startMs": 475,
+   "bbox": {
+    "x": 1,
+    "y": 9,
+    "w": 64,
+    "h": 88,
+    "bottom": 96,
+    "left": 1,
+    "right": 65
+   }
+  },
+  {
+   "index": 6,
+   "videoFrame": 33,
+   "phase": "抬腳",
+   "durationMs": 95,
+   "startMs": 570,
+   "bbox": {
+    "x": 1,
+    "y": 6,
+    "w": 65,
+    "h": 91,
+    "bottom": 96,
+    "left": 1,
+    "right": 66
+   }
+  },
+  {
+   "index": 7,
+   "videoFrame": 37,
+   "phase": "落下",
+   "durationMs": 95,
+   "startMs": 665,
+   "bbox": {
+    "x": 1,
+    "y": 5,
+    "w": 64,
+    "h": 92,
+    "bottom": 96,
+    "left": 1,
+    "right": 65
+   }
+  }
+ ]
+}
