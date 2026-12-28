@@ -1,6 +1,8 @@
-# 一轉力力・空手與救世劍八方向動作試作
+# 一轉力力・空手與救世劍八方向動作
 
-空手與持劍各完成 240 個姿勢，沿用 EA 的調色盤、動作索引與圖集格長。兩份試作圖集只供本機驗收。這個分支也調整了一轉力力單人出征的動畫播放，使用原有 EA 圖集時同樣生效。技能數值、廣場力力與諾亞維持原樣。
+初創空手與救世劍各有 240 個姿勢，兩套都已接入遊戲。創角、角色列表和出征共用同一套造型。角色列表另有精簡版的待機、走路及備戰快取。男女角色共用圖集，沿用原有調色盤、動作索引和播放時長。單人出征同步調整步頻、橫掃爪收尾與擺針施法，保留原有技能數值。
+
+![上排為創角與角色列表，下排為持劍出征與月半月半斬](motion/installed.jpg)
 
 ## 落地與蹬離
 
@@ -8,7 +10,7 @@
 
 上排正面，下排側面，皆以半速播放。左側為 [d94a96f](https://github.com/AdultCornSoup/ACS-R/commit/d94a96f938b90b33e61bc5c28ffdb7b705f920b3)，右側保留同一套移速、步頻與角色圖層偏移，只換步行姿勢。可另看 [空手八方向](walk-8dir-4x.gif) 和 [持劍八方向](sword/walk-8dir-4x.gif)。
 
-兩套試作各更新 64 格步行，其他各 176 格不變。[步態程式](../../scripts/chrono-walker-gait.mjs) 在打包時安排兩腳相隔四格落地。正面保留抬腳露出肉墊的姿勢，支撐腳往後帶。側面由腳跟落地，身體越過腳掌後抬跟蹬離。空手與持劍的朝西起手不同，近側腿要配合手臂換邊。握點、劍刃、八格循環與地面錨點沿用上一版。線上 EA 尚未替換圖集。
+兩套試作各更新 64 格步行，其他各 176 格不變。[步態程式](../../scripts/chrono-walker-gait.mjs) 在打包時安排兩腳相隔四格落地。正面保留抬腳露出肉墊的姿勢，支撐腳往後帶。側面由腳跟落地，身體越過腳掌後抬跟蹬離。空手與持劍的朝西起手不同，近側腿要配合手臂換邊。握點、劍刃、八格循環與地面錨點沿用上一版。
 
 在 1280 × 900 的 Chromium 出征畫面，以每秒 60 步向前走。兩版都取第 0 至 8 步，間隔約 0.133 秒。四塊地面紋理都上移 19～20 px。於 344 × 240 的角色裁切畫面，取橫座標 175～186 之間至少有五個奶白色像素的最下方一列，追蹤畫面右側的支撐腳。
 
@@ -133,7 +135,7 @@
 
 ### 斜劈與施法
 
-- 普攻從近側肩旁舉劍，屈肘轉身讓劍尖越過胸前，重心再壓向前腳，劍刃斜落至右下。原本的刺擊保留成備案，可看[原尺寸](sword/alternates/thrust-1x.gif)或[四倍預覽](sword/alternates/thrust-4x.gif)。試作圖集只載入斜劈。
+- 普攻從近側肩旁舉劍，屈肘轉身讓劍尖越過胸前，重心再壓向前腳，劍刃斜落至右下。原本的刺擊保留成備案，可看[原尺寸](sword/alternates/thrust-1x.gif)或[四倍預覽](sword/alternates/thrust-4x.gif)。遊戲中普攻採用斜劈。
 - 施法開頭看向懷錶，右爪把劍平舉再斜抬。第 4 格劍尖朝上，左爪同時向外推出，接著沿斜線落劍回到身側。保留原本首尾兩格，起手和收勢能接回原動作。
 - 走路修正保留斜劈、持劍施法、待機、空手動作與技能判定。
 
@@ -155,11 +157,13 @@
 python3 scripts/build-chrono-walker-sprites.py
 node --test tests/chrono-walker-*.test.mjs tests/standalone-chrono-walker.test.mjs tests/standalone-noah.test.mjs
 mkdir -p test-results/chrono-se
-CHRONO_SE_PILOT=frames CHRONO_CAPTURE=test-results/chrono-se node tests/chrono-walker-browser.mjs
-CHRONO_SE_PILOT=smoke node tests/chrono-walker-browser.mjs
+CHRONO_FRAMES=1 node tests/chrono-walker-browser.mjs
+CHRONO_CAPTURE=test-results/chrono-se node tests/chrono-walker-browser.mjs
 ```
 
-腳本只將圖集與預覽寫入本目錄。場景版和半速對照是本輪驗收紀錄，重新打包時會保留。測試時由 Playwright 載入空手和持劍各三個試作檔。未設定 CHRONO_SE_PILOT 時使用原有遊戲素材。
+上述瀏覽器測試直接讀取遊戲素材。第一趟檢查兩套圖集的 992 個播放位置。第二趟跑兩套裝配與結算。兩趟都逐像素比對角色列表和出征的 30 格正面姿勢。僅在比對尚未採用的圖集時，才設定 `CHRONO_SE_PILOT=frames` 載入本目錄的素材並略過選角快取比對。
+
+製圖腳本只寫入本目錄。日後採用新版本時，請將空手和持劍的 PNG、JSON 及相應調色盤同步到遊戲的 `assets/parts/`，再用 `npm run build:startup` 更新選角快取。核對 `assets/startup-packs.json` 內的角色列表和兩套姿勢包對應到新的檔案與雜湊值。
 
 ## 製作進度
 

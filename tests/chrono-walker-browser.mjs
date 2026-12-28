@@ -44,7 +44,8 @@ try {
       "\nwindow.openChronoTalents = () => LG(window.chronoCreated,{onBack(){}});"+
       "\nwindow.seedChronoTalents = () => { const c=st(window.chronoCreated); c.jobLevel=50;c.talents={...c.talents,[CHRONO_JOB+'.3.paw_might']:5,[CHRONO_JOB+'.3.sweep']:1,[CHRONO_JOB+'.3.light']:5,[CHRONO_JOB+'.3.guard']:1,[CHRONO_JOB+'.0.mark']:5,[CHRONO_JOB+'.0.field']:1,[CHRONO_JOB+'.1.reach']:5,[CHRONO_JOB+'.1.wheel']:1,[CHRONO_JOB+'.2.pace']:5,[CHRONO_JOB+'.2.chime']:1};io(c); };",
   }));
-  // Preview only. Keep the released game and its startup assets untouched.
+  // Only opt-in art experiments substitute the sheets. CHRONO_FRAMES by
+  // itself exercises the shipped assets, including the slot picker packs.
   const pilot = process.env.CHRONO_SE_PILOT;
   const pilotAssets = new Set();
   if (pilot) {
@@ -54,8 +55,11 @@ try {
       const dir = name.includes("_sword_") ? "sword/" : "";
       return route.fulfill({path: fileURLToPath(new URL("docs/chrono-walker-se/" + dir + name, root))});
     });
-    if (pilot === "frames") await page.addInitScript(() => { window.chronoSeFrames = true; });
   }
+  await page.addInitScript(({frames, verifyPacks}) => {
+    window.chronoSeFrames = frames;
+    window.chronoVerifyPacks = verifyPacks;
+  }, {frames: process.env.CHRONO_FRAMES === "1" || pilot === "frames", verifyPacks: !pilot});
   await page.goto(url, { waitUntil: "domcontentloaded" });
   try {
     await page.waitForFunction(() => window.chronoTest && !document.querySelector("#sp-play").disabled, null, { timeout: 120000 });
@@ -110,6 +114,34 @@ async function smoke() {
   check(bare.body && one.chronoPawBody === bare.body && two.body === one.body && !one.weapon,
     "A sword uses the embedded Lili atlas, with no duplicate weapon layer");
   check(one.body.actions.chrono_moon_cast.dirs[0].length === 10, "Synchronized sword action resolution");
+  if (window.chronoVerifyPacks) {
+    // Compare the compact idle / walk / ready assets with the actual full
+    // sheets. The frame dimensions alone won't catch an outdated drawing.
+    const selection = re.entryMedia.selection;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    const draw = (parts, action, i) => {
+      ctx.clearRect(0,0,192,192);
+      Ui(ctx,parts,action,0,i,96,132);
+      return canvas.toDataURL();
+    };
+    let checked = 0;
+    const look = {gender:"f",hair:1,hairColor:0,cloth:0};
+    for (const [full,gear] of [[bare,{}],[one,{weapon:1101}]]) {
+      const idle = await Ta(CHRONO_JOB,look,gear,selection.idle);
+      const motion = await Ta(CHRONO_JOB,look,gear,selection.motion);
+      for (const key of ["idle","walk","ready"]) {
+        const count = key === "idle" ? 1 : full.body.actions[key].dirs[0].length;
+        for (let i=0;i<count;i++) {
+          check(draw(full,key,i) === draw(key==="idle" ? idle : motion,key,i),
+            "Stale selection pose " + (gear.weapon ? "sword" : "bare") + " " + key + " " + i);
+          checked++;
+        }
+      }
+    }
+    console.log("chrono: selection and game match for " + checked + " frames");
+  }
   const face = sheets => {
     const canvas = document.createElement("canvas");
     jC(canvas, sheets);

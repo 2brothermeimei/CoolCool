@@ -1410,8 +1410,8 @@
     },
     "selection": {
       "roster": {
-        "file": "packs/entry-roster-727362f35581a357.bin",
-        "sha256": "727362f35581a357544f9566f0a896a6d12a1a364aa17f15a4c6a1e73596ec1a",
+        "file": "packs/entry-roster-7f37946fe93faea6.bin",
+        "sha256": "7f37946fe93faea6fb1a394664e97b56653bab2545e55213e423b4d2ca03a993",
         "keys": [
           "parts"
         ]
@@ -1474,15 +1474,15 @@
           ]
         },
         "chrono_walker_1": {
-          "file": "packs/entry-pose-3cfc5c6e4edf4123.bin",
-          "sha256": "3cfc5c6e4edf4123f7a6f3bd699c728495e63eaa358283600eda4a3b575ae908",
+          "file": "packs/entry-pose-56e125c56d135b8d.bin",
+          "sha256": "56e125c56d135b8d54e1272b2f76510f54cd3ba5c7ff37e20386b749a34a5dfc",
           "keys": [
             "parts"
           ]
         },
         "chrono_walker_1_sword": {
-          "file": "packs/entry-pose-c7af8ebbf3385413.bin",
-          "sha256": "c7af8ebbf33854137c89ef4fc7521961b5172d7056d700ed3006bee217f3a006",
+          "file": "packs/entry-pose-f98ab066facd246e.bin",
+          "sha256": "f98ab066facd246eafb90f1ccb1baab6f0818354ce3f3f464b2cad2238ba724e",
           "keys": [
             "parts"
           ]
