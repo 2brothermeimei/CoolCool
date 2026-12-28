@@ -20,6 +20,7 @@ import { extensions } from "../extensions/index.js";
 import { GEFFEN_DUNGEON_STAGE } from "../standalone-geffen-dungeon.js";
 import { BLEED_ON_HIT, HIT_DRAIN_FRACTION, METEOR_ON_HIT } from "../standalone-card-triggers.js";
 import { ADVANCED_JOB_ATTRIBUTE_ATTACK_MULTIPLIER, applyAdvancedJobHp, applyMaxHpMultiplier } from "../standalone-advanced-progression.js";
+import { skillDamageFactor } from "../standalone-skill-damage.js";
 import { skillCardDamageMultiplier } from "../standalone-advanced-skills.js";
 import { advancedAppearance } from "../standalone-advanced-outfits.js";
 import { supportTeam, skillHealing, hasInjuredPartyMate, sharePartyHealPulse, sharePartyHealingZone, partyPotionTarget, applyPartyPotion } from "../standalone-party-healing.js";
@@ -5552,6 +5553,7 @@ de(4136, "khalitzburg", "shield", 3, [
 ]);
 
 ha.damageMult.push((game, _enemy, hit) => skillCardDamageMultiplier(game, hit, SECOND_JOB_SKILL_IDS));
+ha.damageMult.push(skillDamageFactor);
 
 const orcCardTargets = new Set(["orc_warrior", "orc_lady", "orc_baby", "orc_archer", "orc_skeleton", "high_orc"]);
 ha.damageMult.push((game, enemy, hit) => {

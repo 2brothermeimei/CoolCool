@@ -533,7 +533,7 @@ const additionalSkills = [
     cooldown: 8, color: 0xf6b783, sound: "hit_fist1",
     cast({ enemy, point, hit, repeat, show }) {
       show(point, 45);
-      repeat(6, 0.1, index => hit(enemy, index === 5 ? 1.8 : 1));
+      repeat(6, 0.1, index => hit(enemy, index === 5 ? 1.8 : 1, { finisher: index === 5 }));
     },
   },
   {
@@ -1021,7 +1021,8 @@ export function registerAdvancedSkills(registry, Weapon, { text, ring, decal, so
           const x = target.x - origin.x, y = target.y - origin.y;
           const forward = x * cos + y * sin, side = Math.abs(y * cos - x * sin);
           if (forward >= 0 && forward <= length && side <= width / 2 + target.def.radius * 0.5) {
-            hit(target, 1, status);
+            // The grid is unordered. Only the aimed enemy takes the initial shot.
+            hit(target, 1, { ...status, pierced: target !== enemy });
           }
         }
       };
