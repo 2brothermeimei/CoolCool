@@ -1,6 +1,7 @@
 // Combat is driven by the arena clock. Only an equipped action ID and an
 // optional target are inputs. Positions, ranks, stats, procs and HP live here.
 import {profiles,modifiers,classes,siegeRankScale,siegeAdvancedScale} from "./guild-war-data.mjs";
+import {applyWeaponCrit,critWithBonus} from "../ro-survivors-frontend-2026-12-02/standalone-critical.js";
 import {isGuildArtifact,applyGuildAttributes,applyGuildBoots} from "../ro-survivors-frontend-2026-12-02/standalone-guild-artifacts.js";
 import {warMaxHp,WAR_ACTIONS,WAR_TALENTS,WAR_JOBS,WAR_WEAPONS,warXpNext,MAX_PERSONAL_LEVELS,targetNid} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 import {chestHand,addChest,lootStats,levelHand,addLevel} from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rolls.js";
@@ -95,6 +96,7 @@ function rebuild(p){
   s.regen=(s.regen??0)+vit*.1;
   s.flee=Math.min(.5,(s.flee??0)+agi*.002+luk*.001);
   s.critChance=(s.critChance??0)+.03+luk*.003;
+  applyWeaponCrit(s,p.look.job,basic(p));
   s.haste=Math.max(0,s.haste-1-.01*(p.stats.agi??0))+agi*(1/.6-1)/99;
   s.doubleChance=(s.doubleChance??0)+dex*.001+luk*.0005;
   s.potion=1+vit*.02+(s.potionMult??0);
@@ -197,7 +199,7 @@ function outgoing(p,id,a,m,target,level,at,random,skillScale){
   if(target.kind?.startsWith("orc_"))scale*=1+(s.orcDamage??0);
   scale*=1+buff(target,"marked",at);
   scale*=1-buff(p,"weakened",at);
-  const crit=random()<s.critChance+buff(p,"crit",at)+(id==="advanced_sharpshot" ? .15 : 0);
+  const crit=random()<critWithBonus(s,buff(p,"crit",at)+(id==="advanced_sharpshot" ? .15 : 0));
   if(crit)scale*=1.6+(s.critMult??0)+buff(p,"trueSight",at);
   const repeats=a.count+(a.type==="single"?0:(m.count??0))+(m.bolts??0);
   if(m.repeat)scale*=2;
