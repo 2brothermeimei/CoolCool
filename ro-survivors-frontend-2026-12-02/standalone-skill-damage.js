@@ -1,4 +1,8 @@
-// PvE adjustments on top of weapon, talent and card scaling. A number is a
+// Shared by the browser battle and the authoritative PK and guild war server.
+export const BOWLING_COLLISION = { length: 220, halfWidth: 40, ratio: .6 };
+export const CHAIN_CRUSH_FINISHER = 1.8;
+
+// Adjustments on top of weapon, talent and card scaling. A number is a
 // flat factor. Pairs are [isolated, surrounded], except for Sharp Shooting
 // [first hit, pierced hits]. Chain Crush applies its pair to the finisher only.
 const damage = {
@@ -78,7 +82,7 @@ const damage = {
 function crowdWeight(game, target) {
   let nearby = 0;
   for (const other of game.enemies) {
-    if (other === target || other.dead || other.removed || other.hiddenUntil > game.time) continue;
+    if (other === target || other.dead || other.hp <= 0 || other.removed || other.hiddenUntil > game.time) continue;
     const dx = other.x - target.x, dy = other.y - target.y;
     if (dx * dx + dy * dy <= 180 * 180 && ++nearby === 4) return 1;
   }
@@ -87,7 +91,7 @@ function crowdWeight(game, target) {
 
 export function skillDamageFactor(game, target, hit) {
   // Final damage (e.g. critical splash) already includes the originating hit.
-  if (!hit.src || hit.final || game.pvp || game.guildWar || !Object.hasOwn(damage, hit.src)) return 1;
+  if (!hit.src || hit.final || !Object.hasOwn(damage, hit.src)) return 1;
   const factor = damage[hit.src];
   if (typeof factor === "number") return factor;
   // Spiral Pierce gains 10% only in isolation. Even one neighbour keeps the original damage.

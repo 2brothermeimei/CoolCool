@@ -28,22 +28,25 @@ test("first-job skills keep their original hit and poison damage in solo and cro
   }
 });
 
-test("PvE modifiers preserve unrelated skills and never reapply to final hits or PvP damage", () => {
+test("PvE, PvP, duels and guild war use the same modifiers without reapplying them to final damage", () => {
   for (const src of [undefined, "bash", "spear_boomerang", "advanced_martyr", "toString"]) {
     assert.equal(factor(world(), src), 1);
   }
-  for (const src of ["bowling_bash", "advanced_spiral"]) {
-    assert.ok(factor(world(), src) > 1);
-    assert.equal(factor(world(), src, { final: true }), 1);
+  for (const game of [world(), world(...crowd)]) {
     for (const mode of [{pvp:{}}, {pvp:{duel:true}}, {guildWar:{}}]) {
-      assert.equal(factor(mode, src), 1);
-      assert.equal(poisonDamageFactor(mode, target, {src:"venom_dust"}), 1);
+      const battle = {...game, ...mode};
+      for (const src of ["bash", "brandish_spear", "bowling_bash", "advanced_spiral", "advanced_sharpshot"]) {
+        assert.equal(factor(battle, src), factor(game, src));
+        assert.equal(factor(battle, src, {final:true}), 1);
+      }
+      assert.equal(poisonDamageFactor(battle, target, {src:"venom_dust"}), factor(game, "venom_dust"));
+      assert.equal(poisonDamageFactor(battle, target, {src:"venom_dust", final:true}), 1);
     }
   }
 });
 
 test("only local living enemies move the multiplier between the two limits", () => {
-  const ignored = [{x:191,y:10}, {x:0,y:0,hiddenUntil:2}, {x:8,y:9,dead:true}, {x:10,y:10,removed:true}];
+  const ignored = [{x:191,y:10}, {x:0,y:0,hiddenUntil:2}, {x:8,y:9,dead:true}, {x:10,y:10,removed:true}, {x:8,y:9,hp:0}];
   for (const src of ["chain_combo", "combo_finish"]) {
     const a = factor(world(), src), b = factor(world(...crowd), src);
     assert.ok(a > 1 && b > 1);
@@ -69,13 +72,13 @@ test("Bowling Bash boosts the secondary collision only, even when the initial ta
     assert.equal(factor(game, src, collision), base * 1.75);
     assert.equal(factor(game, src, { ...collision, final: true }), 1);
     for (const mode of [{ pvp: {} }, { guildWar: {} }]) {
-      assert.equal(factor({ ...game, ...mode }, src, collision), 1);
+      assert.equal(factor({ ...game, ...mode }, src, collision), base * 1.75);
     }
     assert.equal(factor(game, "bash", collision), 1);
   }
 });
 
-test("Spiral Pierce gets 10% extra PvE damage only while its target is isolated", () => {
+test("Spiral Pierce gets 10% extra damage only while its target is isolated", () => {
   const spiral = game => factor(game, "advanced_spiral");
   const base = 1.9501;
   const isolated = spiral(world());

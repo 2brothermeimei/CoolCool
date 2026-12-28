@@ -1,3 +1,4 @@
+import { CHAIN_CRUSH_FINISHER } from "./standalone-skill-damage.js";
 import { ORIGINAL_ADVANCED_SKILL_NAMES } from "./standalone-advanced-skill-names.js";
 import { hasInjuredPartyMate, sharePartyHealingZone, skillHealing } from "./standalone-party-healing.js";
 import { glastAdvancement, hasGlastAdvancement } from "./standalone-glast-heim-story.js";
@@ -533,7 +534,7 @@ const additionalSkills = [
     cooldown: 8, color: 0xf6b783, sound: "hit_fist1",
     cast({ enemy, point, hit, repeat, show }) {
       show(point, 45);
-      repeat(6, 0.1, index => hit(enemy, index === 5 ? 1.8 : 1, { finisher: index === 5 }));
+      repeat(6, 0.1, index => hit(enemy, index === 5 ? CHAIN_CRUSH_FINISHER : 1, { finisher: index === 5 }));
     },
   },
   {
