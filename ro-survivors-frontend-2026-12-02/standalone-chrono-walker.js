@@ -158,8 +158,10 @@ export function registerChronoSkills(registry, Weapon, adapters) {
         const restore = !lunar && sheets?.chronoPawBody ? sheets : undefined;
         if (restore) game.player.sprite.setSheets({ ...sheets, body: sheets.chronoPawBody });
         game.player.sprite.play(action, false, true);
-        game.player.sprite.speed = 1;
         game.player.castLock = lunar ? 1000 : sweep ? 350 : 500;
+        // Sweep shares the five paw frames, but has a shorter recovery window.
+        // Keep the original hit time and the next skill's release tick.
+        game.player.sprite.speed = sweep ? (game.player.sprite.duration || 500) / game.player.castLock : 1;
         game.player.chronoPose = { x: Math.cos(facing), y: Math.sin(facing), restore };
         this.cdExtra = spec.windup; // interval measured from the first visible slash
         const swordBonus = .04 * swordRank(game, sweep ? "sword_sweep" : lunar ? "sword_moon" : "sword_paw");

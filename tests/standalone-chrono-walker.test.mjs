@@ -172,6 +172,75 @@ test("sweep reaches both sides but is one immediate hit; guard requires three ne
   enemies.splice(1);
   assert.equal(weapon(CHRONO_GUARD).fire(game),false);
 });
+test("sweep displays five frames in 350 ms without moving the hit",()=>{
+  const {game,weapon,enemies,hits}=full();
+  enemies.push(enemy(42,0));
+  game.player.sprite.duration=500;
+  assert.ok(weapon(CHRONO_SWEEP).fire(game));
+  const {sprite,castLock}=game.player;
+  assert.equal(castLock,350);
+  assert.equal(sprite.duration/sprite.speed,castLock);
+  assert.deepEqual(hits.map(h=>h.time),[0]);
+});
+test("walk follows actual travel, including turns, speed changes and a blocked step",()=>{
+  const {game}=setup(),p=game.player,sprite=p.sprite;
+  const body={position:{set(x,y){body.x=x;body.y=y}}};
+  Object.assign(sprite,{actionName:"walk",speed:1,time:0,duration:760,
+    sprites:new Map([["body",body]]),refresh(){}});
+  p.moving=true;
+  tickChronoCombat(game,1/60);
+  function step(dx,dy,dt=1/60){
+    p.x+=dx;p.y+=dy;
+    sprite.time+=sprite.speed*dt*1000;
+    tickChronoCombat(game,dt);
+  }
+  step(3,0);
+  assert.ok(body.x>0&&body.x<=1.5&&body.y===0);
+  for(let i=0;i<7;i++)step(0,3);
+  assert.ok(body.x===0&&body.y<0&&body.y>=-1.5);
+  step(0,-2,1/30);
+  assert.ok(Math.abs(sprite.time-26/68*760)<1e-6);
+  const t=sprite.time;
+  step(0,0);
+  assert.equal(sprite.speed,0);
+  assert.ok(Math.abs(sprite.time-t)<1e-6);
+  step(100,0);
+  assert.ok(Math.abs(sprite.speed-.76*3.6)<1e-6);
+  p.castLock=100;sprite.speed=1;
+  step(0,0);
+  assert.equal(sprite.speed,1);
+});
+test("wheel flies during paw recovery, then requests a single cast",()=>{
+  const {game,weapon,enemies,hits}=full();
+  enemies.push(enemy(45,0));
+  const poses=[],p=game.player;
+  p.pose=name=>poses.push(name);
+  p.chronoPose={};
+  assert.ok(weapon(CHRONO_WHEEL).fire(game));
+  for(let i=0;i<10;i++)tickChronoCombat(game,1/60);
+  assert.equal(hits.length,1);
+  p.chronoPose=null;p.castLock=40;
+  tickChronoCombat(game,1/60);
+  assert.deepEqual(poses,[]);
+  p.castLock=0;
+  for(let i=0;i<4;i++)tickChronoCombat(game,1/60);
+  assert.deepEqual(poses,["cast"]);
+});
+test("disabled or returned wheels cannot leave a delayed cast behind",()=>{
+  for(const disable of [true,false]){
+    const {game,weapon,enemies}=full();
+    enemies.push(enemy(45,0));
+    game.player.pose=()=>assert.fail("stale cast");
+    game.player.chronoPose={};
+    assert.ok(weapon(CHRONO_WHEEL).fire(game));
+    if(disable)game.disabledSkills=new Set([CHRONO_WHEEL]);
+    for(let i=0;i<(disable?1:60);i++)tickChronoCombat(game,1/60);
+    game.player.chronoPose=null;
+    game.disabledSkills?.clear();
+    tickChronoCombat(game,1/60);
+    assert.ok(weapon(CHRONO_WHEEL).aim(game));
+  }
+});
 test("mark arms and persists without overwriting, its circle affects newcomers and ignores bosses",()=>{
   const {game,weapon,enemies}=full("검",{mark:5,linger:1,field_area:4,field_life:3,field_cd:3});
   const normal=enemy(0,0),boss=enemy(14,0,{def:{boss:true}});

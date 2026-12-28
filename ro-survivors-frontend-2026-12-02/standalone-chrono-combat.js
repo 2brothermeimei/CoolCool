@@ -102,18 +102,61 @@ export function segmentDistance(point,from,to) {
   const progress=Math.max(0,Math.min(1,((point.x-from.x)*dx+(point.y-from.y)*dy)/(dx*dx+dy*dy||1)));
   return {t:progress, distance:Math.hypot(point.x-from.x-progress*dx,point.y-from.y-progress*dy)};
 }
+// One pair of steps, in world units. Player.update has already advanced the
+// sprite clock. Replace that increment with distance travelled after collision
+// resolution. Keep the same phase when turning, but not across other poses.
+const WALK_CYCLE = 68;
+function syncWalk(player,s,dt) {
+  const {sprite,x,y}=player;
+  const dx=x-s.lastX,dy=y-s.lastY;
+  const travel=Math.hypot(dx,dy);
+  s.lastX=x;
+  s.lastY=y;
+  if(sprite?.actionName!=="walk" || !player.moving || player.castLock>0 ||
+     player.chronoPose || !(dt>0) || !Number.isFinite(travel))return;
+  const duration=sprite.duration;
+  if(!(duration>0))return;
+  // Bound the cadence for warps, knockback and extreme speed buffs.
+  const speed=duration/1000*Math.min(travel/(dt*WALK_CYCLE),3.6);
+  const previous=sprite.time;
+  sprite.time=Math.max(0,previous+(speed-sprite.speed)*dt*1000);
+  sprite.speed=speed;
+  const delay=duration/8;
+  if(Math.floor(previous/delay)!==Math.floor(sprite.time/delay))sprite.refresh();
+
+  // The hand and sword are baked into the same body. Ease that layer back
+  // during support and forward during transfer, without moving the hitbox.
+  // The normal sprite refresh resets the layer on every pose change.
+  const body=sprite.sprites?.get("body");
+  if(body && travel>0){
+    const step=(sprite.time*2/duration)%1;
+    const support=step<0.75 ? step/0.75 : (1-step)/0.25;
+    const offset=1.5*Math.cos(Math.PI*support);
+    body.position.set(offset*dx/travel,offset*dy/travel);
+  }
+}
+
 export function tickChronoCombat(game,dt) {
   if(!chronoRun(game)||!alive(game))return;
   const s=get(game),zone=s.zone;
+  syncWalk(game.player,s,dt);
   if(zone?.until>game.time)
     for(const enemy of around(game,zone,zone.radius))markOwners.set(enemy,zone);
   if(s.mark&&s.mark.until<=game.time)s.mark=null;
   const w=s.wheel;
   if(!w)return;
   if(!wearing(game,CHRONO_WHEEL)){s.wheel=null;return;}
+  if(w.back && (game.time>=w.until || dist(w,game.player)<=12)){s.wheel=null;return;}
+  // Weapon steps can launch the wheel on the very same tick as a claw.
+  // Wait for the actor to restore the original sheets. The projectile never
+  // waits for the animation, and its pending gesture expires with it.
+  const actor=game.player;
+  if(w.castPending && !actor.chronoPose && !(actor.castLock>0) && !actor.sitting){
+    w.castPending=false;
+    actor.pose?.("cast");
+  }
   const begin=pt(w);
   if(w.back){
-    if(game.time>=w.until||dist(w,game.player)<=12){s.wheel=null;return;}
     const delta=angleDelta(Math.atan2(game.player.y-w.y,game.player.x-w.x),w.angle);
     const cap=3*Math.PI*(1+.08*chronoRank(game,"wheel_turn"))*dt;
     w.angle=angleDelta(w.angle+Math.max(-cap,Math.min(cap,delta)),0);
@@ -207,7 +250,7 @@ export function registerChronoOthers(registry,Weapon,fx) {
           g.addBuff("chronoGuard",.20,duration,id);fx.guard(g,duration);
         }else if(id===CHRONO_WHEEL){
           const mod=this.mod(g),power=this.power(g);
-          const wheel={...pt(p),angle:Math.atan2(aim.e.y-p.y,aim.e.x-p.x),left:150*(1+.05*chronoRank(g,"reach")),
+          const wheel={...pt(p),castPending:true,angle:Math.atan2(aim.e.y-p.y,aim.e.x-p.x),left:150*(1+.05*chronoRank(g,"reach")),
             hits:new Set(),back:false,area:chronoSize(g,mod),damage:36*(1+mod.dmg),hit:mod.hit,power,fx};
           s.wheel=wheel;fx.wheel(g,wheel);
         }else return false;

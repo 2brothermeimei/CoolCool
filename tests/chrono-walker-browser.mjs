@@ -44,6 +44,22 @@ try {
       "\nwindow.openChronoTalents = () => LG(window.chronoCreated,{onBack(){}});"+
       "\nwindow.seedChronoTalents = () => { const c=st(window.chronoCreated); c.jobLevel=50;c.talents={...c.talents,[CHRONO_JOB+'.3.paw_might']:5,[CHRONO_JOB+'.3.sweep']:1,[CHRONO_JOB+'.3.light']:5,[CHRONO_JOB+'.3.guard']:1,[CHRONO_JOB+'.0.mark']:5,[CHRONO_JOB+'.0.field']:1,[CHRONO_JOB+'.1.reach']:5,[CHRONO_JOB+'.1.wheel']:1,[CHRONO_JOB+'.2.pace']:5,[CHRONO_JOB+'.2.chime']:1};io(c); };",
   }));
+  // Only opt-in art experiments substitute the sheets. CHRONO_FRAMES by
+  // itself exercises the shipped assets, including the slot picker packs.
+  const pilot = process.env.CHRONO_SE_PILOT;
+  const pilotAssets = new Set();
+  if (pilot) {
+    await page.route(/\/assets\/parts\/body_chrono_walker_1(?:_sword)?_m\.(?:pal\.)?(?:json|png)(?:\?.*)?$/, route => {
+      const name = new URL(route.request().url()).pathname.split("/").pop();
+      pilotAssets.add(name);
+      const dir = name.includes("_sword_") ? "sword/" : "";
+      return route.fulfill({path: fileURLToPath(new URL("docs/chrono-walker-se/" + dir + name, root))});
+    });
+  }
+  await page.addInitScript(({frames, verifyPacks}) => {
+    window.chronoSeFrames = frames;
+    window.chronoVerifyPacks = verifyPacks;
+  }, {frames: process.env.CHRONO_FRAMES === "1" || pilot === "frames", verifyPacks: !pilot});
   await page.goto(url, { waitUntil: "domcontentloaded" });
   try {
     await page.waitForFunction(() => window.chronoTest && !document.querySelector("#sp-play").disabled, null, { timeout: 120000 });
@@ -73,13 +89,14 @@ try {
       await page.locator('#charpanel .tab-btn[data-tab="talents"]').click();
       for (const id of ["chrono_moon","chrono_sweep","chrono_guard"]) await page.locator(`[data-chrono-skill="${id}"]`).click();
       assert.ok(await page.locator('[data-chrono-skill="chrono_field"]').isDisabled(), "Fourth optional skill cannot fit");
-      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition smoke test timed out")), window.captureChrono?480000:80000))])));
+      console.log(await page.evaluate(() => Promise.race([window.chronoTest(), new Promise((_, reject) => setTimeout(() => reject(Error("Expedition test timed out")), window.captureChrono || window.chronoSeFrames ? 480000 : 80000))])));
     }
   } catch (error) {
     console.error("Browser errors:", [...errors], "HTTP failures:", [...failures].slice(0, 45));
     console.error((await page.locator("body").innerText()).slice(-1800));
     throw error;
   }
+  if (pilot) assert.equal(pilotAssets.size, 6, "Expected both pilot atlases, palettes and JSON");
   assert.deepEqual([...errors], []);
 } finally {
   server.kill();
@@ -97,6 +114,34 @@ async function smoke() {
   check(bare.body && one.chronoPawBody === bare.body && two.body === one.body && !one.weapon,
     "A sword uses the embedded Lili atlas, with no duplicate weapon layer");
   check(one.body.actions.chrono_moon_cast.dirs[0].length === 10, "Synchronized sword action resolution");
+  if (window.chronoVerifyPacks) {
+    // Compare the compact idle / walk / ready assets with the actual full
+    // sheets. The frame dimensions alone won't catch an outdated drawing.
+    const selection = re.entryMedia.selection;
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 192;
+    const ctx = canvas.getContext("2d");
+    const draw = (parts, action, i) => {
+      ctx.clearRect(0,0,192,192);
+      Ui(ctx,parts,action,0,i,96,132);
+      return canvas.toDataURL();
+    };
+    let checked = 0;
+    const look = {gender:"f",hair:1,hairColor:0,cloth:0};
+    for (const [full,gear] of [[bare,{}],[one,{weapon:1101}]]) {
+      const idle = await Ta(CHRONO_JOB,look,gear,selection.idle);
+      const motion = await Ta(CHRONO_JOB,look,gear,selection.motion);
+      for (const key of ["idle","walk","ready"]) {
+        const count = key === "idle" ? 1 : full.body.actions[key].dirs[0].length;
+        for (let i=0;i<count;i++) {
+          check(draw(full,key,i) === draw(key==="idle" ? idle : motion,key,i),
+            "Stale selection pose " + (gear.weapon ? "sword" : "bare") + " " + key + " " + i);
+          checked++;
+        }
+      }
+    }
+    console.log("chrono: selection and game match for " + checked + " frames");
+  }
   const face = sheets => {
     const canvas = document.createElement("canvas");
     jC(canvas, sheets);
@@ -153,6 +198,103 @@ async function smoke() {
   await W.world3d.whenReady();
   check(W.slots.includes(CHRONO_PAW) && W.slots.includes(CHRONO_MOON), "Actual expedition skill slots");
   const game = W, player = game.player;
+  if (window.chronoSeFrames) {
+    // Wait for the map and the player to be visible before freezing combat.
+    game.state = "playing";
+    for (const skill of game.weapons) skill.timer = 30;
+    game.advance(1/60);
+    game.advance(1/60);
+    W.renderWorld();
+    Es.render();
+    const sprite = player.sprite;
+    const directions = ["s", "sw", "w", "nw", "n", "ne", "e", "se"];
+    const counts = {walk:8, idle:3, attack:5, cast:6, sit:3, pickup:3, ready:6,
+      hurt:3, freeze:1, freeze2:1, dead:1, attack2:9, attack3:8};
+    async function verifyAction(sheets, key, unique) {
+      const swordPilot = sheets === one;
+      const action = sheets.body.actions[key];
+      let checked = 0;
+      const fullHeight = key === "idle" || key === "walk";
+      for (const [dir, label] of directions.entries()) {
+        sprite.dir = dir;
+        sprite.speed = 1;
+        const seq = action.dirs[dir];
+        check(seq.length === (key === "chrono_moon_cast" ? 10 : counts[key]), key + " count");
+        if (key === "chrono_moon_cast") {
+          const slash = sheets.body.actions.attack2.dirs[dir];
+          check(action.delay === 100 && seq.every(([id], i) => id === slash[i > 4 ? i - 1 : i][0]),
+            label + " moon slash must hold the fifth pose for two slots");
+        }
+        if (!fullHeight && key !== "sit" && dir % 2 === 0) {
+          check(seq.every(([id], i) => id === action.dirs[dir + 1][i][0]),
+            label + " must use the adjacent diagonal " + key + " frames");
+        }
+        sprite.play(key, true, true);
+        sprite.time = action.delay * 0.01;
+        for (const [frame, [id]] of seq.entries()) {
+          // Idle and sitting use head direction. The other actions advance on the clock.
+          sprite.headDir = key === "idle" || key === "sit" ? frame : 0;
+          sprite.refresh();
+          const tex = sprite.sprites.get("body").texture;
+          const tag = (swordPilot ? "sword-" : "") + label + "-" + key + "-" + frame;
+          check(tex === sheets.body.textures[id], tag + " texture");
+          check(Math.abs((1 - tex.defaultAnchor.y) * tex.height - 4) < .01, tag + " baseline");
+          unique.add(id);
+          if (fullHeight) check(Math.abs(tex.height - 74) <= 1, tag + " height");
+          W.renderWorld();
+          Es.render();
+          if (window.captureChrono) await window.captureChrono(tag);
+          checked++;
+          sprite.update(action.delay);
+        }
+        if (key === "walk") {
+          check(sprite.sprites.get("body").texture === sheets.body.textures[seq[0][0]],
+            label + " walk did not loop back to frame one");
+        }
+      }
+      return checked;
+    }
+    for (const sheets of [bare, one]) {
+      sprite.setSheets(sheets);
+      const unique = new Set();
+      let checked = 0;
+      for (const key of Object.keys(counts)) {
+        checked += await verifyAction(sheets, key, unique);
+      }
+      check(checked === 456 && unique.size === 240, "Unexpected number of preview frames");
+      if (sheets === one) {
+        const moon = await verifyAction(sheets, "chrono_moon_cast", unique);
+        check(moon === 80 && unique.size === 240, "Moon slash must reuse the sword atlas");
+      }
+    }
+    // Exercise the normal input and animation clocks with the sword equipped.
+    // Start each short walk on the same clear spot, well before the first cast.
+    const startX = player.x, startY = player.y;
+    for (const [dir, keys] of ["s", "sa", "a", "aw", "w", "wd", "d", "ds"].entries()) {
+      game.keys.clear();
+      player.x = startX;
+      player.y = startY;
+      game.advance(1/60);
+      for (const key of keys) game.keys.add(key);
+      const walk = one.body.actions.walk.dirs[dir];
+      const seen = [];
+      for (let tick = 0; tick < 64; tick++) {
+        const {x,y}=player;
+        game.advance(1/60);
+        check(sprite.dir === dir, keys + " walk direction");
+        const distance = Math.hypot(player.x-x,player.y-y);
+        const cyclesPerSecond = Math.min(distance*60/68,3.6);
+        check(Math.abs(sprite.speed*1000/sprite.duration-cyclesPerSecond)<1e-6, keys + " walk cadence");
+        const texture = sprite.sprites.get("body").texture;
+        const index = walk.findIndex(([id]) => one.body.textures[id] === texture);
+        if (seen.at(-1) !== index) seen.push(index);
+      }
+      check(Math.hypot(player.x - startX, player.y - startY) > 1, keys + " did not move");
+      check(seen.length > 8 && seen.every((frame, i) => frame === i % 8), keys + " walk sequence");
+    }
+    game.keys.clear();
+    return "Verified 240 bare and 240 sword poses in 992 slots including moon slash, ground anchors, 16 walk loops and 8 sword movement directions";
+  }
   // Real native card filters and upgrade application, without changing the live loadout.
   const expected = {
     chrono_paw: ["dmg","cd","reach"], chrono_sweep: ["dmg","cd","area"],
@@ -247,12 +389,19 @@ async function smoke() {
   // the first slot, then moon, then the older sweep ahead of a new paw.
   const swordSheets=player.chronoPose.restore;
   check(swordSheets?.chronoPawBody,"Sword sheets retained during sweep");
+  check(Math.abs(player.sprite.speed*350-player.sprite.duration)<.01,"Sweep fits the 350 ms lock");
+  const sweepFrames=new Set([player.sprite.sprites.get("body").texture]);
   for(const skill of game.weapons)skill.timer=30;
   paw.timer=moon.timer=sweep.timer=0;
   advance(1);
   check([paw,moon,sweep].every(w=>w.timer===0),"Animation wait does not use idle delay");
   const until=(test,limit)=>{for(let i=0;i<limit&&!test();i++)advance(1);return test()};
-  check(until(()=>paw.casts===3,24),"Ready paw after sweep");
+  check(until(()=>{
+    if(paw.casts===3)return true;
+    sweepFrames.add(player.sprite.sprites.get("body").texture);
+    return false;
+  },24),"Ready paw after sweep");
+  check(sweepFrames.size===5,"All five sweep frames shown before the next paw");
   check(until(()=>moon.casts===2,32),"Moon releases immediately after paw");
   check(player.sprite.sheets===swordSheets,"Sword restored for chained moon");
   check(until(()=>sweep.casts===2,62)&&paw.casts===3,"Waiting sweep before the next paw");
@@ -280,7 +429,17 @@ async function smoke() {
   const field=second.weapons.find(w=>w.id==="chrono_field");
   const wheel=second.weapons.find(w=>w.id==="chrono_wheel");
   const chime=second.weapons.find(w=>w.id==="chrono_chime");
-  function nextFrames(n){for(let i=0;i<n;i++)second.advance(1/60);}
+  const castFrames=new Set();
+  function nextFrames(n){
+    for(let i=0;i<n;i++){
+      second.advance(1/60);
+      if(source.sprite.actionName==="cast"){
+        check(wheel.casts && !source.chronoPose && source.sprite.sheets.body===one.body,
+          "Wheel waits for paw recovery and the sword sheet");
+        castFrames.add(source.sprite.sprites.get("body").texture);
+      }
+    }
+  }
   let elapsed=0;
   if(window.captureChrono){
     while(!wheel.casts&&elapsed<85){nextFrames(1);elapsed++;}
@@ -289,6 +448,7 @@ async function smoke() {
     await capture("wheel");
   }
   nextFrames(106-elapsed);
+  check(castFrames.size===6,"Wheel plays all six casting frames");
   await capture("field");
   check(field.casts>=1 && chronoSlowFactor(gauge,second.time)<1,"Armed mark activates a native field and slows an enemy");
   check(wheel.casts>=1 && gauge.hp<gauge.maxHp,"Returning projectile damages actual enemies");
