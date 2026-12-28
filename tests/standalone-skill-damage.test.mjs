@@ -60,7 +60,11 @@ test("only local living enemies move the multiplier between the two limits", () 
 test("Bowling Bash boosts the secondary collision only, even when the initial target is surrounded", () => {
   const src = "bowling_bash";
   const collision = { part: "Bolos" };
-  for (const [game, base] of [[world(), 2.4967], [world(...crowd), 2.036]]) {
+  for (const [game, base] of [
+    [world(), 2.4967],
+    [world(crowd[0], crowd[1]), (2.4967 + 2.036) / 2],
+    [world(...crowd), 2.036],
+  ]) {
     assert.equal(factor(game, src), base);
     assert.equal(factor(game, src, collision), base * 1.75);
     assert.equal(factor(game, src, { ...collision, final: true }), 1);
@@ -76,7 +80,12 @@ test("Spiral Pierce gets 10% extra PvE damage only while its target is isolated"
   const base = 1.9501;
   const isolated = spiral(world());
   assert.ok(Math.abs(isolated / base - 1.1) < 1e-10);
-  assert.equal(spiral(world({ x: 190, y: 10 })), base);
+  // Check the same target again after its neighbour exits between strikes.
+  const neighbour = { x: 190, y: 10 };
+  const game = world(neighbour);
+  assert.equal(spiral(game), base);
+  neighbour.x++;
+  assert.equal(spiral(game), isolated);
   assert.equal(spiral(world(...crowd)), base);
   assert.equal(spiral(world({ x: 191, y: 10 }, { ...target, dead: true },
     { ...target, removed: true }, { ...target, hiddenUntil: 2 })), isolated);
