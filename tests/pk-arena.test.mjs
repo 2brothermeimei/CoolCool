@@ -117,6 +117,90 @@ test("the service works out stats and power from the gear, whatever else the bro
   assert.ok(high > low && low > kit.power);
 });
 
+test("a high priest's ten relics keep every card and jewel and the displayed GS per piece", () => {
+  // The character panel shows the following ten scores. Exclude the unseen pet.
+  const who = { job: "priest", promotion: "priest", gender: "m" };
+  const twice = value => [value, value];
+  const gear = [
+    ["head_top", 5038, 4, 5, 6, [["str", 4], ["agi", 4], ["area", 0.04], ["flee", 0.04], ["skill", 0.14, "holy_smite"]], twice(4110), twice("o.critDmg.4")],
+    ["head_mid", 5089, 4, 5, 0, [["int", 4], ["agi", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.18, "holy_light"]], twice(4110), twice("o.critDmg.4")],
+    ["head_low", 2292, 4, 5, 0, [["dex", 4], ["int", 4], ["crit", 0.04], ["flee", 0.04], ["skill", 0.12, "holy_light"]], twice(4110), twice("o.critDmg.4")],
+    ["weapon", 1557, 4, 5, 8, [["agi", 4], ["int", 4], ["crit", 0.04], ["flee", 0.04], ["basic", 0.2]], [4147, 4625, 4251, 4251], twice("r.holy_light.4")],
+    ["armor", 2367, 4, 5, 8, [["agi", 4], ["vit", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.16, "holy_light"]], [4195, 4419], twice("g.int.4")],
+    ["shield", 2107, 4, 5, 7, [["vit", 4], ["dex", 4], ["crit", 0.04], ["spd", 0.04], ["skill", 0.15, "holy_light"]], twice(4066), twice("r.holy_light.4")],
+    ["garment", 2507, 4, 5, 7, [["vit", 4], ["dex", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.12, "holy_light"]], [4174, 4525], twice("g.int.4")],
+    ["shoes", 2418, 4, 5, 7, [["agi", 4], ["dex", 4], ["cd", 0.04], ["flee", 0.04], ["skill", 0.12, "holy_light"]], [300297, 4100], twice("g.int.4")],
+    ["acc1", 2678, 4, 5, 0, [["dex", 4], ["str", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.18, "holy_light"]], [4225, 4384], twice("g.int.4")],
+    ["acc2", 2678, 4, 5, 0, [["agi", 4], ["dex", 4], ["crit", 0.04], ["discovery", 0.12], ["skill", 0.17, "holy_light"]], twice(4225), twice("y.signum_crucis.area.4")]
+  ];
+  const score = gear => kitFor({ level: 60, advancedJob: "high_priest", spec: 0, gear }, who);
+  const book = gear.find(([slot]) => slot === "weapon"), bookPower = score([book]).power;
+  assert.deepEqual(gear.map(row => row === book ? bookPower : score([book, row]).power - bookPower),
+    [167, 129, 130, 385, 227, 176, 210, 205, 139, 133]);
+  const all = score(gear);
+  assert.deepEqual([all.dropped, all.power], [0, 1901]);
+  const single = score(gear.map(row => row[4] ? row : [...row.slice(0, 7), row[7].slice(0, 1)]));
+  assert.equal(all.power - single.power, 34);
+  assert.equal(all.stats.int - single.stats.int, 5);
+  assert.ok(Math.abs(all.stats.critMult - single.stats.critMult - .30) < 1e-9);
+  assert.equal(all.skillMods.signum_crucis.area, .30);
+});
+
+test("jewel capacity follows tier and quality at every refine, including sparse sockets", () => {
+  for (let tier = 1; tier <= 4; tier++) for (let quality = 0; quality <= 5; quality++) for (let refine = 0; refine <= 10; refine++) {
+    const count = tier < 3 ? 0 : quality === 5 ? 2 : 1;
+    const run = jewels => kitFor({ gear: [["weapon", 1105, tier, quality, refine, [], [], jewels]] });
+    const label = `T${tier} quality ${quality} +${refine}`;
+    const full = run(Array(3).fill("g.str.4")), second = run([null, "g.str.4"]), bare = run([]);
+    assert.equal(full.dropped, 3 - count, label);
+    assert.equal(full.stats.str - bare.stats.str, count * 5, label);
+    assert.equal(second.dropped, count === 2 ? 0 : 1, label);
+    assert.equal(second.stats.str - bare.stats.str, count === 2 ? 5 : 0, label);
+    assert.equal(run(Array(count).fill("g.str.4")).power, full.power, label);
+  }
+});
+
+test("empty slots retain their position, and duplicate unique cards are counted only once", () => {
+  const shield = ["shield", 2107, 4, 5, 0, [], [], ["g.str.4", "g.str.4"]];
+  const run = cards => kitFor({ gear: [[...SWORD.slice(0, 6), cards, []], shield] });
+  const one = run([4625]), two = run([null, 4625, 4625]), over = run([null, null, null, 4625]);
+  assert.equal(two.dropped, 0);
+  assert.equal(two.power, one.power);
+  assert.equal(run([4625, "4625"]).power, one.power);
+  assert.equal(two.stats.timeholderMatk, .15);
+  assert.equal(over.dropped, 1);
+  assert.equal(over.power, run([]).power);
+  assert.equal(one.stats.str - kitFor({ gear: [[...SWORD.slice(0, 6), [4625], []]] }).stats.str, 10);
+});
+
+test("skill jewels respect advancement, universal basic rubies and two-handed strength", () => {
+  const use = (id, jewels, who, extra) => kitFor({ gear: [["weapon", id, 4, 5, 0, [], [], jewels]], ...extra }, who);
+  const priest = { job: "priest", gender: "m" }, pair = ["r.advanced_basilica.4", "r.holy_light.4"];
+  const early = use(1557, pair, priest), late = use(1557, pair, priest, { advancedJob: "high_priest" });
+  assert.deepEqual([early.dropped, late.dropped], [0, 0]);
+  assert.deepEqual(early.skillMods, { holy_light: { dmg: .12 } });
+  assert.equal(late.skillMods.advanced_basilica.dmg, .12);
+  const sword = use(1117, ["r.basic-mage.4", "r.bash.4"]);
+  assert.equal(sword.dropped, 0);
+  assert.equal(sword.skillMods[sword.basic].dmg, .24);
+  assert.equal(sword.skillMods.bash.dmg, .24);
+});
+
+test("at a half point the final score rounds exactly as on the character sheet", () => {
+  const score = (job, id, quality, affixes) => kitFor({ gear: [["weapon", id, 2, quality, 0, affixes, [], []]] }, { job, gender: "m" }).power;
+  assert.equal(score("monk", 1504, 5, [["agi", 2], ["dex", 2], ["area", .02], ["armor", .8], ["skill", .18, "aqua_benedicta"]]), 108);
+  assert.equal(score("star_gladiator", 1813, 3, [["str", 2], ["luk", 2], ["crit", .02], ["flee", .02]]), 113);
+});
+
+test("regeneration pets score their bonded HP/s before diminishing returns", () => {
+  const base = kitFor();
+  const petPower = (id, intimacy, acc = false) => kitFor({ pet: [id, intimacy, acc] }).power - base.power;
+  assert.deepEqual([0, 749, 750, 909, 910, 1000].map(value => petPower("maya", value)), [26, 26, 33, 33, 40, 40]);
+  assert.equal(petPower("cat_o_nine_tail", 801), 10);
+  assert.equal(petPower("cat_o_nine_tail", 978), 12);
+  assert.equal(petPower("rocker", 221, true), 8);
+});
+
 test("forged gear is cut back to what the game can produce, or does not count", () => {
   const kit = kitFor(), swap = (piece, at, value) => { const next = [...piece]; next[at] = value; return next; };
   const sword = (at, value) => kitFor({ gear: [swap(SWORD, at, value), ARMOR] });
@@ -132,11 +216,10 @@ test("forged gear is cut back to what the game can produce, or does not count", 
   // Cards: no more than the sockets, in the right kind of gear, unique ones once.
   assert.equal(sword(6, Array(8).fill(4035)).dropped, 8 - ITEMS[1105].sockets[3]);
   assert.equal(sword(6, [4003]).dropped, 1); assert.equal(sword(6, [123456]).dropped, 1);
-  const unique = Object.keys(CARDS).find(id => CARDS[id].unique && CARDS[id].stats && CARDS[id].slot === "weapon");
-  if (unique) assert.deepEqual(sword(6, [Number(unique), Number(unique)]).stats, sword(6, [Number(unique)]).stats);
+  assert.equal(sword(6, [[4625]]).dropped, 1);
   // Jewels: the right colour, quality and number of holes, and only for one's own skills.
-  for (const bad of ["b.hp.4", "r.basic-swordsman.9", "r.nothing.4", "x.hp.1", "g.hp.4"]) assert.equal(sword(7, [bad]).dropped, 1, bad);
-  assert.equal(sword(7, Array(5).fill("g.str.4")).dropped, 3);
+  for (const bad of ["b.hp.4", "r.basic-swordsman.9", "r.nothing.4", "x.hp.1", "g.hp.4", "g.str.", "g.str.4.0.4", "r.bash..4", ["g.str.4"]]) assert.equal(sword(7, [bad]).dropped, 1, bad);
+  assert.equal(sword(7, Array(5).fill("g.str.4")).dropped, 4);
   // The bag is shared by all characters: a jewel for another class is no cheating, and no use either.
   const foreign = sword(7, ["r.storm_gust.4"]), none = sword(7, []); assert.deepEqual([foreign.dropped, foreign.power, foreign.skillMods], [0, none.power, none.skillMods]);
   // Items of another class, slot or sex, or none at all; a second weapon; names from every object.
