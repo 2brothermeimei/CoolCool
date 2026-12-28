@@ -1,0 +1,288 @@
+{
+  "name": "expedition_captain_attack_left",
+  "frameCount": 12,
+  "frameWidth": 75,
+  "frameHeight": 92,
+  "sheet": {
+    "file": "attack_left_sheet.png",
+    "layout": "horizontal",
+    "columns": 12,
+    "rows": 1
+  },
+  "durationsMs": [
+    90,
+    70,
+    70,
+    80,
+    50,
+    50,
+    50,
+    120,
+    70,
+    60,
+    60,
+    80
+  ],
+  "totalMs": 850,
+  "loop": "oneshot",
+  "events": [
+    {
+      "name": "hit",
+      "frame": 7,
+      "atMs": 500,
+      "note": "frame 7 is the short near-side left punch at full reach (6px past snout), shown from 460 ms to 580 ms"
+    }
+  ],
+  "hitFrame": 7,
+  "anchor": {
+    "x": 32.0,
+    "y": 90.0,
+    "note": "standing_left placed at cell x=10, y=1; feet baseline y=89"
+  },
+  "facing": "left",
+  "outline": "#585888",
+  "videoFrames": [
+    0,
+    24,
+    26,
+    31,
+    40,
+    42,
+    66,
+    71,
+    66,
+    39,
+    24,
+    0
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "videoFrame": 0,
+      "phase": "站立",
+      "durationMs": 90,
+      "startMs": 0,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 63,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 72
+      },
+      "fistTipX": 16,
+      "fistPastSnoutPx": -6,
+      "source": "approved standing_left_1x.png, outer edge closed to #585888"
+    },
+    {
+      "index": 1,
+      "videoFrame": 24,
+      "phase": "抬拳",
+      "durationMs": 70,
+      "startMs": 90,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 64,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 73
+      },
+      "fistTipX": 15,
+      "fistPastSnoutPx": -5,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 2,
+      "videoFrame": 26,
+      "phase": "抬拳",
+      "durationMs": 70,
+      "startMs": 160,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 64,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 73
+      },
+      "fistTipX": 13,
+      "fistPastSnoutPx": -3,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 3,
+      "videoFrame": 31,
+      "phase": "蓄勢",
+      "durationMs": 80,
+      "startMs": 230,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 64,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 73
+      },
+      "fistTipX": 12,
+      "fistPastSnoutPx": -2,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 4,
+      "videoFrame": 40,
+      "phase": "開始出拳",
+      "durationMs": 50,
+      "startMs": 310,
+      "bbox": {
+        "x": 9,
+        "y": 1,
+        "w": 64,
+        "h": 89,
+        "bottom": 89,
+        "left": 9,
+        "right": 72
+      },
+      "fistTipX": 9,
+      "fistPastSnoutPx": 1,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 5,
+      "videoFrame": 42,
+      "phase": "短拳伸出",
+      "durationMs": 50,
+      "startMs": 360,
+      "bbox": {
+        "x": 7,
+        "y": 1,
+        "w": 67,
+        "h": 89,
+        "bottom": 89,
+        "left": 7,
+        "right": 73
+      },
+      "fistTipX": 7,
+      "fistPastSnoutPx": 3,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 6,
+      "videoFrame": 66,
+      "phase": "短拳伸出",
+      "durationMs": 50,
+      "startMs": 410,
+      "bbox": {
+        "x": 6,
+        "y": 1,
+        "w": 68,
+        "h": 89,
+        "bottom": 89,
+        "left": 6,
+        "right": 73
+      },
+      "fistTipX": 6,
+      "fistPastSnoutPx": 4,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 7,
+      "videoFrame": 71,
+      "phase": "命中",
+      "durationMs": 120,
+      "startMs": 460,
+      "bbox": {
+        "x": 4,
+        "y": 1,
+        "w": 69,
+        "h": 89,
+        "bottom": 89,
+        "left": 4,
+        "right": 72
+      },
+      "fistTipX": 4,
+      "fistPastSnoutPx": 6,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe)"
+    },
+    {
+      "index": 8,
+      "videoFrame": 66,
+      "phase": "收回",
+      "durationMs": 70,
+      "startMs": 580,
+      "bbox": {
+        "x": 6,
+        "y": 1,
+        "w": 68,
+        "h": 89,
+        "bottom": 89,
+        "left": 6,
+        "right": 73
+      },
+      "fistTipX": 6,
+      "fistPastSnoutPx": 4,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe); retract replays the strike frames in reverse"
+    },
+    {
+      "index": 9,
+      "videoFrame": 39,
+      "phase": "收回",
+      "durationMs": 60,
+      "startMs": 650,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 63,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 72
+      },
+      "fistTipX": 11,
+      "fistPastSnoutPx": -1,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe); retract replays the strike frames in reverse"
+    },
+    {
+      "index": 10,
+      "videoFrame": 24,
+      "phase": "收回",
+      "durationMs": 60,
+      "startMs": 710,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 64,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 73
+      },
+      "fistTipX": 15,
+      "fistPastSnoutPx": -5,
+      "source": "whole-character frame from left_punch_v5 take1 clip (standing_left -> short near-side left punch keyframe); retract replays the strike frames in reverse"
+    },
+    {
+      "index": 11,
+      "videoFrame": 0,
+      "phase": "站立",
+      "durationMs": 80,
+      "startMs": 770,
+      "bbox": {
+        "x": 10,
+        "y": 1,
+        "w": 63,
+        "h": 89,
+        "bottom": 89,
+        "left": 10,
+        "right": 72
+      },
+      "fistTipX": 16,
+      "fistPastSnoutPx": -6,
+      "source": "approved standing_left_1x.png, outer edge closed to #585888"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "name": "expedition_captain_sit_front-right",
+  "frameCount": 1,
+  "frameWidth": 66,
+  "frameHeight": 78,
+  "sheet": {
+    "file": "sit_front-right_sheet.png",
+    "layout": "horizontal",
+    "columns": 1,
+    "rows": 1
+  },
+  "durationsMs": [
+    100
+  ],
+  "totalMs": 100,
+  "loop": "static",
+  "events": [],
+  "anchor": {
+    "x": 33.0,
+    "y": 76.0,
+    "note": "bottom baseline, 2px transparent margin"
+  },
+  "facing": "front-right",
+  "outline": "#585888",
+  "frames": [
+    {
+      "index": 0,
+      "phase": "sit",
+      "durationMs": 100,
+      "startMs": 0,
+      "bbox": {
+        "x": 5,
+        "y": 2,
+        "w": 56,
+        "h": 74,
+        "bottom": 75,
+        "left": 5,
+        "right": 60
+      }
+    }
+  ]
+}

@@ -1,0 +1,263 @@
+{
+  "name": "expedition_captain_attack_back-right",
+  "frameCount": 12,
+  "frameWidth": 75,
+  "frameHeight": 90,
+  "sheet": {
+    "file": "attack_back-right_sheet.png",
+    "layout": "horizontal",
+    "columns": 12,
+    "rows": 1
+  },
+  "durationsMs": [
+    90,
+    70,
+    70,
+    80,
+    50,
+    50,
+    50,
+    120,
+    70,
+    60,
+    60,
+    80
+  ],
+  "totalMs": 850,
+  "loop": "oneshot",
+  "events": [
+    {
+      "name": "hit",
+      "frame": 7,
+      "atMs": 500,
+      "note": "frame 7 is the fully extended back-right punch, shown from 460 ms to 580 ms"
+    }
+  ],
+  "anchor": {
+    "x": 30.0,
+    "y": 89.0,
+    "note": "from pixel_motion finish"
+  },
+  "facing": "back-right",
+  "outline": "#585888",
+  "videoFrames": [
+    0,
+    24,
+    40,
+    46,
+    47,
+    48,
+    50,
+    62,
+    80,
+    82,
+    84,
+    96
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "videoFrame": 0,
+      "phase": "站立",
+      "durationMs": 90,
+      "startMs": 0,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "approved standing_back-right_1x.png, outer edge closed to #585888"
+    },
+    {
+      "index": 1,
+      "videoFrame": 24,
+      "phase": "準備",
+      "durationMs": 70,
+      "startMs": 90,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 2,
+      "videoFrame": 40,
+      "phase": "站立",
+      "durationMs": 70,
+      "startMs": 160,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 3,
+      "videoFrame": 46,
+      "phase": "站立",
+      "durationMs": 80,
+      "startMs": 230,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 4,
+      "videoFrame": 47,
+      "phase": "開始出拳",
+      "durationMs": 50,
+      "startMs": 310,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 66,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 66
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 5,
+      "videoFrame": 48,
+      "phase": "出拳伸出",
+      "durationMs": 50,
+      "startMs": 360,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 73,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 73
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 6,
+      "videoFrame": 50,
+      "phase": "出拳伸直",
+      "durationMs": 50,
+      "startMs": 410,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 73,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 73
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 7,
+      "videoFrame": 62,
+      "phase": "出拳命中",
+      "durationMs": 120,
+      "startMs": 460,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 73,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 73
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 8,
+      "videoFrame": 80,
+      "phase": "收拳",
+      "durationMs": 70,
+      "startMs": 580,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 73,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 73
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 9,
+      "videoFrame": 82,
+      "phase": "收回",
+      "durationMs": 60,
+      "startMs": 650,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 69,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 69
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 10,
+      "videoFrame": 84,
+      "phase": "回到站立前",
+      "durationMs": 60,
+      "startMs": 710,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "pixel_motion finish of direct-from-standing back-right punch take1"
+    },
+    {
+      "index": 11,
+      "videoFrame": 96,
+      "phase": "回到站立",
+      "durationMs": 80,
+      "startMs": 770,
+      "bbox": {
+        "x": 1,
+        "y": 1,
+        "w": 64,
+        "h": 88,
+        "bottom": 88,
+        "left": 1,
+        "right": 64
+      },
+      "source": "approved standing_back-right_1x.png, outer edge closed to #585888"
+    }
+  ]
+}
