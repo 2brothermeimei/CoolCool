@@ -284,28 +284,55 @@
 
 ## 主城廣場
 
-整座城市的格局、分區和製作順序在[城市規劃](docs/candy-city-plan.md)。這一節只講已經完成的廣場。
+整座城市的格局、分區和製作順序在[城市規劃](docs/candy-city-plan.md)。這一節只講已經完成的中央廣場。
 
-玩家進入遊戲後的噴泉廣場，地圖代號沿用 `prontera_plaza`。地形、建築、貼圖、碰撞和小地圖全部重做，不含 RO 場景素材。NPC 的外觀和位置沒有改。
+玩家進入遊戲後的第一張地圖，代號沿用 `prontera_plaza`，畫面上的地名仍是「噴泉廣場」。2026 年 12 月 30 日起改成專案擁有者設計的**聖誕廣場**：模型和貼圖直接取自他的 Blender 場景，不含 RO 場景素材。17 位 NPC 的外觀和位置沒有改。
+
+![左：設計圖。右：遊戲引擎的畫面](docs/images/candy-plaza-christmas.webp)
 
 | 方位 | 內容 |
 |---|---|
-| 道路系統 | 淺色小石板鋪設的南北大道（`|x|≤13`）、東西大道（`|z|≤12`）與噴泉環道（半徑 `31～57`），兩側帶連續路緣石、交會處相通，道路全段淨空不放擺設，和紫色廣場鋪面清楚區隔 |
-| 中央 | 三層噴泉，頂端是戴皇冠的粉紅兔玩偶；外圈環道淨空，北側對稱設 2 座半徑 15 的圓形櫻花樹島（矮石圈配繡球花）與背靠樹島、面向噴泉的 2 張長椅 |
-| 北 | 大台階前對稱 1 對路燈，通往城堡前庭（兩側各 1 張面向中央的長椅與 1 棵柏樹），南北大道直抵愛心大門（目前不能進入） |
-| 西 | 東西大道經 1 對路燈、小河拱橋與跨路玫瑰拱門通往對岸；河岸內側有 1 張面向河流的長椅，對岸兩棟小屋以餅乾踏石小徑連到西側道路 |
-| 東 | 東西大道經 1 對路燈通往東側跨路玫瑰拱門；藍色茶館前方偏北處有 1 組半徑 14 以內的陽傘茶座，不伸進東西大道 |
-| 南 | 南半部保留給 NPC 活動與留白；南北大道上設可踩踏的愛心地磚，兩側分設 2 對對稱路燈，盡頭為跨路玫瑰拱門 |
-| 四周 | 八棟瓦頂小屋（都不能進入），每棟門口都有寬約 6 的餅乾踏石與石板小徑直連廣場鋪面或西側道路；籬笆只圍院子、遇門前小徑開口，繡球花沿籬笆內側、屋牆兩側與河岸成排種植 |
+| 廣場 | 半徑 184 的圓形餅乾高台，比河面高 21。地面是粉、奶油、淡紫的餅乾磚，磚上有愛心和星星。中間留空給 NPC 和以後的新建築 |
+| 中央 | 六層聖誕樹，掛金色燈串、彩球、蝴蝶結、星星和拐杖糖，底座放一圈禮物 |
+| 西北 | 市議廳：薄荷綠屋頂、圓頂、旗子、時鐘。正門朝向聖誕樹，目前不能進入 |
+| 東北 | 教堂：草莓粉屋頂、鐘樓、玫瑰窗。正門朝向聖誕樹，目前不能進入 |
+| 邊緣 | 白色欄杆、花圃、4 張長椅、10 盞路燈（4 盞星星燈、6 盞提燈）。南側掛聖誕花圈 |
+| 五座階梯 | 西、西北、東北、東南、西南各一座，鋪玫瑰色地毯，接到粉白格子橋 |
+| 對岸 | 只是背景，走不過去：雪島、棉花糖樹、雪松。北側兩座橋有路燈，盡頭是糖霜拱門 |
 
-- 畫風依照[街道與城鎮的畫風](#街道與城鎮的畫風)。門、窗、花台、旗幟和蝴蝶結直接取自正午參照圖。
+- 玩家可以走滿整個廣場，也能走上五座橋，直到橋消失在霧裡。範圍由 `walk.bin` 決定，主程式只管最遠距離（`models.json` 的 `reach`）。
+- 走到房子或聖誕樹後面時，擋在前面的部分會開一個圓洞，看得到自己的角色。
+- 路燈、樹、花和彩球是一直面向鏡頭的圖片，和角色一樣。
 - **BGM**：目前播放〈Candy Kingdom Plaza (Morning Version)〉（[candy_plaza_morning.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza_morning.mp3)），專案擁有者重製的版本，2 分 22 秒，循環播放。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。
 - **保留的舊 BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)。要換回來，把 `assets/manifest.json` 的 `bgm.candy_plaza` 改成 `bgm/candy_plaza.mp3`，再更新 `startup-packs.json` 的 `manifestHash`。
-- 外觀重點：櫻花樹由亮、中、暗三層花簇組成；道路用暖奶油色小石塊，廣場用薰衣草、長春花藍、玫瑰紫三種圓石；噴泉環道有玫瑰與淡紫色環紋、蕾絲石圈；南側兩塊空地各有一朵可踩踏的櫻花地磚；屋頂有老虎窗；台階鋪玫瑰色地毯。
 - 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
-- 貼圖是正午均勻光、熄燈狀態。晝夜變化和燈光尚未製作。
-- 遊戲把玩家限制在八角形範圍內（`main` 裡的 `inPlaza`），格局與自動檢查（[candy-plaza.test.mjs](tests/candy-plaza.test.mjs)）配合這個範圍設計：道路碰撞格全可走、出生點可達全部 17 位 NPC 與四方地標、10 盞路燈成對對稱且同側間距 ≥ 40、道具外緣距 NPC ≥ 10、總面數低於 85,000。
-- 修改格局：編輯 [build.py](scripts/candy-plaza/build.py) 的 `layout()`、`paint_ground()` 與 `walk_mask()`，再依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、scipy、opencv 和 Pillow。貼圖畫法在 [textures.py](scripts/candy-plaza/textures.py)。
+
+### 一天的天空
+
+天空、雲、河水、地磚和角色的色調會一起慢慢變。**現實 24 分鐘等於城裡一天**，時間照現實時鐘算，所以同時在線的玩家看到同一片天空。
+
+![一天的天空](docs/images/candy-city-sky.webp)
+
+| 城裡時間 | 天空 | 其他 |
+|---|---|---|
+| 06:00 | 粉紅 | 太陽升起 |
+| 09:00 | 粉紫 | |
+| 12:00 | 紫 | 光線最亮 |
+| 16:00 | 紫藍 | 燈開始亮 |
+| 20:00 | 藍 | 滿月、星星，窗戶、路燈、聖誕樹全亮 |
+| 04:00 | 粉藍 | 漸漸變回粉紅 |
+
+顏色、雲、遠方的糖果城市和日月都照設計檔的 `daylight.js`。預設鏡頭是往下看的，把鏡頭拉近才看得到天空。要改一天的長度或顏色，編輯 [standalone-candy-sky.js](ro-survivors-frontend-2026-12-02/standalone-candy-sky.js) 開頭的 `DAY_MINUTES` 和 `SKY`。雪也在同一個檔案，把 `this.snow` 改成 `false` 就停。
+
+### 修改格局
+
+1. 建築、欄杆、花圃、路燈、橋的位置在 [build.py](scripts/candy-plaza/build.py) 開頭的常數和 `layout()`。
+2. 依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、opencv 和 Pillow。
+3. 圖片在 [assets-src/christmas-plaza/art](assets-src/christmas-plaza/art)，由 [bake.py](scripts/candy-plaza/kit/bake.py) 從 `parts.npz` 算出來。`parts.npz` 由 [extract.py](scripts/candy-plaza/kit/extract.py) 從 Blender 檔匯出。只改格局時不用重做。
+4. 主程式的 6 處修改登記在 [custom-bundle-patches.json](scripts/custom-bundle-patches.json)，編號以 `candy-plaza-` 開頭。上游更新後用 [apply-custom-patches.mjs](scripts/apply-custom-patches.mjs) 補回去。
+5. 自動檢查在 [candy-plaza.test.mjs](tests/candy-plaza.test.mjs)：出生點可達 17 位 NPC、兩扇門和五座橋，頭部以下的東西距 NPC ≥ 10，總面數低於 40,000，天空照順序變色而且不會跳色。
+
+盆栽圖片 `pot_flowers.png`、`bush_pink.png` 來自 Pixel Barista 的 nb3-pixel-scene-craft，CC0 授權。
 
 ## 挑戰與關卡
 

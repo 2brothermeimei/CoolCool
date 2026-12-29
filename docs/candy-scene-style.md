@@ -4,6 +4,8 @@
 
 角色和怪物請看[絨毛畫風教學](plush-art-style.md)。世界觀和參照圖在[設定集](../CANDY_KINGDOM.md#街道與城鎮的畫風)。
 
+> 主城在 2026 年 12 月 30 日換成聖誕廣場，做法見[設定集](../CANDY_KINGDOM.md#主城廣場)。本文的例子來自之前的噴泉廣場，審美觀念和格局規則仍然適用。
+
 內容來自主城廣場的三個版本：PR #64 之前的初版、PR #64 改格局、PR #65 美化。下圖左邊是美化前，右邊是美化後，**格局和擺設位置完全相同**：
 
 ![主城廣場美化前後](images/candy-plaza-before-after.webp)
@@ -69,7 +71,7 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 
 ### 實際用色
 
-廣場地面是從完成的底圖取樣的中位數，其他是 [textures.py](../scripts/candy-plaza/textures.py) 裡的基準色。
+下表是噴泉廣場版的顏色，做街道和小屋時沿用。聖誕廣場的顏色在 `assets-src/christmas-plaza/parts.npz` 和 [build.py](../scripts/candy-plaza/build.py) 開頭。
 
 | 用在 | 顏色 | 說明 |
 |---|---|---|
@@ -85,7 +87,7 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 ### 配色原則
 
 - **先調明暗，再調顏色。** 截圖轉成灰階，道路、廣場、角色仍要分得開。
-- **暗部往紫色走。** 變暗時混入紫色，不要直接乘上黑色。用 `textures.py` 的 `shade()`。
+- **暗部往紫色走。** 變暗時混入紫色，不要直接乘上黑色。用 [pixel.py](../scripts/candy-plaza/kit/pixel.py) 的 `STEP`。
 - **不要整片單色。** 初版廣場只有一種紫，看起來悶。加入相近的藍紫和粉紫後，總色調不變但活了起來。
 - **一定要有暖色。** 全是粉紫會發冷。奶油色道路、木頭和少量金色負責把畫面拉暖。
 - **淺色地面已經到上限。** 目前廣場石板的亮度和參照圖差不多，道路更亮。之後不要再調亮，否則諾亞這類淺色角色會看不清楚。
@@ -120,14 +122,15 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 
 | 限制 | 影響 |
 |---|---|
-| 玩家只能走在 \|x\|≤160、\|z\|≤160、\|x\|+\|z\|≤180 內 | 重要的東西放在這個範圍 |
+| 玩家能走到哪裡由 `walk.bin` 決定，最遠距離寫在 `models.json` 的 `reach` | 改了範圍要重新產生地圖 |
 | 模型貼圖不能重複鋪，超出 0 到 1 會拉成條紋 | 大牆面切成多塊，每塊貼一張完整的圖 |
 | 透明只有「有」或「沒有」 | 沒有半透明的果凍、玻璃 |
-| 模型不能自體發光 | 夜晚燈光要另外改程式 |
+| 模型本身不發光 | 貼圖裡透明度 204 的像素會在晚上發亮，由 `standalone-candy-sky.js` 處理 |
 | 沒有縮圖層級（mipmap） | 小物件要用小張貼圖，不然遠看會閃爍 |
 | 法線由面自動計算，沒有平滑 | 圓形要多切幾面，或用花團卡片蓋住 |
 | 底圖存成 256 色 | 面積小的顏色可能被換掉。愛心外框曾經因此變成綠色 |
-| 總面數測試上限 85,000 | 先把面數給近處和主角，遠處的樹可以省 |
+| 總面數測試上限 40,000 | 圖片能表現的就不要用面。遠處的樹用一直面向鏡頭的圖片 |
+| 描邊要另外畫一層外殼 | 貼圖編號列在 `models.json` 的 `outline`，由 `standalone-candy-sky.js` 只畫背面 |
 
 ## 製作流程
 
@@ -140,7 +143,7 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 
 ### 指令
 
-需要 Python 3（numpy、scipy、opencv、Pillow）和 Node.js。
+需要 Python 3（numpy、opencv、Pillow）和 Node.js。
 
 ```bash
 # 只產生草稿並截圖，不動遊戲檔案
@@ -159,7 +162,8 @@ python3 scripts/check-deployment.py
 | 檔案 | 用途 |
 |---|---|
 | [build.py](../scripts/candy-plaza/build.py) | 地形、模型、擺放、碰撞、影子、小地圖 |
-| [textures.py](../scripts/candy-plaza/textures.py) | 所有貼圖。`shade()`、`tuft()`、`shingles()`、`cobble()` 可以拿去做別的地圖 |
+| [kit/extract.py](../scripts/candy-plaza/kit/extract.py) | 從 Blender 檔匯出零件（需要 `pip install bpy`） |
+| [kit/bake.py](../scripts/candy-plaza/kit/bake.py)、[kit/pixel.py](../scripts/candy-plaza/kit/pixel.py) | 把 3D 零件算成有描邊和色階的像素圖，可以拿去做別的地圖 |
 | [pack.py](../scripts/candy-plaza/pack.py) | 只更新廣場的下載包。不要用 `npm run build:startup`，它會重壓無關的地圖 |
 | [preview.mjs](../scripts/candy-plaza/preview.mjs) | 進入真正的遊戲，拍十個固定角度 |
 
@@ -228,6 +232,5 @@ AGENTS.md、docs/candy-scene-style.md、CANDY_KINGDOM.md 的「街道與城鎮�
 ## 還沒解決的事
 
 - 手機效能和多人連線沒有實測。
-- 晝夜切換和夜間燈光還沒做。
 - 鏡頭拉到最近時，樹和路燈偶爾會擋到角色。
 - 廣場上的 RO 角色圖還沒換成糖果王國畫風。
