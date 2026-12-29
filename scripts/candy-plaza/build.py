@@ -1,12 +1,14 @@
-"""Build the Candy Kingdom plaza (map id prontera_plaza) from scratch.
+"""Build the main city (map id prontera_plaza): the owner's Christmas plaza.
 
     python3 scripts/candy-plaza/build.py [output folder]
 
-Ground, heights, collision, models, shadows, water and minimap all come from
-this file. x points east, z south, y up; the unit is the map's own (10 = one
-ground tile). The game keeps players inside |x|,|z| <= 160 and
-|x| + |z| <= 180 and places its NPCs by itself, so the layout is drawn around
-those limits. NPCS below only checks that every NPC still stands on free ground.
+A round cookie plaza over the soda river, with the city hall in the north-west, the
+church in the north-east, the Christmas tree in the middle and five stairs down to the
+bridges. The shapes and pictures come from the owner's Blender scene (kit/extract.py and
+kit/bake.py); this file only places them and writes the map.
+
+x points east, z south, y up; the unit is the map's own (10 = one ground tile, a player is
+about 12 tall). The game places its NPCs by itself; NPCS only checks that they stand free.
 """
 import json
 import math
@@ -18,1094 +20,714 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw
 
-sys.path.insert(0, str(Path(__file__).parent))
-import textures as T  # noqa: E402
-
-GAME = T.ROOT / "ro-survivors-frontend-2026-12-02"
+ROOT = Path(__file__).resolve().parents[2]
+GAME = ROOT / "ro-survivors-frontend-2026-12-02"
+ART = ROOT / "assets-src/christmas-plaza/art"
 DEST = Path(sys.argv[1]) if len(sys.argv) > 1 else GAME / "assets/maps/prontera_plaza"
-N = 64                       # ground tiles per side
-HALF = N * 5
-FIRST, LAST = 9, 55          # tiles with their own picture; the rest is in the edge fog
-PX = 56                      # ground texture pixels per tile
-WATER = -3.6
-TERRACE = 14.0
+N, HALF = 64, 320
+FIRST, LAST, PX = 15, 49, 56     # tiles with their own ground picture, and its pixels per tile
+K = 11.0                         # map units per metre of the Blender scene
+RAD = 184.0                      # edge of the plaza
+BANK, WATER, BED = -13.86, -20.7, -40.0
+STEPS = (182.0, 214.6)           # the stairs run between these distances from the tree
+END = 292.0                      # the northern bridges end at the snow bank
+BRIDGES = dict(west=340, north_west=END, north_east=END, south_east=402, south_west=402)      # the others run off the map
+WALK = dict(west=300, north_west=286, north_east=286, south_east=336, south_west=336)         # and players get this far
+ENTRIES = dict(west=-110, north_west=-166, north_east=166, south_east=37, south_west=-37)      # degrees from south, east is positive
+HOMES = dict(hall=(-103.0, -103.0, 42), church=(105.0, -97.0, -45))
+HOUSE = 1.13                     # the houses are drawn a little larger than the rest, so they hold their own beside the tree
+ISLANDS = [(-264, -246, 150), (264, -246, 150), (-270, 186, 80), (270, 186, 80), (-76, -308, 46), (76, -308, 46)]
+BEDS = [(-97, -82), (-78, -56), (-29, -6), (6, 29), (56, 78), (82, 99), (103, 117)]
+FENCES = [(-158.2, -117.4), (-102.6, -44.4), (-29.6, 29.6), (44.4, 158.2), (173.6, 186.4)]
+BENCHES = [(-68, 152, "mint"), (68, 152, "pink"), (-21, 156, "mint"), (21, 156, "pink")]
+LAMPS = [(-99.4, 11.31, 1), (-78.5, 11.3, 0), (-50, 11.4, 0), (-25.5, 11.73, 1), (25.5, 11.73, 1), (50, 11.4, 0), (78.5, 11.4, 0), (99.5, 11.35, 1), (-116.4, 11.95, 1), (116.4, 11.95, 1)]
 NPCS = dict(vendor=(475, 584), armory=(362, 720), smith=(652, 408), jeweler=(560, 496), captain=(141, 378),
             chronicle=(-153, 384), petkeeper=(-250, 352), festival=(377, 135), xmas=(517, 150), presets=(-362, 720),
             stylist=(-475, 584), librarian=(-211, 910), tower=(-652, 408), lili=(0, 275), erdi=(280, 45),
             skilltest=(320, 440), event=(259, 257), arrival=(0, 330))
-R = np.random.default_rng(20261227)
-sin, cos, pi = math.sin, math.cos, math.pi
+sin, cos, pi, rad = math.sin, math.cos, math.pi, math.radians
+far = lambda r: (r - 12.9) * K + RAD                       # keeps the distance to the edge of the plaza
+polar = lambda r, a: (r * sin(rad(a)), r * cos(rad(a)))
+rgb = lambda h: tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+MILK, PINK, ROSE, COOKIE, CRUST, GOLD, BUTTER, MOCHA, PLUM, SNOW = (rgb(c) for c in ("#fff0d8", "#ffb5c6", "#e65782", "#e1a373", "#b97862", "#ffbc50", "#ffdc96", "#774660", "#5a3358", "#f3f6ff"))
+mix = lambda a, b, t: tuple(round(x + (y - x) * t) for x, y in zip(a, b))
 
 
-# ------------------------------------------------------------ mesh helpers ---
-TEX, IMG = {}, []
+# ------------------------------------------------------------ pictures ------
+PICS = {}                                                  # name: (sheet, picture); sheet 0 solid, 1 cards that face the player, 2 outline
 
 
-def tex(name, make=None):
-    if name not in TEX:
-        TEX[name] = len(IMG)
-        IMG.append(make())
-    return TEX[name]
+def pic(name, sheet=0, make=None):
+    if name not in PICS:
+        PICS[name] = (sheet, (make() if make else Image.open(ART / f"{name}.png")).convert("RGBA"))
+    return name
 
 
+def size(name): return PICS[name][1].size
+def flat(c): return pic("flat_%02x%02x%02x" % c, 0, lambda: Image.new("RGBA", (4, 4), (*c, 255)))
+
+
+INK = pic("ink", 2, lambda: Image.new("RGBA", (4, 4), (*PLUM, 255)))
+
+
+# ------------------------------------------------------------ models --------
 class Model:
-    def __init__(self, name):
-        self.name, self.parts = name, {}
+    def __init__(self, name): self.name, self.parts = name, {}
 
-    def tri(self, t, p, uv):
-        self.parts.setdefault(t, []).append(np.concatenate([np.asarray(p, float).reshape(-1, 3), np.asarray(uv, float).reshape(-1, 2)], 1))
+    def face(self, t, pts, uv, out):
+        """Flat shape seen from direction out; every shape turns the same way round."""
+        p = np.asarray(pts, float); uv = np.asarray(uv, float); n = np.zeros(3)
+        for i in range(1, len(p) - 1): n += np.cross(p[i] - p[0], p[i + 1] - p[0])
+        if n @ np.asarray(out, float) > 0: p, uv = p[::-1], uv[::-1]
+        for i in range(1, len(p) - 1):
+            self.parts.setdefault(t, []).append(np.concatenate([p[[0, i, i + 1]], uv[[0, i, i + 1]]], 1))
 
-    def quad(self, t, a, b, c, d, u0=0, v0=0, u1=1, v1=1):
+    def quad(self, t, a, b, c, d, out, u0=0, v0=0, u1=1, v1=1):
         """a top left, b top right, c bottom right, d bottom left."""
-        self.tri(t, [a, b, c, a, c, d], [(u0, v0), (u1, v0), (u1, v1), (u0, v0), (u1, v1), (u0, v1)])
+        self.face(t, [a, b, c, d], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], out)
 
-    def tiled(self, t, a, b, d, tw, th):
-        """Quad repeated in whole tiles, because the renderer clamps textures."""
-        a, b, d = (np.asarray(v, float) for v in (a, b, d))
-        ex, ey = b - a, d - a
-        w, h = np.linalg.norm(ex), np.linalg.norm(ey)
-        nx, ny = max(1, round(w / tw)), max(1, math.ceil(h / th - .05))
-        for i in range(nx):
-            for j in range(ny):
-                p = a + ex * i / nx + ey * j / ny
-                self.quad(t, p, p + ex / nx, p + ex / nx + ey / ny, p + ey / ny)
+    def box(self, t, x0, x1, y0, y1, z0, z1, top=None, sides="fblrt"):
+        if "f" in sides: self.quad(t, (x0, y1, z1), (x1, y1, z1), (x1, y0, z1), (x0, y0, z1), (0, 0, 1))
+        if "b" in sides: self.quad(t, (x1, y1, z0), (x0, y1, z0), (x0, y0, z0), (x1, y0, z0), (0, 0, -1))
+        if "l" in sides: self.quad(t, (x0, y1, z0), (x0, y1, z1), (x0, y0, z1), (x0, y0, z0), (-1, 0, 0))
+        if "r" in sides: self.quad(t, (x1, y1, z1), (x1, y1, z0), (x1, y0, z0), (x1, y0, z1), (1, 0, 0))
+        if "t" in sides: self.quad(t if top is None else top, (x0, y1, z0), (x1, y1, z0), (x1, y1, z1), (x0, y1, z1), (0, 1, 0))
 
-    def box(self, t, x0, x1, y0, y1, z0, z1, top=None, tw=None, th=None, sides="fblrt"):
-        top = t if top is None else top
-        f = (lambda *q: self.tiled(*q, tw, th)) if tw else (lambda k, a, b, d: self.quad(k, a, b, np.add(b, np.subtract(d, a)), d))
-        if "f" in sides: f(t, (x0, y1, z1), (x1, y1, z1), (x0, y0, z1))
-        if "b" in sides: f(t, (x1, y1, z0), (x0, y1, z0), (x1, y0, z0))
-        if "l" in sides: f(t, (x0, y1, z0), (x0, y1, z1), (x0, y0, z0))
-        if "r" in sides: f(t, (x1, y1, z1), (x1, y1, z0), (x1, y0, z1))
-        if "t" in sides: f(top, (x0, y1, z0), (x1, y1, z0), (x0, y1, z1))
-
-    def lathe(self, t, prof, cx=0, cz=0, n=12, fold=2, vs=None, a0=0, a1=2 * pi):
-        """Spin (radius, y) points; u folds back and forth so clamped tiles meet."""
-        prof = np.asarray(prof, float)
-        vs = np.linspace(0, 1, len(prof)) if vs is None else vs
-        k = lambda i: 1 - abs(1 - (i * fold * 2 / n) % 2)
+    def spin(self, t, prof, cx=0, cz=0, n=12, v=None, turn=0.0, wrap=1.0, grow=0.0):
+        """Round shape from (radius, height) points, top first. The picture goes around `wrap` times per turn."""
+        prof = np.asarray(prof, float) + (grow, 0); v = (lambda y: 0.5) if v is None else v
         for i in range(n):
-            p, q = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n
-            ua, ub = k(i), k(i + 1)
-            for j in range(len(prof) - 1):
-                (r0, y0), (r1, y1) = prof[j], prof[j + 1]
-                A, B = (cx + r0 * sin(p), y0, cz + r0 * cos(p)), (cx + r0 * sin(q), y0, cz + r0 * cos(q))
-                C, D = (cx + r1 * sin(q), y1, cz + r1 * cos(q)), (cx + r1 * sin(p), y1, cz + r1 * cos(p))
-                if r0 > 1e-6: self.tri(t, [A, B, C if r1 > 1e-6 else D], [(ua, vs[j]), (ub, vs[j]), (ub, vs[j + 1])])
-                if r1 > 1e-6: self.tri(t, [A, C, D], [(ua, vs[j]), (ub, vs[j + 1]), (ua, vs[j + 1])])
+            a, b = turn + 2 * pi * i / n, turn + 2 * pi * (i + 1) / n; g = (a + b) / 2
+            ua = (a / (2 * pi) * wrap) % 1; ub = ua + wrap / n
+            if ub > 1.0001: ua, ub = max(0, ua - 1), ub - 1
+            for (r0, y0), (r1, y1) in zip(prof, prof[1:]):
+                q = [(r0, y0, a, ua), (r0, y0, b, ub), (r1, y1, b, ub), (r1, y1, a, ua)]
+                q = [k for j, k in enumerate(q) if not (j == 1 and r0 < 1e-6) and not (j == 3 and r1 < 1e-6)]
+                s = math.hypot(r1 - r0, y1 - y0) or 1; up = (r0 - r1) * -1 / s if y0 == y1 else (r1 - r0) / s
+                out = (sin(g) * abs(y0 - y1) / s, up, cos(g) * abs(y0 - y1) / s)
+                self.face(t, [(cx + r * sin(h), y, cz + r * cos(h)) for r, y, h, _ in q], [(u, v(y)) for _, y, _, u in q], out)
 
-    def disc(self, t, r, y, cx=0, cz=0, n=16):
+    def ring(self, t, r0, r1, y, n, a0=0.0, a1=2 * pi, per=1):
+        """Flat ring; the picture spans `per` pieces and its top edge is the inner rim."""
         for i in range(n):
-            p, q = 2 * pi * i / n, 2 * pi * (i + 1) / n
-            self.tri(t, [(cx, y, cz), (cx + r * sin(p), y, cz + r * cos(p)), (cx + r * sin(q), y, cz + r * cos(q))],
-                     [(.5, .5), (.5 + .5 * sin(p), .5 + .5 * cos(p)), (.5 + .5 * sin(q), .5 + .5 * cos(q))])
+            a, b = a0 + (a1 - a0) * i / n, a0 + (a1 - a0) * (i + 1) / n; u = (i % per) / per
+            self.quad(t, (r0 * sin(a), y, r0 * cos(a)), (r0 * sin(b), y, r0 * cos(b)), (r1 * sin(b), y, r1 * cos(b)), (r1 * sin(a), y, r1 * cos(a)), (0, 1, 0), u, 0, u + 1 / per, 1)
 
-    def ball(self, t, c, r, n=10, m=6, fold=2, vfold=1, sy=1.0, sx=1.0, sz=1.0, top=0.0, low=1.0):
-        c = np.asarray(c, float)
-        tri = lambda x: 1 - abs(1 - x % 2)
-        def P(i, j):
-            a, b = 2 * pi * i / n, pi * (top + (low - top) * j / m)
-            return c + r * np.array([sin(b) * sin(a) * sx, cos(b) * sy, sin(b) * cos(a) * sz])
-        for i in range(n):
-            for j in range(m):
-                u = [tri(k * fold * 2 / n) for k in (i, i + 1)]
-                v = [tri(k * vfold / m) for k in (j, j + 1)]
-                a, b, d, e = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
-                if j or top: self.tri(t, [a, b, d], [(u[0], v[0]), (u[1], v[0]), (u[1], v[1])])
-                if j < m - 1 or low < 1: self.tri(t, [a, d, e], [(u[0], v[0]), (u[1], v[1]), (u[0], v[1])])
-
-    def tube(self, t, path, r, n=6, per=1.0):
-        """Round tube along points, one texture lump per path piece."""
-        path = [np.asarray(p, float) for p in path]
-        rings = []
-        for i, p in enumerate(path):
-            d = path[min(i + 1, len(path) - 1)] - path[max(i - 1, 0)]
-            d /= np.linalg.norm(d)
-            s = np.cross(d, (0, 0, 1) if abs(d[2]) < .8 else (0, 1, 0)); s /= np.linalg.norm(s)
-            o = np.cross(s, d)
-            rr = r[i] if np.ndim(r) else r
-            rings.append([p + rr * (cos(2 * pi * k / n) * s + sin(2 * pi * k / n) * o) for k in range(n + 1)])
-        for i in range(len(path) - 1):
-            for k in range(n):
-                self.quad(t, rings[i][k], rings[i][k + 1], rings[i + 1][k + 1], rings[i + 1][k], 1 - abs(1 - 2 * k / n), 0, 1 - abs(1 - 2 * (k + 1) / n), 1)
-
-    def card(self, t, c, w, h, a=0.0, two=False):
-        """Upright cut-out picture standing on c."""
-        for k in ((0, pi / 2) if two else (0,)):
-            s, z = cos(a + k) * w / 2, -sin(a + k) * w / 2
-            x, y, q = c
-            self.quad(t, (x - s, y + h, q - z), (x + s, y + h, q + z), (x + s, y, q + z), (x - s, y, q - z))
+    def prism(self, t, pts, z0, z1):
+        """Closed block with outline pts (x, y) between z0 and z1, for outlines."""
+        c = np.mean(pts, 0); uv = [(.5, .5)] * len(pts)
+        for z, o in ((z0, -1), (z1, 1)): self.face(t, [(x, y, z) for x, y in pts], uv, (0, 0, o))
+        for (xa, ya), (xb, yb) in zip(pts, [*pts[1:], pts[0]]):
+            self.quad(t, (xa, ya, z0), (xb, yb, z0), (xb, yb, z1), (xa, ya, z1), ((xa + xb) / 2 - c[0], (ya + yb) / 2 - c[1], 0))
 
 
-MODELS, PLACED = [], []
+MODELS, PLACED, LIGHTS = [], [], []
+CARDS = Model("cards")
 
 
-def place(m, x=0, z=0, y=None, a=0.0, s=1.0):
-    if m not in MODELS:
-        MODELS.append(m)
-    PLACED.append((m, x, ground(x, z) if y is None else y, z, a, s))
+def place(m, x=0.0, z=0.0, y=0.0, a=0.0, s=1.0):
+    if m not in MODELS: MODELS.append(m)
+    PLACED.append((m, x, y, z, a, s))
 
 
-# --------------------------------------------------------------- terrain -----
-def river_x(z):
-    return -140 - 50 * (min(abs(z), 125) / 92) ** 2
+def card(name, x, y, z, height, make=None):
+    """A picture that always faces the player and stands on (x, y, z)."""
+    t = pic(name, 1, make); w, h = size(t); w = height * w / h / 2
+    CARDS.quad(t, (x - w, y + height, z), (x + w, y + height, z), (x + w, y, z), (x - w, y, z), (0, 0, 1))
 
 
-def ground(x, z):
-    """Terrain height at one point (not on tile edges of the terrace)."""
-    if abs(x) < 60 and z < -120:
-        return TERRACE
-    if abs(x) < 25 and z < -100:
-        return TERRACE * (-100 - z) / 20
-    d = abs(x - river_x(z)) / math.hypot(1, 100 * min(abs(z), 125) / 92 ** 2)
-    k = min(1, max(0, (19 - d) / 13))
-    return -9 * k * k * (3 - 2 * k)
+# ------------------------------------------------------------ houses --------
+HOUSES = dict(hall=dict(w=5.38, d=3.48, h=3.51, r=1.70, tz=-.236, side=rgb("#b0508c")),
+              church=dict(w=4.14, d=4.20, h=3.61, r=1.877, tz=-.367, side=rgb("#d8c4cc")))
 
 
-def bridge_y(x):
-    t = (x + 140) / 23
-    return 6.5 * (1 - t * t) + .3 if abs(t) < 1 else None
-
-
-def terrain():
-    heights = np.zeros((N, N, 4), "<f4")
-    for j in range(N):
-        for i in range(N):
-            x, z = i * 10 - HALF, j * 10 - HALF
-            cx, cz = x + 5, z + 5
-            for k, (a, b) in enumerate(((0, 0), (10, 0), (0, 10), (10, 10))):
-                px, pz = x + a, z + b
-                if abs(cx) < 60 and cz < -120: h = TERRACE
-                elif abs(cx) < 20 and -120 < cz < -100: h = TERRACE * (-100 - pz) / 20
-                else: h = ground(px + (cx - px) * .001, pz + (cz - pz) * .001) if not (cz > -120 and abs(cx) < 60 and pz <= -100) else 0
-                heights[j, i, k] = -h
-    alt = np.zeros((2 * N, 2 * N, 4), "<f4")
-    for j in range(2 * N):
-        for i in range(2 * N):
-            t = heights[j // 2, i // 2]
-            for k, (a, b) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
-                u, v = (i % 2 + a) / 2, (j % 2 + b) / 2
-                alt[j, i, k] = (t[0] * (1 - u) + t[1] * u) * (1 - v) + (t[2] * (1 - u) + t[3] * u) * v
-                x, z = (i + a) * 5 - HALF, (j + b) * 5 - HALF
-                if abs((j + .5) * 5 - HALF) < 10 and -165 < (i + .5) * 5 - HALF < -115:
-                    alt[j, i, k] = -(bridge_y(x) or 0)
-    return heights, alt
-
-
-# --------------------------------------------------------------- models ------
-def stone(): return tex("stone", lambda: T.stone_wall(16, 15, 9))
-def lav(): return tex("lav", lambda: T.stone_wall(16, 5, 4, (206, 186, 236)))
-def cream(): return tex("cream", lambda: T.soft(T.CREAM))
-def woodv(): return tex("wood", lambda: T.wood())
-def woodh(): return tex("woodh", lambda: T.wood(vertical=False))
-def gold(): return tex("gold", lambda: T.soft((246, 208, 128), 24, 24, .8, 1.5))
-def plush(name, c): return tex("plush_" + name, lambda: T.soft(c, 24, 48, .8, 1.25))
-def leaf(name): return tex("leaf_" + name, lambda: T.foliage(name))
-
-
-def puff(m, name, c, r, count=12, sy=.86, low=-.35, size=1.25, shade=0.0):
-    """Blossom sprays laid over a small core: bright on top, lilac underneath."""
-    core = tex("core_" + name, lambda: T.flat(T.shade(T.BLOOM[name], .84)))
-    small = r < 7
-    c = np.asarray(c, float)
-    m.ball(core, c, r * .8, 6, 4, 1, 1, sy)
-    for i in range(count):
-        y = 1 - (1 - low) * (i + .3) / count
-        a = i * 2.39996 + r
-        q = math.sqrt(max(0, 1 - y * y))
-        d = np.array([q * sin(a), y, q * cos(a)])
-        lit = y + shade
-        tone = "hi" if lit > .5 else "mid" if lit > -.08 else "lo"
-        t = tex(f"tuft_{name}_{tone}_{int(small)}", lambda: T.tuft(name, tone, small))
-        n = d + (0, .35, 0); n /= np.linalg.norm(n)              # lean the sprays towards the sky
-        side = np.cross((0, 1, 0), n)
-        side = np.array([1.0, 0, 0]) if np.linalg.norm(side) < 1e-3 else side / np.linalg.norm(side)
-        up = np.cross(n, side)
-        p = c + d * r * (1, sy, 1)
-        h = r * size * (.52 + .07 * (i % 3))
-        m.quad(t, p - side * h + up * h, p + side * h + up * h, p + side * h - up * h, p - side * h - up * h)
-
-
-def curved_roof(m, colour, w, y0, y1, z0, z1, seed, over=6):
-    """Gable roof along z with slightly flared slopes and rolled ends."""
-    slope = [(0, y1), (w * .27, y0 + (y1 - y0) * .44), (w / 2 + over, y0 - 3)]
-    pts = []
-    for k in np.linspace(0, 1, 6):
-        a, b, c = (np.array(p) for p in slope)
-        pts.append((1 - k) ** 2 * a + 2 * k * (1 - k) * b + k * k * c)
-    length = sum(np.linalg.norm(pts[i + 1] - pts[i]) for i in range(5))
-    t = tex(f"roof_{colour}_{round(length)}_{round(z1 - z0)}", lambda: T.shingles(z1 - z0, length, colour, seed))
-    under = tex("under", lambda: T.flat((150, 112, 140)))
-    run = 0
-    for i in range(5):
-        step = np.linalg.norm(pts[i + 1] - pts[i])
-        v0, v1 = run / length, (run + step) / length
-        run += step
-        for s in (1, -1):
-            (xa, ya), (xb, yb) = pts[i], pts[i + 1]
-            m.quad(t, (s * xa, ya, z1), (s * xa, ya, z0), (s * xb, yb, z0), (s * xb, yb, z1), 0, v0, 1, v1)
-            if i > 2:
-                m.quad(under, (s * xa, ya - 1.6, z1), (s * xa, ya - 1.6, z0), (s * xb, yb - 1.4, z0), (s * xb, yb - 1.4, z1))
-    v = tex("verge_" + colour, lambda: T.verge(colour))
-    lumps = max(6, round(length / 5.2))
-    for z in (z0, z1):
-        for s in (1, -1):
-            path = []
-            for k in np.linspace(0, 1, lumps + 1):
-                a, b, c = (np.array(p) for p in slope)
-                q = (1 - k) ** 2 * a + 2 * k * (1 - k) * b + k * k * c
-                path.append((s * q[0], q[1] - .3, z))
-            m.tube(v, path, 2.7, 6)
-    m.tube(v, [(0, y1 + .4, z) for z in np.linspace(z0 - 1, z1 + 1, max(4, round((z1 - z0) / 6)))], 2.3, 6)
-    return slope
-
-
-def chimney(m, x, z, y0, y1):
-    m.box(stone(), x - 4, x + 4, y0, y1, z - 4, z + 4)
-    m.box(cream(), x - 5.4, x + 5.4, y1, y1 + 3.6, z - 5.4, z + 5.4)
-    m.lathe(tex("pot", lambda: T.soft((204, 152, 130))), [(0, y1 + 8), (2.6, y1 + 8), (3, y1 + 7), (2.5, y1 + 6.6), (2.7, y1 + 3.5)], x, z, 8)
-
-
-def star(m, c, r):
-    x, y, z = c
-    for k in range(10):
-        a, b = pi * k / 5, pi * (k + 1) / 5
-        ra, rb = (r, r * .5) if k % 2 == 0 else (r * .5, r)
-        for s in (1, -1):
-            m.tri(gold(), [(x, y, z + s * r * .3), (x + ra * sin(a), y + ra * cos(a), z), (x + rb * sin(b), y + rb * cos(b), z)], [(.5, .1), (.2, .8), (.8, .8)])
-
-
-def cottage(name, colour, seed, w=58, d=40, h=27, g=31, extra=()):
-    m = Model(name)
-    front = tex(f"front_{w}_{h}_{g}_{seed % 2}", lambda: T.facade(w, h, g, colour, "front", seed % 2 + 1))
-    back = tex(f"back_{w}_{h}_{g}", lambda: T.facade(w, h, g, colour, "back", 3))
-    side = tex(f"side_{d}_{h}", lambda: T.side_wall(d, h, 5))
-    H = h + g
-    for t, z, s in ((front, d / 2, 1), (back, -d / 2, -1)):
-        uv = lambda x, y: (.5 + s * x / w, 1 - y / H)
-        pent = [(-w / 2, 0), (w / 2, 0), (w / 2, h), (0, H), (-w / 2, h)]
-        for i in (1, 2, 3):
-            p = [pent[0], pent[i], pent[i + 1]]
-            m.tri(t, [(x, y, z) for x, y in p], [uv(x, y) for x, y in p])
-    m.quad(side, (-w / 2, h, -d / 2), (-w / 2, h, d / 2), (-w / 2, 0, d / 2), (-w / 2, 0, -d / 2))
-    m.quad(side, (w / 2, h, d / 2), (w / 2, h, -d / 2), (w / 2, 0, -d / 2), (w / 2, 0, d / 2))
-    curved_roof(m, colour, w, h + 2, H + 3, -d / 2 - 5, d / 2 + 5, seed)
-    # steps and the little tiled roof above the door
-    for r_, y_ in ((8.4, 1), (6.4, 2)):                    # two rounded cream steps
-        m.lathe(tex("tread", lambda: T.stone_wall(16, 3, 16, (246, 230, 238))), [(0, y_), (r_ - .6, y_), (r_, y_ - .5), (r_, 0)], 0, d / 2, 10, 2, a0=-pi / 2, a1=pi / 2)
-    hood = tex("hood_" + colour, lambda: T.shingles(24, 11, colour, seed + 7, 5.5, 6))
-    v = tex("verge_" + colour, lambda: T.verge(colour))
-    if "awning" not in extra:
-        arc = [(15.5 * sin(a), 17.5 + 10 * cos(a)) for a in np.linspace(-1.35, 1.35, 7)]
-        for i in range(6):
-            (xa, ya), (xb, yb) = arc[i], arc[i + 1]
-            m.quad(hood, (xa, ya + 1.5, d / 2), (xb, yb + 1.5, d / 2), (xb, yb, d / 2 + 7.5), (xa, ya, d / 2 + 7.5), i / 6, .3, (i + 1) / 6, .92)
-        m.tube(v, [(x, y, d / 2 + 7.5) for x, y in arc], 1.7, 6)
-    chimney(m, w * .25, -d * .36, h + 6, H + 5)
-    # a dormer window on each slope, so the roofs have a face from above
-    dw = tex("dormer", T.dormer)
-    ds = tex("dormerside", lambda: T.stone_wall(12, 13, 6, (244, 216, 222)))
-    dr = tex("dormerroof_" + colour, lambda: T.shingles(23, 12, tuple(min(255, c + 12) for c in T.ROOFS[colour]), seed + 11, 4.6, 5.4))
-    for s in (1, -1):
-        xf, xb, y0, y1, yr, zc = s * 28, s * 8, h + 6, h + 20, h + 27, 4
-        m.quad(dw, (xf, y1, zc + s * 7), (xf, y1, zc - s * 7), (xf, y0, zc - s * 7), (xf, y0, zc + s * 7))
-        m.tri(ds, [(xf, y1, zc + 7), (xf, y1, zc - 7), (xf, yr, zc)], [(0, .5), (1, .5), (.5, 0)])
-        for q in (1, -1):
-            m.quad(ds, (xf, y1, zc + q * 7), (xb, y1, zc + q * 7), (xb, y0, zc + q * 7), (xf, y0, zc + q * 7))
-            m.quad(dr, (xf + s * 2.5, yr + 1, zc), (xb - s * 3, yr + 1, zc), (xb - s * 3, y1 - 1.6, zc + q * 9.6), (xf + s * 2.5, y1 - 1.6, zc + q * 9.6))
-            m.tube(cream(), [(xf + s * 2.5, yr + 1 - (yr - y1 + 2.6) * k, zc + q * 9.6 * k) for k in np.linspace(0, 1, 5)], 1.35, 5)
-    if "awning" in extra:
-        t = tex("awning", lambda: T.stripes((244, 164, 214), (255, 242, 248)))
-        for x in (-w * .335, w * .335):
-            m.quad(t, (x - 9, 24.5, d / 2), (x + 9, 24.5, d / 2), (x + 10, 18.5, d / 2 + 8), (x - 10, 18.5, d / 2 + 8))
-    if "star" in extra: star(m, (0, H - 1, d / 2 + 8.5), 6)
-    if "bunny" in extra:
-        s = tex("sign", lambda: T.banner())
-        m.quad(s, (-5.5, H - 3, d / 2 + 8.6), (5.5, H - 3, d / 2 + 8.6), (5.5, H - 20, d / 2 + 8.6), (-5.5, H - 20, d / 2 + 8.6))
-    if "wisteria" in extra or "roses" in extra:
-        k = tex("hang", T.wisteria)
-        for s in (1, -1):
-            for i, z in enumerate(np.linspace(-d / 2, d / 2 + 4, 6)):
-                puff(m, "purple" if "wisteria" in extra else "pink", (s * (w / 2 + 3), h + 2 + (i % 2) * 1.6, z), 4.6 + (i % 3) * .5, 9, .86, -.3, 1.3)
-            if "wisteria" in extra:
-                for z in (-10, 8, d / 2 + 5):
-                    m.quad(k, (s * (w / 2 + 5.4), h + 1, z + 8), (s * (w / 2 + 5.4), h + 1, z - 8), (s * (w / 2 + 5.4), h - 11, z - 8), (s * (w / 2 + 5.4), h - 11, z + 8))
-                x = s * (w / 2 - 6)
-                m.quad(k, (x - 8, h + 2, d / 2 + 6.4), (x + 8, h + 2, d / 2 + 6.4), (x + 8, h - 9, d / 2 + 6.4), (x - 8, h - 9, d / 2 + 6.4))
-    return m
-
-
-def tree(colour, k=1.0, seed=0):
-    m = Model("tree_" + colour)
-    r = np.random.default_rng(seed)
-    bark = tex("bark", lambda: T.wood(8, 8, (150, 112, 128)))
-    m.tube(bark, [(0, -1, 0), (.6, 8, 0), (-.6, 17, .4), (0, 27, 0)], [4.6 * k, 3.1 * k, 2.6 * k, 2.2 * k], 7)
-    for a in (0.6, 2.7, 4.6):
-        m.tube(bark, [(0, 14, 0), (6 * sin(a), 21, 6 * cos(a)), (11 * sin(a), 28, 11 * cos(a))], [2, 1.5, 1], 5)
-    # a wide cloud of separate sprays: shaded skirt, full middle, bright crown
-    for i in range(7):
-        a = i * 2 * pi / 7 + r.uniform(-.2, .2)
-        puff(m, colour, (15 * k * sin(a), 29 + r.uniform(-1.5, 2), 15 * k * cos(a)), r.uniform(7.6, 9.4) * k, 11, .8, -.6, 1.3, -.25)
-    for i in range(5):
-        a = i * 2 * pi / 5 + .5 + r.uniform(-.2, .2)
-        puff(m, colour, (9.5 * k * sin(a), 38 + r.uniform(-1, 2.4), 9.5 * k * cos(a)), r.uniform(8, 9.4) * k, 11, .82, -.3, 1.3, .05)
-    puff(m, colour, (0, 46, 0), 9 * k, 12, .82, -.2, 1.3, .3)
-    return m
-
-
-def bush(colour, big=False):
-    m = Model("bush_" + colour)
-    if big:
-        puff(m, "hedge", (0, 2, 0), 8.6, 12, .7, .05, 1.2)
-        for x, y, z, r in ((-5, 6, 3, 4.4), (4.6, 6.6, 3.6, 4.8), (0, 8.2, -2.6, 4.8), (-6.8, 4.6, -3.2, 3.6), (6.8, 4.4, -3, 3.8)):
-            puff(m, colour, (x, y, z), r, 7, .86, 0, 1.55)
+def house(name):
+    q = HOUSES[name]; m = Model(name); w, d, h, r = (q[k] * K for k in "wdhr"); a, e = w / 2 + .355 * K, d / 2 + .33 * K; X, Z, turn = HOMES[name]
+    t = {k: pic(f"{name}_{k}") for k in ("front", "back", "side", "roof", "barge", "eave", "column", "door")}
+    W, H = (k / 6 for k in size(t["front"])); D, S = (k / 6 for k in size(t["side"])); o = .15 * K; lip = .578 * K
+    # walls, with the base course standing out a little
+    for key, z, s in (("front", d / 2, 1), ("back", -d / 2, -1)):
+        uv = lambda x, y: (.5 + s * x / W, 1 - y / H)
+        shape = [(-w / 2, 0), (w / 2, 0), (w / 2, h), (0, h + r), (-w / 2, h)]
+        m.face(t[key], [(x, y, z) for x, y in shape], [uv(x, y) for x, y in shape], (0, 0, s))
+        b = [(-w / 2 - o, lip), (w / 2 + o, lip), (w / 2 + o, 0), (-w / 2 - o, 0)]
+        m.face(t[key], [(x, y, z + s * o) for x, y in b], [uv(x, y) for x, y in b], (0, 0, s))
+        m.quad(flat(MILK), (-w / 2 - o, lip, z), (w / 2 + o, lip, z), (w / 2 + o, lip, z + s * o), (-w / 2 - o, lip, z + s * o), (0, 1, 0))
+    for s in (-1, 1):
+        u = lambda z: .5 - s * z / D
+        for x, y1, z in ((w / 2, h, d / 2), (w / 2 + o, lip, d / 2 + o)):
+            m.quad(t["side"], (s * x, y1, -z), (s * x, y1, z), (s * x, 0, z), (s * x, 0, -z), (s, 0, 0), u(-z), 1 - y1 / S, u(z), 1)
+        m.quad(flat(MILK), (s * w / 2, lip, -d / 2), (s * w / 2, lip, d / 2), (s * (w / 2 + o), lip, d / 2), (s * (w / 2 + o), lip, -d / 2), (0, 1, 0))
+        for z in (-d / 2, d / 2): m.spin(t["column"], [(.20 * K, h), (.20 * K, 0)], s * w / 2, z, 8, lambda y: 1 - y / h)
+    # doorway: an arch that stands out of the wall
+    dw, dh = (k / 6 for k in size(t["door"])); half, y0, deep = .985 * K, .35 * K, .30 * K; spring = y0 + 2.69 * K - half
+    arch = [(-half, y0)] + [(-half * cos(g), spring + half * sin(g)) for g in np.linspace(0, pi, 13)] + [(half, y0)]
+    m.face(t["door"], [(x, y, d / 2 + deep) for x, y in arch], [(.5 + x / dw, 1 - (y - y0) / dh) for x, y in arch], (0, 0, 1))
+    for (xa, ya), (xb, yb) in zip(arch, arch[1:]):
+        m.quad(flat(mix(COOKIE, PLUM, .18)), (xa, ya, d / 2), (xb, yb, d / 2), (xb, yb, d / 2 + deep), (xa, ya, d / 2 + deep), ((xa + xb) / 2, (ya + yb) / 2 - spring + 3, 0))
+    big = [(x * 1.055, y0 + (y - y0) * 1.022) for x, y in arch]; m.prism(INK, big, d / 2, d / 2 + deep)
+    for i in range(2):
+        x = (1.492 - .184 * i) * K; z1 = d / 2 + (.974 - .357 * i) * K; y1 = (.176 + .181 * i) * K; tread = pic("tread_stone", 0, lambda: plank(MILK, 200, 30))
+        m.box(flat(COOKIE), -x, x, 0, y1, d / 2, z1, tread, "flrt"); m.prism(INK, [(-x - .5, 0), (x + .5, 0), (x + .5, y1 + .4), (-x - .5, y1 + .4)], d / 2, z1 + .5)
+    # roof: two slopes, icing under the edges
+    line = lambda x: h + r * (1 - abs(x) / a); lift = .13 * K
+    for s in (-1, 1):
+        m.quad(t["roof"], (0, h + r + lift, -e * s), (0, h + r + lift, e * s), (s * a, h + lift * .8, e * s), (s * a, h + lift * .8, -e * s), (s, 1, 0), *((1, 0, 0, 1) if s > 0 else (1, 0, 0, 1)))
+        m.quad(t["eave"], (s * (a + .6), h + .27 * K, -e), (s * (a + .6), h + .27 * K, e), (s * (a + .6), h - .33 * K, e), (s * (a + .6), h - .33 * K, -e), (s, 0, 0))
+        for z, o_ in ((e + .3, 1), (-e - .3, -1)):
+            x0 = a + .1 * K; b = .31 * K; c = .10 * K
+            m.quad(t["barge"], (s * x0, line(x0) + c + b, z), (0, h + r + c + b, z), (0, h + r + c - b, z), (s * x0, line(x0) + c - b, z), (0, 0, o_))
+    under = flat(mix(q["side"], PLUM, .35))
+    for s in (-1, 1): m.quad(under, (0, h + r - 1, -e), (0, h + r - 1, e), (s * a, h - 1, e), (s * a, h - 1, -e), (-s, -1, 0))
+    for s in (-1, 1): m.prism(INK, [(0, h + r + lift + 1.0), (s * (a + 1.4), h + 1.6), (s * (a + 1.4), h - 1.4), (0, h + r - .8)], -e - .9, e + .9)
+    m.prism(INK, [(-w / 2 - 2.2, 0), (w / 2 + 2.2, 0), (w / 2 + 2.2, h), (-w / 2 - 2.2, h)], -d / 2 - 2.2, d / 2 + 2.2)
+    tz = q["tz"] * K; ca, sa = cos(rad(turn)), sin(rad(turn)); world = lambda x, z: (X + HOUSE * (x * ca + z * sa), Z + HOUSE * (z * ca - x * sa))
+    if name == "hall":
+        prof = [(0, 6.72), (.315, 6.667), (.744, 6.432), (1.058, 6.085), (1.232, 5.678), (1.23, 5.50), (1.18, 5.49), (1.12, 5.40), (1.10, 5.28), (1.06, 5.27), (1.06, 4.55)]
+        prof = [(x * K, y * K) for x, y in prof]; m.spin(pic("hall_dome"), prof, 0, tz, 18, lambda y: (6.72 * K - y) / (2.17 * K)); m.spin(INK, [(0, prof[0][1] + .6), *prof[1:]], 0, tz, 18, grow=.6)
+        card("hall_flag", *(lambda p: (p[0], 6.58 * K * HOUSE, p[1]))(world(.9, tz)), 1.12 * K * HOUSE)
     else:
-        puff(m, "hedge", (0, 1, 0), 4.8, 8, .7, .05, 1.3)
-        puff(m, colour, (0, 4.6, 0), 4.6, 9, .86, -.15, 1.45)
+        b, y0, y1 = .77 * K, 3.9 * K, 5.70 * K; k = pic("church_belfry"); f = .80 * K / (size(k)[0] / 6)
+        for i in range(4):
+            c, s = cos(i * pi / 2), sin(i * pi / 2); P = lambda x, y, z: (x * c + z * s, y, -x * s + z * c + tz)
+            m.quad(k, P(-b, y1, b), P(b, y1, b), P(b, y0, b), P(-b, y0, b), (s, 0, c), .5 - f, 0, .5 + f, 1)
+        m.prism(INK, [(-b - .6, y0), (b + .6, y0), (b + .6, y1), (-b - .6, y1)], tz - b - .6, tz + b + .6)
+        prof = [(0, 7.12 * K), (.666 * K, 6.49 * K), (1.30 * K, 5.69 * K), (.7 * K, 5.66 * K)]; m.spin(pic("church_cap"), prof, 0, tz, 8, lambda y: min(1, (7.21 * K - y) / (1.55 * K)), pi / 8)
+        m.spin(INK, [(0, 7.2 * K), (1.30 * K, 5.69 * K + .5), (1.30 * K, 5.66 * K - .4)], 0, tz, 8, turn=pi / 8, grow=.7)
+        card("church_cross", *(lambda p: (p[0], 7.0 * K * HOUSE, p[1]))(world(0, tz)), 1.05 * K * HOUSE)
+    # warm light at the door, flowers beside the steps
+    x, z = world(0, d / 2 + 12); LIGHTS.append((x, z, 58, .62, 24, 0))
+    for s, k, high in ((-1, "pot_flowers", 11), (1, "bush_pink", 10)):
+        x, z = world(s * 1.95 * K, d / 2 + .62 * K); card(k, x, 0, z, high)
+    place(m, X, Z, 0, rad(turn), HOUSE)
     return m
 
 
-def cypress():
-    m = Model("cypress")
-    for y, r in ((5, 6.6), (11, 5.8), (17, 4.8), (22, 3.5), (26, 2.2)):
-        puff(m, "hedge", (0, y, 0), r, 8, .9, -.3, 1.25)
-    for i in range(9):
-        y = 4 + i * 2.3; a = i * 2.4; r = 6.6 - y * .17
-        puff(m, "pink", (r * sin(a), y, r * cos(a)), 1.1, 5, .9, -.2, 1.7)
-    return m
+# ------------------------------------------------------------ small pictures drawn here
+def plank(c, w, h, edge=.30):
+    im = Image.new("RGBA", (w, h), (*c, 255)); d = ImageDraw.Draw(im)
+    d.rectangle([0, 0, w, 2], fill=(*mix(c, (255, 255, 255), .5), 255)); d.rectangle([0, h - 3, w, h], fill=(*mix(c, PLUM, edge), 255)); return im
 
 
-def lamp():
-    """Slim rose-wood lamp: curved arm, bunny banner and a posy at the foot."""
-    m = Model("lamp")
-    w = tex("lampwood", lambda: T.wood(8, 8, (206, 158, 150)))
-    g = gold()
-    m.lathe(cream(), [(0, 3), (3.4, 3), (4.2, 2), (4.4, 0)], n=10)
-    m.lathe(w, [(.95, 37), (1.05, 14), (1.9, 12.6), (1.9, 11.4), (1.3, 10.4), (2, 5), (2.8, 3)], n=8, fold=2)
-    for y in (13.2, 30): m.lathe(g, [(1.2, y + .9), (1.9, y), (1.2, y - .9)], n=8, fold=1)
-    m.tube(w, [(0, 36, 0), (.2, 40, 0), (2, 43.4, 0), (5, 44.4, 0), (7.8, 43, 0), (8.6, 40.6, 0)], [.95, .9, .85, .8, .75, .6], 6)
-    m.tube(w, [(.6, 34, 0), (3.6, 35.4, 0), (5, 38, 0), (3.6, 39.6, 0), (2.7, 38.4, 0)], .5, 5)
-    glass = tex("lampglass", lambda: T.soft((232, 238, 254), 24, 24, .96, 1.5))
-    x = 8.6
-    m.ball(g, (x, 41.4, 0), .8, 6, 4, 1)
-    m.lathe(w, [(0, 41), (1, 40.2), (3.7, 37.6), (3.7, 36.9), (2.9, 36.9)], x, 0, 8, 2)
-    m.lathe(glass, [(2.8, 36.9), (2.1, 32)], x, 0, 8, 2)
-    m.lathe(w, [(2.4, 32.1), (2.3, 31.3), (0, 29.8)], x, 0, 8, 2)
-    m.tube(w, [(-7.6, 29, 0), (1, 29, 0)], .55, 5); m.ball(g, (-7.9, 29, 0), .9, 6, 4, 1)
-    b = tex("sign", T.banner)
-    m.quad(b, (-7.4, 29.2, .1), (-1, 29.2, .1), (-1, 18.8, .1), (-7.4, 18.8, .1))
-    t = tex("bow", T.bow)
-    for z in (1.6, -1.6): m.quad(t, (-2.3, 15.6, z), (2.3, 15.6, z), (2.3, 8.4, z), (-2.3, 8.4, z))
-    for i in range(6): puff(m, ("pink", "purple", "blue")[i % 3], (3 * sin(i * pi / 3), 3.4, 3 * cos(i * pi / 3)), 1.7, 6, .85, .1, 1.6)
-    return m
-
-
-def fence(bows=True):
-    """One 12-unit bay: a post with a round cap and two rails to the east."""
-    m = Model("fence")
-    c = cream()
-    m.box(c, -1.6, 1.6, 0, 8.4, -1.6, 1.6, sides="fblr")
-    m.ball(c, (0, 9.8, 0), 2.5, 7, 4, 1, 1, .85)
-    for y in (2.6, 6):
-        m.box(c, 1.6, 10.4, y, y + 1.9, -.6, .6, sides="fbt")
-    m.box(c, 5.1, 6.9, .5, 8.6, -.75, .75, sides="fblrt")
-    if bows:
-        t = tex("bow", T.bow)
-        for z in (1.75, -1.75):
-            m.quad(t, (-2.4, 8.8, z), (2.4, 8.8, z), (2.4, 1, z), (-2.4, 1, z))
-    return m
-
-
-def post():
-    m = Model("post")
-    m.box(cream(), -1.6, 1.6, 0, 8.4, -1.6, 1.6, sides="fblr")
-    m.ball(cream(), (0, 9.8, 0), 2.5, 7, 4, 1, 1, .85)
-    return m
-
-
-def fountain():
-    m = Model("fountain")
-    s, w, c = lav(), tex("pool", T.water_top), cream()
-    fall = tex("fall", T.water_fall)
-    for i in range(16):
-        a, b = 2 * pi * i / 16, 2 * pi * (i + 1) / 16
-        P = lambda r, y, t: (r * sin(t), y, r * cos(t))
-        m.quad(tex("lace", T.lace), P(28.2, 6.8, a), P(28.2, 6.8, b), P(28.8, 0, b), P(28.8, 0, a))
-        m.quad(c, P(24.6, 7.6, a), P(24.6, 7.6, b), P(29, 7.6, b), P(29, 7.6, a), 0, 0, 1, .5)
-        m.quad(c, P(29, 7.6, a), P(29, 7.6, b), P(29, 5.8, b), P(29, 5.8, a), 0, .5, 1, 1)
-        m.quad(c, P(24.6, 7.6, a), P(24.6, 7.6, b), P(24.6, 4, b), P(24.6, 4, a), 0, .4, 1, 1)
-        if i % 2 == 0:
-            m.ball(c, P(26.8, 9, a), 1.9, 8, 5, 1, 1, .85)
-        else:
-            puff(m, ("pink", "purple")[i // 2 % 2], P(26.8, 7.9, a), 1.9, 7, .8, .05, 1.5)
-    m.disc(w, 24.8, 5.2, n=20)
-    fm = tex("foam", T.foam)
-    for r_, y_ in ((18.4, 5.5), (11.2, 20.9)):                # froth where the water lands
-        m.lathe(fm, [(r_ - 1.6, y_ + .1), (r_ + 1.4, y_ + .1)], n=20, fold=5)
-    m.lathe(c, [(3.4, 21), (3, 14), (5.5, 7), (7.4, 4)], n=12)
-    m.lathe(c, [(14.6, 21.4), (15, 20.2), (12.4, 17.6), (5, 15.4), (3.4, 14.8)], n=16)
-    m.disc(w, 14.2, 20.6, n=16)
-    m.lathe(fall, [(14.9, 20.6), (16.4, 17), (17.3, 11), (17.6, 5)], n=16, fold=4)
-    m.lathe(c, [(2.6, 33), (2.4, 28), (4, 23), (5, 20)], n=10)
-    m.lathe(c, [(8.6, 33.4), (9, 32.4), (7, 30.4), (2.6, 28.8)], n=14)
-    m.disc(w, 8.3, 32.7, n=14)
-    m.lathe(fall, [(8.9, 32.6), (10, 29.6), (10.5, 25), (10.6, 20.8)], n=14, fold=3)
-    # plush bunny with a crown, sitting on the top tier
-    p, q = plush("pink", (248, 182, 196)), plush("cream", (253, 236, 228))
-    ink = tex("ink", lambda: T.flat((120, 62, 88)))
-    y = 33
-    m.lathe(c, [(0, y + 2), (5.4, y + 2), (6, y), (6, y - 1)], n=12)
-    m.ball(p, (0, y + 7.5, 0), 6, 12, 8, 1, 1, 1.02)
-    m.ball(q, (0, y + 7, 2.2), 4.4, 10, 6, 1, 1, 1.02)
-    m.ball(p, (0, y + 17.5, .6), 6.6, 14, 9, 1, 1, .88, 1.1)
-    m.ball(q, (0, y + 15.8, 5.4), 2.7, 9, 6, 1, 1, .75, 1.3)
-    m.ball(q, (0, y + 8, -5.8), 2.6, 8, 5, 1)
-    heart = plush("heart", (236, 120, 158))
-    m.ball(heart, (-.8, y + 9.4, 5.9), 1.25, 7, 5, 1); m.ball(heart, (.8, y + 9.4, 5.9), 1.25, 7, 5, 1)
-    m.lathe(heart, [(1.75, y + 9), (0, y + 6.8)], 0, 5.9, 8)
-    for s_ in (1, -1):
-        m.ball(p, (s_ * 3.4, y + 27, -.4), 2.3, 9, 8, 1, 1, 2.4, 1, .8)
-        m.ball(q, (s_ * 3.4, y + 27, .9), 1.5, 7, 6, 1, 1, 2.5, 1, .6)
-        m.ball(p, (s_ * 5, y + 8.5, 3), 2.1, 8, 6, 1, 1, 1.2)
-        m.ball(q, (s_ * 3.6, y + 3.2, 4.4), 2.5, 8, 6, 1, 1, .8, 1, 1.3)
-        m.box(ink, s_ * 2.7 - 1, s_ * 2.7 + 1, y + 18, y + 18.6, 6.6, 6.9, sides="fblrt")
-        m.ball(heart, (s_ * 4.8, y + 15.9, 5), 1, 6, 4, 1, 1, .7)
-    m.ball(heart, (0, y + 16.9, 7.9), .6, 6, 4, 1)
-    m.lathe(gold(), [(3.3, y + 24.6), (3, y + 22.4)], n=10)
-    for i in range(5):
-        a = 2 * pi * i / 5
-        b = a + pi / 5
-        P = lambda t, h: (3.3 * sin(t), h, 3.3 * cos(t))
-        m.tri(gold(), [P(a - pi / 5, y + 24.4), P(b, y + 24.4), P(a, y + 27.6)], [(0, 1), (1, 1), (.5, 0)])
-        m.ball(heart, P(a, y + 27.8), .6, 6, 4, 1)
-    return m
-
-
-def bench():
-    m = Model("bench")
-    w = woodh()
-    m.box(w, -8, 8, 3.8, 4.8, -2.4, 2.6)
-    for y in (6, 8.6): m.box(w, -8, 8, y, y + 1.8, -3, -2.2)
-    for x in (-6.6, 6.6): m.box(woodv(), x - .7, x + .7, 0, 10.6, -3.2, -2); m.box(woodv(), x - .7, x + .7, 0, 4, 1.2, 2.4)
-    return m
-
-
-def tea_table():
-    m = Model("tea")
-    g = tex("gingham", T.gingham)
-    m.disc(g, 6.4, 8, n=14)
-    m.lathe(tex("cloth", lambda: T.stripes((206, 182, 246), (248, 240, 252), 8, 96, 40)), [(6.4, 8), (7.0, 3.8)], n=14, fold=3)
-    m.lathe(woodv(), [(1, 5), (1, 1.2), (3.5, 0)], n=8)
-    m.lathe(woodv(), [(.55, 31), (.55, 8)], n=6)
-    u = tex("umbrella", lambda: T.stripes((190, 160, 244), (252, 244, 252), 2, 48, 64))
-    for i in range(12):
-        a, b = 2 * pi * i / 12, 2 * pi * (i + 1) / 12
-        u0, u1 = ((0, .48) if i % 2 else (.52, 1))
-        prev = (0, 31)
-        for k, (r, y) in enumerate(((6.8, 28.6), (11.5, 24.4), (12.4, 22.0))):
-            v0, v1 = (0, .4, .8, 1)[k:k + 2]
-            P = lambda r_, y_, t: (r_ * sin(t), y_, r_ * cos(t))
-            m.quad(u, P(prev[0], prev[1], a), P(prev[0], prev[1], b), P(r, y, b), P(r, y, a), u0, v0, u1, v1)
-            prev = (r, y)
-    m.ball(plush("lilac", (196, 166, 244)), (0, 31.6, 0), 1.4, 8, 5, 1)
-    c, pk = cream(), plush("heart", (236, 120, 158))
-    m.ball(c, (-2.0, 9.8, .8), 1.7, 8, 5, 1); m.ball(gold(), (-2.0, 11.7, .8), .55, 6, 4, 1)
-    m.lathe(c, [(0, 9.4), (2.1, 9.4), (2.3, 8.8), (.9, 8)], 2.4, 1.6, 8)
-    for x, z in ((1.8, 1.3), (3.2, 2.1)): m.ball(plush("pink", (248, 182, 196)), (x, 10.2, z), .95, 6, 4, 1); m.ball(pk, (x, 11.2, z), .45, 5, 4, 1)
-    chair = tex("wicker", lambda: T.wood(8, 8, (232, 192, 156)))
-    # 3 chairs kept strictly inside radius 14 (center at r=10.0, outer radius 3.4 -> max 13.4)
-    for a in (pi / 2, -pi / 2, pi):
-        x, z = 10.0 * sin(a), 10.0 * cos(a)
-        m.lathe(chair, [(0, 4.4), (3.1, 4.4), (3.3, 3.4), (2.7, 0)], x, z, 10)
-        m.ball(g, (x, 4.8, z), 2.8, 8, 4, 2, 1, .4)
-        m.lathe(chair, [(3.3, 10.2), (3.5, 6.6), (3.2, 3)], x, z, 8, 2, a0=a - 1.3, a1=a + 1.3)
-    return m
-
-
-def rose_arch(w=19, h=29):
-    m = Model("rose_arch")
-    for z in (-2.5, 2.5):
-        m.tube(woodv(), [(-w, 0, z), (-w, h * .55, z)] + [(-w * cos(a), h * .55 + h * .4 * sin(a), z) for a in np.linspace(.3, pi - .3, 7)] + [(w, h * .55, z), (w, 0, z)], .9, 5)
-    pts = [(-w, y) for y in (3, 8, 13)] + [(-w * cos(a), h * .55 + h * .4 * sin(a)) for a in np.linspace(.15, pi - .15, 9)] + [(w, y) for y in (13, 8, 3)]
-    for i, (x, y) in enumerate(pts):
-        puff(m, "hedge", (x, y, 0), 3.8, 8, 1, -.9, 1.3)
-        for k in (-1, 1):
-            puff(m, "pink", (x + (i % 3 - 1) * 1.4, y + 1, k * 3), 2.2, 6, .9, -.4, 1.6)
-    return m
-
-
-def tree_island(r=15):
-    """Low circular stone curb (radius 15) with hydrangea ring around a central sakura tree."""
-    m = Model("tree_island")
-    m.lathe(cream(), [(r - 2.0, 2.2), (r - 1.8, 3.8), (r - .2, 3.8), (r, 0)], n=18)
-    m.lathe(leaf("hedge"), [(0, 4.4), (r - 1.8, 2.8)], n=18)
-    for i in range(10):
-        t = 2 * pi * i / 10
-        puff(m, ("pink", "purple", "blue")[i % 3], ((r - 5.2) * sin(t), 4.6, (r - 5.2) * cos(t)), 2.7, 6, .85, .1, 1.5)
-    return m
-
-
-def bridge():
-    m = Model("bridge")
-    s, c = lav(), cream()
-    xs = np.linspace(-23, 23, 13)
-    Y = [6.5 * (1 - (x / 23) ** 2) + .3 for x in xs]
-    deck = tex("deck", lambda: T.stone_wall(8, 20, 12, (196, 176, 230)))
-    for i in range(12):
-        a, b, ya, yb = xs[i], xs[i + 1], Y[i], Y[i + 1]
-        m.quad(deck, (a, ya, -10), (b, yb, -10), (b, yb, 10), (a, ya, 10))
-        for z in (-10, 10):
-            under = lambda x: max(-8, 3.6 - 14 * (x / 19) ** 2) if abs(x) < 19 else -8
-            q = lambda x, y: (abs(((x + 23) / 16) % 2 - 1), (10 - y) / 18)
-            za = z + (1.2 if z > 0 else -1.2)
-            p = [(a, ya + 5), (b, yb + 5), (b, under(b)), (a, under(a))]
-            m.tri(s, [(*p[k], za) for k in (0, 1, 2, 0, 2, 3)], [q(*p[k]) for k in (0, 1, 2, 0, 2, 3)])
-            zb = z - (1.2 if z > 0 else -1.2)
-            m.quad(s, (a, ya + 5, zb), (b, yb + 5, zb), (b, yb, zb), (a, ya, zb), 0, 0, 1, .4)
-            m.quad(c, (a, ya + 5, za), (b, yb + 5, za), (b, yb + 5, zb), (a, ya + 5, zb))
-    for x in (-23, 23):
-        for z in (-10, 10):
-            m.box(c, x - 2.2, x + 2.2, 0, 9, z - 2.2, z + 2.2); m.ball(c, (x, 11, z), 2.8, 9, 6, 1, 1, .85)
-    return m
-
-
-def tower(m, x, z, r, h, colour, cone, windows=True, n=14):
-    s = tex(f"tower_{round(r)}", lambda: T.stone_wall(16, 15, 21))
-    for y in np.arange(0, h, 15):
-        y1 = min(h, y + 15)
-        m.lathe(s, [(r, y1), (r, y)], x, z, n, max(2, round(r / 4)), [1 - (y1 - y) / 15, 1])
-    m.lathe(cream(), [(r + 1, h + 2.6), (r + 2.4, h + 1.4), (r + 1.6, h - 1.4), (r, h - 3)], x, z, n)
-    L = math.hypot(r + 4, cone)
-    t = tex(f"cone_{colour}_{round(r)}", lambda: T.shingles(max(14, r * 1.5), L, colour, 31, 5.6, 7))
-    prof = [(0, h + cone), ((r + 4) * .3, h + cone * .6), ((r + 4) * .66, h + cone * .24), (r + 4, h)]
-    m.lathe(t, prof, x, z, n + 2, 4, [0, .42, .76, 1])
-    m.lathe(gold(), [(0, h + cone + 5), (.7, h + cone + 3), (.7, h + cone - 1)], x, z, 6)
-    m.ball(gold(), (x, h + cone + 1.5, z), 1.7, 8, 5, 1)
-    if windows:
-        w = tex("towerwin", T.tower_window)
-        for y in np.arange(18, h - 12, 24):
-            zz = z + r * cos(pi / n) + .5
-            m.quad(w, (x - 4, y + 12, zz), (x + 4, y + 12, zz), (x + 4, y, zz), (x - 4, y, zz))
-
-
-def castle():
-    m = Model("castle")
-    s = stone()
-    m.box(s, -46, 46, 0, 40, -30, 0, tw=16, th=15, sides="fblrt")
-    for x in np.arange(-42, 43, 12):
-        m.box(cream(), x - 3.6, x + 3.6, 40, 45, -3.5, 1.2)
-    g = tex("gate", T.castle_gate)
-    m.box(s, -18, 18, 0, 44, 0, 5, tw=16, th=15, sides="flr")
-    m.quad(g, (-13, 34, 5.4), (13, 34, 5.4), (13, 0, 5.4), (-13, 0, 5.4))
-    curved = Model("x")
-    curved_roof(curved, "pink", 38, 44, 62, -6, 8, 41, 3)
-    for t, p in curved.parts.items(): m.parts.setdefault(t, []).extend(p)
-    m.tri(s, [(-18, 44, 5), (18, 44, 5), (0, 61, 5)], [(0, 1), (1, 1), (.5, 0)])
-    star(m, (0, 52, 6.4), 5)
-    b = tex("sign", T.banner)
-    for x in (-27, 27): m.quad(b, (x - 5, 34, .6), (x + 5, 34, .6), (x + 5, 18, .6), (x - 5, 18, .6))
-    tower(m, -46, 0, 11, 58, "purple", 36)
-    tower(m, 46, 0, 11, 58, "purple", 36)
-    tower(m, -24, -34, 9, 78, "pink", 32)
-    tower(m, 24, -34, 9, 78, "pink", 32)
-    tower(m, 0, -44, 13, 96, "purple", 46)
-    return m
-
-
-def terrace():
-    m = Model("terrace")
-    s, c = stone(), cream()
-    h = TERRACE
-    cap = tex("cap", lambda: T.stone_wall(12, 2, 14))
-    for x0, x1 in ((-60, -20), (20, 60)):
-        m.tiled(s, (x0, h, -119.9), (x1, h, -119.9), (x0, 0, -119.9), 16, 15)
-        m.box(cap, x0, x1, h, h + 2, -122, -119, tw=12, th=2)
-        for x in np.arange(x0 + 2, x1, 6.0):
-            m.lathe(c, [(.9, h + 7), (1.5, h + 5), (.8, h + 3.6), (1.2, h + 2)], x, -120.5, 6, 1)
-        m.box(cap, x0, x1, h + 7, h + 9, -122, -119, tw=12, th=2)
-        for x in (x0, x1):
-            m.box(c, x - 2.6, x + 2.6, 0, h + 11, -123, -117.6); m.ball(c, (x, h + 13.4, -120.3), 3.2, 10, 6, 1, 1, .85)
-    for sgn in (1, -1):
-        x = 60 * sgn
-        m.tiled(s, (x, h, -120), (x, h, -260), (x, 0, -120), 16, 15)
-        m.box(cap, x - 1.5, x + 1.5, h, h + 7, -260, -122, tw=12, th=7)
-    step = tex("step", lambda: T.stone_wall(16, 2, 15, (228, 208, 234)))
-    tread = tex("tread", lambda: T.stone_wall(16, 3, 16, (246, 230, 238)))
-    n = 8
-    for i in range(n):
-        z, y = -100 - i * 20 / n, h * (i + 1) / n
-        m.tiled(step, (-20, y, z), (20, y, z), (-20, y - h / n - .2, z), 16, 3)
-        m.tiled(tread, (-20, y, z - 20 / n), (20, y, z - 20 / n), (-20, y, z), 16, 4)
-        rug, rise = tex("rug", lambda: T.carpet(False)), tex("rugrise", lambda: T.carpet(True))
-        m.quad(rug, (-9, y + .15, z - 20 / n), (9, y + .15, z - 20 / n), (9, y + .15, z + .2), (-9, y + .15, z + .2))
-        m.quad(rise, (-9, y + .15, z + .2), (9, y + .15, z + .2), (9, y - h / n, z + .2), (-9, y - h / n, z + .2))
-    for x in (-21.5, 21.5):
-        a, b = x - 1.8, x + 1.8
-        for q in (a, b): m.quad(s, (q, 6, -98), (q, h + 6, -120), (q, 0, -120), (q, 0, -98))
-        m.quad(c, (a, 6, -98), (b, 6, -98), (b, h + 6, -120), (a, h + 6, -120))
-        m.box(c, x - 2.8, x + 2.8, 0, 8.5, -100, -94.6); m.ball(c, (x, 11, -97.3), 3.2, 10, 6, 1, 1, .85)
-    return m
-
-
-def flower_bed(a0, a1, r0=40, r1=56):
-    m = Model("bed")
-    n = 9
-    P = lambda r, y, t: (r * sin(t), y, r * cos(t))
-    soil = leaf("hedge")
-    A = np.linspace(a0, a1, n + 1)
-    for i in range(n):
-        for r in (r0, r1): m.quad(lav(), P(r, 3, A[i]), P(r, 3, A[i + 1]), P(r, 0, A[i + 1]), P(r, 0, A[i]), 0, 0, .8, .6)
-        for k in range(2):
-            ra, rb = r0 + (r1 - r0) * k / 2, r0 + (r1 - r0) * (k + 1) / 2
-            m.quad(soil, P(ra, 2.4, A[i]), P(ra, 2.4, A[i + 1]), P(rb, 2.4, A[i + 1]), P(rb, 2.4, A[i]))
-    for t in (a0, a1): m.quad(lav(), P(r0, 3, t), P(r1, 3, t), P(r1, 0, t), P(r0, 0, t))
-    for i, t in enumerate(np.linspace(a0 + .06, a1 - .06, 11)):
-        for k, r in enumerate((r0 + 4, r1 - 4)):
-            puff(m, ("pink", "purple", "blue")[(i + k) % 3], P(r, 4.2, t), 3.3 + .5 * ((i + k) % 2), 7, .85, .1, 1.5)
-    return m
-
-
-def stepping():
-    m = Model("cookie")
-    m.disc(tex("cookie", T.cookie), 3.5, .7, n=14)
-    m.lathe(tex("cookieside", lambda: T.soft((206, 156, 132), 16, 8, .8, 1.1)), [(3.5, .7), (3.5, 0)], n=14)
-    return m
-
-
-# --------------------------------------------------------------- layout ------
-DOOR_PATHS = [
-    ((78, -114), (66, -102)),     # NE pink shop -> plaza paving
-    ((126, -65), (110, -55)),     # ENE blue tea house -> plaza paving
-    ((-78, -114), (-66, -102)),   # NW purple house -> plaza paving
-    ((-199, -45), (-188, -12)),   # W-N green house -> west road
-    ((132, 71), (114, 57)),       # ESE lilac shop -> plaza paving
-    ((84, 130), (68, 110)),       # SE pink shop -> plaza paving
-    ((-84, 130), (-68, 110)),     # SW blue house -> plaza paving
-    ((-205, 41), (-188, 12)),     # W-S purple house -> west road
-]
-
-
-def _seg_dist(px, pz, x0, z0, x1, z1):
-    dx, dz = x1 - x0, z1 - z0
-    L2 = dx * dx + dz * dz
-    t = np.clip(((px - x0) * dx + (pz - z0) * dz) / L2, 0.0, 1.0)
-    return np.hypot(px - (x0 + t * dx), pz - (z0 + t * dz))
-
-
-def layout():
-    blocks = []                                   # ("disc", x, z, r) or ("box", x, z, w, d, angle)
-    solid = lambda x, z, r: blocks.append(("disc", x, z, r))
-    # Central fountain (ring road 31..57 kept completely clear; north arc flower beds removed)
-    place(fountain()); solid(0, 0, 31)
-    # Castle forecourt terrace & castle
-    place(terrace(), y=0)
-    place(castle(), 0, -190, TERRACE)
-    blocks.append(("box", 0, -205, 130, 46, 0))
-    blocks += [("box", x, -120, 40, 7, 0) for x in (-40, 40)] + [("box", x, -108, 5, 28, 0) for x in (-21.5, 21.5)]
-    for i, x in enumerate((-37, -31, -25, 25, 31, 37)):
-        place(bush(("pink", "purple", "blue")[i % 3]), x, -185.5, TERRACE, s=1.1)
-    # West river arch bridge
-    place(bridge(), -140, 0, 0)
-    # 8 cottages (positions and orientations preserved)
-    homes = [("pink", 2, 98, -134, -45, ("awning",)), ("blue", 3, 150, -80, -58, ("star",)),
-             ("purple", 4, -98, -134, 45, ("wisteria",)), ("green", 5, -226, -52, 76, ("roses",)),
-             ("lilac", 6, 154, 88, -128, ("bunny",)), ("pink", 7, 101, 152, -142, ("roses",)),
-             ("blue", 8, -101, 152, 142, ("star",)), ("purple", 9, -232, 48, 104, ("wisteria",))]
-    for i, (c, seed, x, z, a, extra) in enumerate(homes):
-        place(cottage(f"cottage_{i}", c, seed, extra=extra), x, z, a=math.radians(a))
-        blocks.append(("box", x, z, 62, 46, math.radians(a)))
-    # 2 symmetric tree islands at (±64, -64), radius 15: low stone ring + central sakura + hydrangeas
-    trees = {c: tree(c, seed=i) for i, c in enumerate(("sakura", "purple", "pink"))}
-    island = tree_island(15)
-    for x, z, a in ((-64, -64, .6), (64, -64, 3.8)):
-        place(island, x, z)
-        place(trees["sakura"], x, z, a=a, s=1.05)
-        solid(x, z, 15)
-    # Outer trees only behind houses and around the map perimeter (inner plaza trees removed)
-    for c, x, z, s in (("sakura", 78, -172, 1.25), ("sakura", -78, -172, 1.3),
-                       ("purple", 150, -136, 1.3), ("sakura", -150, -136, 1.3),
-                       ("sakura", 206, -46, 1.3), ("purple", 202, 44, 1.2),
-                       ("sakura", -262, 0, 1.15), ("sakura", 58, 194, 1.1), ("purple", -58, 194, 1.1),
-                       ("sakura", 162, 144, 1.3), ("sakura", -154, 142, 1.25), ("pink", 208, -102, 1.3),
-                       ("sakura", -222, -106, 1.35), ("pink", -226, 102, 1.3),
-                       ("sakura", 118, -190, 1.3), ("pink", -122, -190, 1.35),
-                       ("purple", 90, -214, 1.4), ("sakura", -92, -216, 1.3), ("sakura", 214, 96, 1.3)):
-        place(trees[c], x, z, a=R.uniform(0, 6), s=s)
-        if abs(x) + abs(z) < 190: solid(x, z, 6)
-    # 10 paired lamps, arms always facing the road
-    l = lamp()
-    lamps = [
-        (-19, -82, 0.0), (19, -82, pi),                # North pair (facing N-S avenue)
-        (-100, -17, -pi / 2), (-100, 17, pi / 2),      # West pair (facing E-W avenue)
-        (100, -17, -pi / 2), (100, 17, pi / 2),        # East pair (facing E-W avenue)
-        (-24, 92, 0.0), (24, 92, pi),                  # South inner pair (facing N-S avenue)
-        (-19, 156, 0.0), (19, 156, pi),                # South outer pair (facing N-S avenue)
-    ]
-    for x, z, a in lamps:
-        place(l, x, z, a=a, s=.7); solid(x, z, 4)
-    # 5 benches: 2 behind tree islands facing fountain, 1 facing west river, 2 in castle forecourt facing center
-    b = bench()
-    benches = [
-        (-48, -48, pi / 4),
-        (48, -48, -pi / 4),
-        (-108, -34, -pi / 2),
-        (-48, -150, pi / 2),
-        (48, -150, -pi / 2),
-    ]
-    for x, z, a in benches:
-        place(b, x, z, a=a)
-        blocks.append(("box", x, z, 16.5, 6.5, a))
-    # 2 cypresses in the castle forecourt
-    cy = cypress()
-    for x, z in ((-44, -134), (44, -134)):
-        place(cy, x, z, s=1.02); solid(x, z, 7)
-    # 1 outdoor tea set for the blue tea house, strictly within radius 14 and clear of E-W avenue
-    place(tea_table(), 128, -33, a=math.radians(-20))
-    solid(128, -33, 14)
-    # 3 rose arches spanning the south, east and west avenues (pillars outside road surface)
-    arch_ = rose_arch(19, 29)
-    place(arch_, 0, 176, a=0.0); solid(-19, 176, 5); solid(19, 176, 5)
-    place(arch_, 178, 0, a=pi / 2); solid(178, -19, 5); solid(178, 19, 5)
-    place(arch_, -170, 0, a=pi / 2); solid(-170, -19, 5); solid(-170, 19, 5)
-    # Yard fences enclosing house gardens only, with wide openings at every door path
-    f, e = fence(), post()
-    bushes = {c: bush(c) for c in ("pink", "purple", "blue")}
-    big = {c: bush(c, True) for c in ("pink", "purple", "blue")}
-    def run(x0, z0, x1, z1, gaps=()):
-        L = math.hypot(x1 - x0, z1 - z0); n = max(1, round(L / 12)); a = math.atan2(-(z1 - z0), x1 - x0)
-        for i in range(n):
-            t = (i + .5) / n
-            if any(abs(t * L - g) < w for g, w in gaps): continue
-            x, z = x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n
-            place(f, x, z, a=a, s=L / n / 12); solid(x + (x1 - x0) / n / 2, z + (z1 - z0) / n / 2, 6)
-            nx, nz = x0 + (x1 - x0) * t, z0 + (z1 - z0) * t
-            place(e, x + (x1 - x0) / n, z + (z1 - z0) / n)
-            r = math.hypot(nx, nz)
-            c = ("pink", "purple", "blue")[i % 3]
-            # Hydrangeas neatly lined along the inside (yard side) of each fence bay
-            place(big[c] if i % 2 else bushes[c], nx + nx / r * 8.5, nz + nz / r * 8.5, a=R.uniform(0, 6))
-    run(62, -128, 150, -44, ((21.2, 14), (89.9, 14)))     # NE yard (pink shop + blue tea house)
-    run(-62, -128, -120, -70, ((21.2, 14),))              # NW yard (purple house)
-    run(66, 140, 154, 44, ((19.4, 14), (95.6, 14)))       # SE yard (pink shop + lilac shop)
-    run(-66, 140, -116, 90, ((19.7, 14),))                # SW yard (blue house)
-    # Cookie stepping stones along every house door path (walkable)
-    ck = stepping()
-    for (x0, z0), (x1, z1) in DOOR_PATHS:
-        n = max(3, round(math.hypot(x1 - x0, z1 - z0) / 8.5))
-        for k in range(n):
-            q = (k + .5) / n
-            place(ck, x0 + (x1 - x0) * q, z0 + (z1 - z0) * q)
-    # Neat rows of hydrangeas along the river banks (outside bridge, paths, houses and plaza paving)
-    names = ("pink", "purple", "blue")
-    for idx, z in enumerate(range(-148, 156, 13)):
-        if abs(z) < 25: continue
-        for s in (-1, 1):
-            x = river_x(z) + s * 25.5
-            # Keep east bank clear of plaza paving / west bench / NPCs
-            if s == 1 and abs(x) + abs(z) < 184 and z > -115 and z < 115: continue
-            if any(math.hypot(x - bx, z - bz) < 35 for _, _, bx, bz, *_ in homes): continue
-            if any(_seg_dist(x, z, x0, z0, x1, z1) < 13 for (x0, z0), (x1, z1) in DOOR_PATHS): continue
-            c = names[(idx + (0 if s > 0 else 1)) % 3]
-            place(big[c], x, z, a=R.uniform(0, 6), s=.95); solid(x, z, 7)
-    # Neat rows of hydrangeas flanking each house's front wall (clear of doors)
-    for idx, (_, _, x, z, a, _) in enumerate(homes):
-        t = math.radians(a)
-        for j, dx in enumerate((-25, -17, 17, 25)):
-            X, Z = x + dx * cos(t) + 23.5 * sin(t), z - dx * sin(t) + 23.5 * cos(t)
-            place(bushes[names[(idx + j) % 3]], X, Z, a=R.uniform(0, 6), s=1.0)
-    return blocks
-
-
-def walk_mask(blocks):
-    c = (np.arange(2 * N) + .5) * 5 - HALF
-    X, Z = np.meshgrid(c, c)
-    ok = (np.abs(X) <= 164) & (np.abs(Z) <= 164) & (np.abs(X) + np.abs(Z) <= 184)
-    on_bridge = (np.abs(Z) < 10) & (X > -166) & (X < -112)
-    d = np.abs(X - np.vectorize(river_x)(Z))
-    ok &= (d > 21) | on_bridge
-    side = (np.abs(X) > 60) | (Z > -120)
-    ok &= ~((np.abs(X) > 18) & (Z < -96) & (Z > -122) & (np.abs(X) < 62) & (Z < -116))
-    ok &= ~((np.abs(X) > 56) & (np.abs(X) < 63) & (Z < -116))
-    ok &= side | (Z > -166)
-    for kind, x, z, *r in blocks:
-        if kind == "disc": hit = np.hypot(X - x, Z - z) < r[0]
-        else:
-            w, h, a = r
-            u, v = (X - x) * cos(a) - (Z - z) * sin(a), (X - x) * sin(a) + (Z - z) * cos(a)
-            hit = (np.abs(u) < w / 2) & (np.abs(v) < h / 2)
-        ok &= ~(hit & ~on_bridge)
-    n, lab = cv2.connectedComponents(ok.astype("u1"), connectivity=4)
-    home = lab[int((52 + HALF) / 5), int(HALF / 5)]
-    assert home, "arrival point is blocked"
-    ok = lab == home
-    for name, (x, z) in NPCS.items():
-        i, j = int((x / 6.4 + HALF) / 5), int((z / 6.4 + HALF) / 5)
-        assert ok[j, i], f"{name} is blocked"
-    return ok
-
-
-# --------------------------------------------------------------- ground ------
-def paint_ground():
-    n = (LAST - FIRST) * PX
-    c = (np.arange(n) + .5) * 10 / PX + FIRST * 10 - HALF
-    X, Z = np.meshgrid(c, c)
-    noise = lambda s, k: cv2.resize(np.random.default_rng(s).random((k, k)).astype("f4"), (n, n), interpolation=cv2.INTER_CUBIC)
-    # lawn: two quiet greens; blades, clover and flowers are drawn on top later
-    a = np.clip(noise(1, 9) * .7 + noise(2, 26) * .3, 0, 1)[..., None]
-    grid = ((np.arange(n)[:, None] // 3 + np.arange(n)[None] // 3) % 2)[..., None]
-    step = np.where(a + grid * .035 > .5, 1.0, 0.0)
-    out = np.array([150, 178, 148]) * (1 - step) + np.array([160, 187, 156]) * step
-    rnd = np.random.default_rng(4)
-    ang, rad = np.arctan2(X, Z), np.hypot(X, Z)
-    W = (noise(7, 40) - .5) * 4
-    rx = np.vectorize(river_x)(Z)
-    D = np.abs(X - rx) / np.hypot(1, 100 * np.minimum(np.abs(Z), 125) / 92 ** 2)
-    # Octagonal purple plaza paving + castle forecourt
-    octa = np.maximum.reduce([
-        (np.abs(X) + np.abs(Z) - 182) * .7071,
-        np.abs(Z) - 162,
-        X - 150,
-        -X - 118,
-        np.where(np.abs(X) > 24, -Z - 116, -200),
-    ])
-    forecourt = np.maximum(np.abs(X) - 58, np.maximum(-192 - Z, Z + 118))
-    pave = np.minimum(octa, forecourt)
-    pave = np.where((D < 25) & (np.abs(Z) > 12), np.maximum(pave, 25 - D), pave)
-    # Planned roads (completely clear): N-S |x|<=13 (z>=-166), E-W |z|<=12, fountain ring 31<=r<=57
-    ns_road = np.maximum(np.abs(X) - 13, np.maximum(-192 - Z, Z - 228))
-    ew_road = np.maximum(np.abs(Z) - 12, np.abs(X) - 228)
-    ring_road = np.abs(rad - 44) - 13
-    road = np.minimum(np.minimum(ns_road, ew_road), ring_road)
-    # Door paths (width 6) from each cottage door to plaza paving / west road
-    door_path = np.full_like(X, 99.0)
-    for (x0, z0), (x1, z1) in DOOR_PATHS:
-        door_path = np.minimum(door_path, _seg_dist(X, Z, x0, z0, x1, z1) - 3.0)
-    # Plaza: small rounded stones in lavender, periwinkle and rose-lilac
-    def stones(dx, dz, jx, jz):
-        return np.array([(x + rnd.uniform(-jx, jx), z + rnd.uniform(-jz, jz)) for j, z in enumerate(np.arange(-232, 232, dz)) for x in np.arange(-232, 232, dx) + (j % 2) * dx / 2])
-    pts = stones(6.2, 4.5, .9, .5)
-    mix = np.array([(204, 184, 236), (212, 190, 236), (196, 184, 238), (218, 192, 232), (202, 178, 230)])
-    plaza = T.cobble(X, Z, pts, mix[rnd.integers(0, 5, len(pts))], 5)
-    # Avenues: warm cream blocks with a few blush ones
-    pts = stones(5.2, 3.7, .35, .2)
-    warm = np.array([(248, 230, 230), (244, 224, 230), (250, 234, 226), (242, 216, 228)])
-    avenue = T.cobble(X, Z, pts, warm[rnd.choice(4, len(pts), p=(.4, .28, .22, .1))], 8, .36, .86)
-    # Fountain ring: stones follow the circle, with a rose band and a lilac band
-    ring, tone = [], []
-    bands = [(250, 234, 230), (244, 190, 214), (250, 234, 230), (246, 226, 232), (212, 194, 240), (250, 234, 230), (244, 190, 214)]
-    for i, r in enumerate(np.arange(31.5, 58, 4.0)):
-        c_ = round(2 * pi * r / 5.6)
-        for j in range(c_):
-            t = 2 * pi * (j + .5 * (i % 2)) / c_
-            ring.append((r * sin(t), r * cos(t))); tone.append(bands[min(i, 6)])
-    circle = T.cobble(X, Z, np.array(ring), np.array(tone), 6, .36, .86)
-    # Each quarter of the plaza gets an inlaid border and its own rosette
-    inside = np.maximum(pave, -road)
-    out = np.where((door_path < 0)[..., None], avenue, out)
-    out = np.where((pave < 0)[..., None], plaza, out)
-    def band(m, colour):
-        nonlocal out
-        out = np.where(m[..., None], out * .25 + np.array(colour, float) * .75, out)
-    paved = (pave < 0) & (road > 0)
-    band(paved & (np.abs(inside + 7.2) < 1.5), (238, 200, 226))
-    band(paved & (np.abs(np.abs(inside + 7.2) - 1.7) < .3), (176, 146, 206))
-    for cx, cz, r0 in ((-68, 62, 17), (68, 62, 17), (-64, -64, 21), (64, -64, 21)):
-        dx, dz = X - cx, Z - cz
-        q, t = np.hypot(dx, dz), np.arctan2(dx, -dz)
-        petal = r0 * (.62 + .3 * np.abs(np.cos(t * 2.5)) ** .8 - .1 * (np.abs(np.cos(t * 2.5)) > .985))
-        band(paved & (q < r0 + 3), (222, 204, 242))
-        band(paved & (np.abs(q - r0 - 3) < 1.1), (252, 236, 240))
-        band(paved & (np.abs(np.abs(q - r0 - 3) - 1.3) < .3), (176, 146, 206))
-        if r0 < 20:                                              # sakura mosaic in the open southern squares
-            band(paved & (q < petal + .7), (196, 128, 172))
-            band(paved & (q < petal), (248, 196, 222))
-            band(paved & (q < petal * .72), (254, 218, 234))
-            band(paved & (q < petal) & (np.abs(np.sin(t * 2.5)) > .996) & (q > 5), (222, 150, 190))
-            band(paved & (q < 4.2), (222, 160, 120)); band(paved & (q < 3.6), (255, 226, 160))
-    out = np.where((road < 0)[..., None], avenue, out)
-    out = np.where((ring_road < 0)[..., None] | (rad < 32)[..., None], circle, out)
-    # Continuous curbs: outer plaza edge + unified road curb (breaks automatically at ring/avenue junctions)
-    def curb(dist, w, colour, seg, mask=True):
-        nonlocal out
-        m = (np.abs(dist) < w) & (D > 21) & mask
-        along = np.where((rad < 62) & (rad > 28), ang * 57, (X - Z) * .7 + (X + Z) * .7)
-        joint = (along % seg) < .5
-        col = np.where(joint[..., None], np.array(T.shade(colour, .8)), np.where((dist < -w * .2)[..., None], np.array(T.shade(colour, 1.18)), np.array(colour)))
-        col = np.where((np.abs(dist) > w - .45)[..., None], np.array(T.shade(colour, .74)), col)
-        out = np.where(m[..., None], col, out)
-    curb(np.where(pave < 40, pave, 99), 1.6, (246, 230, 238), 7, mask=(road > 1.2) & (door_path > 1.0))
-    on_stairs = (np.abs(X) < 22) & (Z < -98) & (Z > -122)
-    curb(np.where(np.abs(road) < 8, road, 99), 1.25, (236, 190, 218), 6, mask=(rad > 32.5) & ~on_stairs)
-    # sandy river banks
-    bank = np.clip((23 - D) / 9, 0, 1)
-    under = np.array([198, 184, 214]) * (1 - bank[..., None] * .35) + np.array([110, 150, 214]) * bank[..., None] * .35
-    out = np.where((D < 23 + W * .4)[..., None], under + (np.sin(X * 1.7 + noise(12, 60) * 9) * .8)[..., None], out)
-    im = Image.fromarray(np.clip(out, 0, 255).astype("u1"))
-    d = ImageDraw.Draw(im)
-    P = lambda x, z: ((x + HALF - FIRST * 10) * PX / 10, (z + HALF - FIRST * 10) * PX / 10)
-    # heart mosaic on the south avenue at (0, 104) (ground pattern, walkable)
-    cx, cy = P(0, 104)
-    for s, c in ((92, (206, 132, 176)), (88, (252, 236, 240)), (74, (206, 128, 170)), (71, (244, 178, 208)), (44, (250, 206, 224))):
-        T.heart(d, cx, cy, s, c)
-    tile = np.asarray(im).copy()
-    jx, jy = np.meshgrid(np.arange(-96, 96), np.arange(-90, 100))
-    for u, v in zip(jx.ravel(), jy.ravel()):
-        x, y = int(cx) + u, int(cy) + v
-        if tuple(tile[y, x]) in ((244, 178, 208), (250, 206, 224)) and (u % 17 == 0 or (v + (u // 17 % 2) * 8) % 16 == 0):
-            tile[y, x] = (228, 158, 194)
-    im = Image.fromarray(tile); d = ImageDraw.Draw(im)
-    # meadow: little grass blades, clover and daisies on the lawns only
-    keep = (np.minimum(np.minimum(pave, road), door_path) > 2) & (D > 26)
-    for i in range(9000):
-        u, v = rnd.integers(6, n - 6, 2)
-        if not keep[v, u]: continue
-        dark = rnd.random() < .5
-        c = (130, 160, 132) if dark else (182, 206, 172)
-        d.line([u, v, u - 2, v - 5], fill=c); d.line([u + 1, v, u + 1, v - 7], fill=c); d.line([u + 2, v, u + 5, v - 4], fill=c)
-    # scattered blossoms, five petals and a warm centre
-    for _ in range(520):
-        x, z = rnd.uniform(-215, 215, 2)
-        r_ = abs(x - river_x(z))
-        if r_ < 24 or math.hypot(x, z) < 31: continue
-        px, pz = P(x, z); on = abs(x) + abs(z) < 180
-        c = [(255, 224, 238), (250, 200, 226), (255, 244, 248)][rnd.integers(3)]
-        q = 2 if on else 3
-        if on and rnd.random() < .4: continue
-        for t in range(5):
-            u, v = px + 1.35 * q * sin(t * 1.257), pz - 1.35 * q * cos(t * 1.257)
-            d.ellipse([u - q - 1, v - q - 1, u + q + 1, v + q + 1], fill=T.shade(c, .72))
-        for t in range(5):
-            u, v = px + 1.35 * q * sin(t * 1.257), pz - 1.35 * q * cos(t * 1.257)
-            d.ellipse([u - q + .4, v - q + .4, u + q - .4, v + q - .4], fill=c)
-        d.rectangle([px - 1, pz - 1, px + 1, pz + 1], fill=(248, 204, 120))
+def tread(i, w=222, h=25):
+    a = MILK if i % 2 == 0 else PINK; im = plank(a, w, h, .34); d = ImageDraw.Draw(im); c = 48
+    d.rectangle([w // 2 - c, 0, w // 2 + c, h], fill=(*ROSE, 255)); d.rectangle([w // 2 - c, 0, w // 2 + c, 2], fill=(*mix(ROSE, (255, 255, 255), .28), 255)); d.rectangle([w // 2 - c, h - 3, w // 2 + c, h], fill=(*mix(ROSE, PLUM, .45), 255))
+    for x in (w // 2 - c, w // 2 + c): d.rectangle([x - 2, 0, x + 2, h], fill=(*BUTTER, 255)); d.line([x - 3, 0, x - 3, h], fill=(*mix(BUTTER, PLUM, .4), 255)); d.line([x + 3, 0, x + 3, h], fill=(*mix(BUTTER, PLUM, .4), 255))
     return im
 
 
-# --------------------------------------------------------------- output ------
+def riser(i, w=222, h=12):
+    a = mix(COOKIE if i % 2 else CRUST, PLUM, .10); im = Image.new("RGBA", (w, h), (*a, 255)); d = ImageDraw.Draw(im); c = 48
+    d.rectangle([w // 2 - c, 0, w // 2 + c, h], fill=(*mix(ROSE, PLUM, .38), 255)); d.line([0, 0, w, 0], fill=(*mix(a, PLUM, .6), 255))
+    for x in (w // 2 - c, w // 2 + c): d.rectangle([x - 2, 0, x + 2, h], fill=(*mix(BUTTER, PLUM, .25), 255))
+    return im
+
+
+def checker():
+    im = Image.new("RGBA", (222, 124)); d = ImageDraw.Draw(im)
+    for j in range(2):
+        for i in range(3):
+            c = (MILK, PINK)[(i + j) % 2]; x, y = i * 74, j * 62; d.rectangle([x, y, x + 73, y + 61], fill=(*c, 255)); d.rectangle([x, y, x + 73, y + 1], fill=(*mix(c, (255, 255, 255), .5), 255)); d.rectangle([x, y, x + 1, y + 61], fill=(*mix(c, (255, 255, 255), .5), 255))
+            d.rectangle([x, y + 59, x + 73, y + 61], fill=(*mix(c, PLUM, .22), 255)); d.rectangle([x + 71, y, x + 73, y + 61], fill=(*mix(c, PLUM, .22), 255))
+    return im
+
+
+def wood():
+    im = Image.new("RGBA", (120, 60)); d = ImageDraw.Draw(im); r = np.random.default_rng(3)
+    for i in range(10):
+        c = mix(mix(CRUST, COOKIE, r.uniform(0, .55)), PLUM, .08); d.rectangle([i * 12, 0, i * 12 + 11, 60], fill=(*c, 255)); d.line([i * 12, 0, i * 12, 60], fill=(*mix(c, PLUM, .5), 255)); d.line([i * 12 + 1, 0, i * 12 + 1, 60], fill=(*mix(c, (255, 255, 255), .2), 255))
+    d.rectangle([0, 0, 120, 1], fill=(*mix(CRUST, PLUM, .6), 255)); return im
+
+
+def rope():
+    im = Image.new("RGBA", (150, 56), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for y, h, c in ((4, 7, MILK), (26, 5, GOLD)):
+        d.rectangle([0, y, 150, y + h], fill=(*c, 255)); d.line([0, y, 150, y], fill=(*mix(c, (255, 255, 255), .6), 255)); d.rectangle([0, y + h - 1, 150, y + h], fill=(*mix(c, PLUM, .55), 255))
+    return im
+
+
+GIFTS = [("#f24c65", "#ffdc96"), ("#8ac5dc", "#fff0d8"), ("#ffb5c6", "#be395e"), ("#91dbc4", "#ffdc96"), ("#bba6dc", "#fff0d8"), ("#e65782", "#fff0d8"), ("#ffdc96", "#f24c65"), ("#388798", "#fff0d8")]
+
+
+def gift_side(c, t, top=False):
+    im = Image.new("RGBA", (36, 36), (*c, 255)); d = ImageDraw.Draw(im); dark = lambda q, k: (*mix(q, PLUM, k), 255); lite = lambda q: (*mix(q, (255, 255, 255), .42), 255)
+    if top: d.rectangle([0, 0, 35, 35], fill=lite(c)); d.rectangle([14, 0, 21, 35], fill=(*t, 255)); d.rectangle([0, 14, 35, 21], fill=(*t, 255)); d.rectangle([0, 0, 35, 35], outline=dark(c, .35))
+    else:
+        d.rectangle([0, 0, 35, 9], fill=lite(c)); d.line([0, 9, 35, 9], fill=dark(c, .5)); d.line([0, 10, 35, 10], fill=dark(c, .28)); d.rectangle([25, 11, 35, 35], fill=dark(c, .16)); d.rectangle([14, 0, 21, 35], fill=(*t, 255)); d.rectangle([20, 0, 21, 35], fill=dark(t, .25)); d.rectangle([0, 0, 35, 35], outline=dark(c, .5))
+    return im
+
+
+def gift_bow(t):
+    art = ["..oo....oo..", ".ohho..ohmo.", "ohmmhoohmmmo", "ommsmhhmsmmo", ".oosmmmmsoo.", "...ommmmo...", "..omsoosmo..", "..oo....oo.."]; im = Image.new("RGBA", (24, 16), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    pal = dict(h=mix(t, (255, 255, 255), .5), m=t, s=mix(t, PLUM, .3), o=mix(t, PLUM, .75))
+    for y, row in enumerate(art):
+        for x, c in enumerate(row):
+            if c != ".": d.rectangle([x * 2, y * 2, x * 2 + 1, y * 2 + 1], fill=(*pal[c], 255))
+    return im
+
+
+# ------------------------------------------------------------ the tree ------
+FLAT, HIGH, FOOT, DROP = 9.3, 10.7, 7.8, 8.4                 # units per metre: across, upwards, and for the round foot; how far the branches come down
+ARCS = [9, 8, 7, 6, 5, 4]
+TURN = 20                                                  # degrees; keeps the lowest baubles off 力力's head, who stands right in front
+SWAG = [(2.64, 4.01, 3.28), (4.09, 3.43, 3.02), (5.42, 2.87, 2.86), (6.76, 2.31, 2.64), (8.03, 1.72, 2.31), (9.21, 1.18, 1.87)]
+
+
+def christmas_tree():
+    m = Model("tree"); shapes = np.load(ART / "shapes.npz"); g = 9.0
+    foot = [(4.0, .75), (4.05, .65), (4.05, .55), (4.02, .55), (3.97, .46), (3.97, .24), (4.14, .23), (4.14, .145), (4.11, .14), (4.11, -.07)]
+    foot = [(r * FOOT, max(0, y) * g) for r, y in foot]; side = pic("plinth_side"); m.spin(side, foot, n=48, v=lambda y: min(1, (.75 - y / g) / .82), wrap=8); m.spin(INK, [(foot[0][0], foot[0][1] + .3), (foot[6][0], 0)], n=48, grow=.45)
+    m.ring(pic("plinth_top", 0, plinth_top), 0, 4.0 * FOOT, .75 * g, 48, per=48)
+    m.spin(pic("plinth_drum"), [(2.42 * FOOT, 1.49 * g), (2.36 * FOOT, 1.42 * g), (2.36 * FOOT, .75 * g)], n=32, v=lambda y: 1 - (y / g - .75) / .75, wrap=8)
+    m.ring(flat(mix(ROSE, PLUM, .35)), 0, 2.40 * FOOT, 1.47 * g, 24); m.spin(flat(mix(MOCHA, PLUM, .3)), [(5.4, 4 * HIGH), (5.8, 1.4 * g)], n=8)
+    cols = (72, 64, 56, 48, 40, 32)
+    for k in range(6):
+        t = pic(f"pine{k}"); dep = shapes[f"pine{k}"]; y0, y1 = shapes[f"pine{k}.y"]; h, w = dep.shape; n = cols[k]
+        start = 0 if k == 5 else 1 - (shapes[f"pine{k + 1}.y"][0] + .75 - y0) / (y1 - y0)                # the rest hides under the next layer
+        im = PICS[t][1]
+        if im.size[1] / h > 3.5 and start: PICS[t] = (0, im.crop((0, round(im.size[1] * start), im.size[0], im.size[1])))
+        P = []
+        for i in range(n + 1):
+            c = dep[:, min(w - 1, int(i % n / n * w))]; ok = np.where(np.isfinite(c))[0]; low = (ok.max() + 1) / h; row = []
+            for f in (0, .24, .44, .62, .78, .92, 1):
+                v = start + (low - start) * f; r = c[min(ok.max(), max(ok.min(), int(v * h)))]; r = max(r, .02) if f < 1 else c[ok.max()]; y = y1 - v * (y1 - y0); a = 2 * pi * i / n
+                row.append((np.array([r * FLAT * sin(a), y * HIGH - DROP, r * FLAT * cos(a)]), (i / n, (v - start) / (1 - start))))
+            P.append(row)
+        for i in range(n):
+            g_ = 2 * pi * (i + .5) / n; out = (sin(g_), .6, cos(g_))
+            for j in range(6):
+                q = [P[i][j], P[i + 1][j], P[i + 1][j + 1], P[i][j + 1]]; m.face(t, [p for p, _ in q], [u for _, u in q], out)
+            for ja, jb in ((0, 3), (3, 5), (5, 6)):                                                       # outline: the same shape, slightly larger
+                E = [(P[i][ja][0], .2), (P[i + 1][ja][0], .2), (P[i + 1][jb][0], -.4 if jb == 6 else .1), (P[i][jb][0], -.4 if jb == 6 else .1)]; k_ = lambda p: 1 + .40 / max(6, math.hypot(p[0], p[2]))
+                m.face(INK, [p * (k_(p), 1, k_(p)) + (0, d, 0) for p, d in E], [(.5, .5)] * 4, out)
+        # ornaments
+        z, r, hh = SWAG[k]; s = 1 - .055 * k
+        def at(q, dr):
+            a = rad((q - .5 + .52 * (k % 2)) * 360 / ARCS[k] + TURN); L = sin(pi * (q % 1)) ** 1.65 if q % 1 else 0; rd = (r * (.839 + .192 * L) + .066 + dr) * FLAT; return rd * sin(a), (z + .359 * hh - L * .265 * hh) * HIGH - DROP, rd * cos(a)
+        for i in range(ARCS[k]):
+            kind, low = (("bow", -.39), ("star", -.34), ("candy", -.48))[(i + k) % 3]
+            for name, q, lo, dr in ((f"orn_{kind}", i, low, .22), (f"orn_ball{(i + k * 4) % 6}", i + .5, -.59, .24)):
+                x, y, c = at(q, dr); pic(name, 1); high = size(name)[1] / 52 * FLAT * 1.08 * s; card(name, x, y + lo * HIGH * s, c, high)
+    pic("star", 1); card("star", 0, 10.05 * HIGH - DROP, 2.5, size("star")[1] / 56 * 9.2)
+    # presents around the foot
+    r = np.random.default_rng(12)
+    def gift(x, y, z, a, w, h, k):
+        c, t = (rgb(q) for q in GIFTS[k]); side, top = pic(f"gift{k}", 0, lambda: gift_side(c, t)), pic(f"gift{k}_top", 0, lambda: gift_side(c, t, True)); ca, sa = cos(a), sin(a); P = lambda u, v, q: (x + u * ca + q * sa, y + v, z - u * sa + q * ca); w /= 2
+        for i in range(4):
+            b = i * pi / 2; cb, sb = cos(b), sin(b); Q = lambda u, v: P(u * cb + w * sb, v, -u * sb + w * cb)
+            m.quad(side, Q(-w, h), Q(w, h), Q(w, 0), Q(-w, 0), (sin(a + b), 0, cos(a + b)))
+            o = w + .4; Q2 = lambda u, v: P(u * cb + o * sb, v, -u * sb + o * cb); m.quad(INK, Q2(-o, h + .4), Q2(o, h + .4), Q2(o, 0), Q2(-o, 0), (sin(a + b), 0, cos(a + b)))
+        m.quad(top, P(-w, h, -w), P(w, h, -w), P(w, h, w), P(-w, h, w), (0, 1, 0)); m.quad(INK, *(P(u * (w + .4), h + .4, v * (w + .4)) for u, v in ((-1, -1), (1, -1), (1, 1), (-1, 1))), (0, 1, 0))
+        c_, s_ = cos(rad(TURN)), sin(rad(TURN)); card(f"bow{k}", x * c_ + z * s_, y + h - .2, z * c_ - x * s_ + .3, w * .95, lambda: gift_bow(t))
+    for i in range(19):
+        a = 2 * pi * i / 19 + .05; w, h, k = r.uniform(5.0, 7.2), r.uniform(3.2, 7.0), (i * 5) % 8; x, z = 25.4 * sin(a), 25.4 * cos(a); gift(x, .75 * g, z, a - .4, w, h, k)
+        if i % 3 == 1 and h < 6: gift(x, .75 * g + h, z, a + .3, w * .7, h * .6 + 1, (i * 3) % 8)
+    LIGHTS.append((0, 0, 86, .60, 10.95 * HIGH - DROP, 26)); LIGHTS.append((0, 40, 40, .30, 30, 0))
+    place(m, a=rad(TURN))
+
+
+def plinth_top():
+    """Snow on the foot of the tree, darker below the branches. One wedge that fills a whole turn."""
+    w, h = 1200, 188; y = np.arange(h)[:, None] / h; x = np.arange(w)[None]; out = np.zeros((h, w, 3)); out[:] = SNOW
+    wave = .015 * np.sin(x / w * 2 * pi * 9) + .012 * np.sin(x / w * 2 * pi * 23)
+    out[(y < .90 + wave)] = mix(SNOW, rgb("#9d8fd0"), .28); out[(y < .80 + wave)] = mix(SNOW, rgb("#8274bd"), .52); return Image.fromarray(out.astype("u1"))
+
+
+# ------------------------------------------------------------ plaza edge ----
+def rim():
+    m = Model("rim"); n = 72; y = lambda v: v * K; prof = [(13.03, .04), (13.05, -.16), (13.08, -.30), (13.0, -.54), (12.90, -.96), (12.96, -1.14), (12.92, -1.45), (13.0, -1.81), (12.95, -1.90)]
+    for i in range(n):
+        a, b = 2 * pi * i / n, 2 * pi * (i + 1) / n; g = (a + b) / 2
+        for (r0, v0), (r1, v1) in zip(prof, prof[1:]):
+            P = lambda r, v, h: (far(r) * sin(h), y(v), far(r) * cos(h)); m.quad(pic("rim"), P(r0, v0, a), P(r0, v0, b), P(r1, v1, b), P(r1, v1, a), (sin(g), .2, cos(g)), 0, (.04 - v0) / 1.94, 1, (.04 - v1) / 1.94)
+        m.quad(flat(PLUM), *((q * sin(h), v, q * cos(h)) for q, v, h in ((far(12.95), y(-1.9), a), (far(12.95), y(-1.9), b), (far(12.9), -26, b), (far(12.9), -26, a))), (sin(g), 0, cos(g)))
+    m.ring(pic("border", 0, border), 152, far(13.03), .45, n * 2, per=6)
+    # garland and bows below the southern fence
+    w, h = size(pic("ribbon")); t = 14
+    for i in range(t):
+        a, b = (rad(29 * (2 * k / t - 1)) for k in (i, i + 1)); r = far(13.16)
+        m.quad("ribbon", (r * sin(a), y(-.02), r * cos(a)), (r * sin(b), y(-.02), r * cos(b)), (r * sin(b), y(-1.02), r * cos(b)), (r * sin(a), y(-1.02), r * cos(a)), (sin((a + b) / 2), 0, cos((a + b) / 2)), i / t, 0, (i + 1) / t, 1)
+    place(m)
+
+
+COOKIES = [("#f1d4ac", "#ddb48c", "#d7a379"), ("#efafbe", "#dc90ac", "#d4869d"), ("#cebde0", "#b6a1cb", "#b39bc1"), ("#f7debd", "#e8c199", "#e4b28a"), ("#f4c4ca", "#e9a2b5", "#dc96a9"), ("#d8cde8", "#b9b0d6", "#b7a7ce")]
+SEAM = rgb("#c096a8")
+
+
+def border():
+    """The plaza's edge from the inside out: gold lines, one course of cookies, white icing."""
+    w, h = 288, 204; im = Image.new("RGB", (w, h), SEAM); d = ImageDraw.Draw(im); y = 0
+    for c, k in ((MILK, 4), (mix(BUTTER, PLUM, .18), 2), (BUTTER, 8), (mix(BUTTER, PLUM, .3), 2), (MILK, 5), (mix(MILK, PLUM, .3), 1)): d.rectangle([0, y, w, y + k - 1], fill=c); y += k
+    order = (0, 4, 2, 3, 1, 5); g = 0
+    for j, (wide, high) in enumerate(((72, 46), (72, 46), (72, 46))):
+        for i in range(-1, 5):
+            x = i * wide + (j % 2) * wide // 2; c = COOKIES[order[(i % 4 + j * 2) % 6]]; biscuit(d, x + 2, y + 2, x + wide - 2, y + high - 1, c); g += 1
+        y += high
+    d.rectangle([0, y, w, y + 2], fill=mix(GOLD, PLUM, .35)); d.rectangle([0, y + 3, w, y + 7], fill=GOLD); y += 8
+    d.rectangle([0, y, w, h], fill=MILK); d.rectangle([0, y, w, y + 2], fill=(255, 250, 240)); d.rectangle([0, h - 5, w, h], fill=mix(MILK, PLUM, .14)); d.rectangle([0, h - 2, w, h], fill=mix(MILK, PLUM, .62)); return im
+
+
+def biscuit(d, x0, y0, x1, y1, c, r=8):
+    base, edge, pit = (rgb(q) for q in c); d.rounded_rectangle([x0, y0, x1, y1], r, fill=edge); d.rounded_rectangle([x0, y0, x1 - 2, y1 - 3], r, fill=mix(base, (255, 255, 255), .38)); d.rounded_rectangle([x0 + 2, y0 + 2, x1 - 2, y1 - 3], r - 1, fill=base)
+    for u in (.24, .76):
+        for v in (.28, .70): px, py = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v; d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=pit)
+
+
+def post(m, x, y, z, base=False):
+    prof = [(0, 1.06), (.10, 1.03), (.125, .95), (.10, .885), (.175, .88), (.175, .755), (.146, .75), (.146, 0)]; m.spin(pic("fence_post"), [(r * K, y + v * K) for r, v in prof], x, z, 7, lambda q: 1 - (q - y) / K / 1.06)
+    m.spin(INK, [(0, y + 1.10 * K), (.13 * K, y + .95 * K), (.18 * K, y + .88 * K), (.15 * K, y)], x, z, 7, grow=.45)
+    if base: m.spin(flat(ROSE), [(.21 * K, y + .2 * K), (.21 * K, y)], x, z, 7)
+
+
+def rails(m, a, b, out, u1=1.0):
+    """One bay of white railing between two points."""
+    t = pic("fence_rail"); h = .86 * K; a, b = np.array(a, float), np.array(b, float); up = np.array([0, h, 0])
+    m.quad(t, a + up, b + up, b, a, out, 0, 0, u1, 1)
+    s = np.cross(b - a, (0, 1, 0)); s = s / np.linalg.norm(s) * .95; y = np.array([0, .86 * K + .02, 0]); m.quad(flat(MILK), a + y - s, b + y - s, b + y + s, a + y + s, (0, 1, 0))
+
+
+def fences():
+    m = Model("fence"); r = 180.0; bay = 24.6 / r
+    for a0, a1 in FENCES:
+        a0, a1 = rad(a0), rad(a1); n = max(1, round((a1 - a0) / bay))
+        for i in range(n + 1): g = a0 + (a1 - a0) * i / n; post(m, r * sin(g), .4, r * cos(g))
+        for i in range(2 * n):
+            p, q = (a0 + (a1 - a0) * k / 2 / n for k in (i, i + 1)); u = i % 2 * .5; A, B = ((r * sin(g), r * cos(g)) for g in (p, q)); h = .86 * K; o = (sin(p), 0, cos(p))
+            m.quad(pic("fence_rail"), (A[0], h + .4, A[1]), (B[0], h + .4, B[1]), (B[0], .4, B[1]), (A[0], .4, A[1]), o, u, 0, u + .5, 1)
+            m.quad(flat(MILK), *((k * sin(g), .86 * K + .42, k * cos(g)) for k, g in ((r - .95, p), (r - .95, q), (r + .95, q), (r + .95, p))), (0, 1, 0))
+    place(m)
+
+
+def stairs():
+    """One flight and its bridge, going south; placed five times."""
+    m = Model("stairs"); w = 1.68 * K; run = (STEPS[1] - STEPS[0]) / 8; h = -BANK / 7
+    for i in range(8):
+        y, z = .62 - h * i, STEPS[0] + run * i; t = pic(f"tread{i % 2}", 0, lambda: tread(i)); s = pic(f"riser{i % 2}", 0, lambda: riser(i))
+        m.quad(t, (-w, y, z), (w, y, z), (w, y, z + run), (-w, y, z + run), (0, 1, 0))
+        if i < 7: m.quad(s, (-w, y, z + run), (w, y, z + run), (w, y - h, z + run), (-w, y - h, z + run), (0, 0, 1))
+        for q in (-1, 1): m.quad(pic("wood", 0, wood), (q * w, y, z), (q * w, y, z + run), (q * w, -26, z + run), (q * w, -26, z), (q, 0, 0), i / 8, 0, (i + 1) / 8, 1)
+    place_stairs(m)
+
+
+def bridge(end):
+    m = Model(f"bridge_{end:.0f}"); w = 1.68 * K; y = BANK + .45; step = 124 / 6; z = STEPS[1]
+    while z < end:
+        z1 = min(end, z + step); f = (z1 - z) / step; m.quad(pic("checker", 0, checker), (-w, y, z), (w, y, z), (w, y, z1), (-w, y, z1), (0, 1, 0), 0, 0, 1, f)
+        for q in (-1, 1): m.quad("wood", (q * w, y, z), (q * w, y, z1), (q * w, -26, z1), (q * w, -26, z), (q, 0, 0), 0, 0, f, 1)
+        z = z1
+    e = 1.52 * K
+    for q in (-1, 1):
+        z = STEPS[1] + 6
+        while z < end - 4:
+            post(m, q * e, y, z)
+            if z + 25 < end: m.quad(pic("rope", 0, rope), (q * e, y + .80 * K, z), (q * e, y + .80 * K, z + 25), (q * e, y, z + 25), (q * e, y, z), (q, 0, 0))
+            z += 25
+    return m
+
+
+def place_stairs(m):
+    e = 1.52 * K; y = BANK + .45
+    for q in (-1, 1):
+        post(m, q * e, .45, STEPS[0] + 1.6, True); post(m, q * e, y, STEPS[1] - 1, True)
+        for i in range(2):
+            za, zb = (STEPS[0] + 1.6 + (STEPS[1] - 2.6 - STEPS[0]) * k / 2 for k in (i, i + 1)); ya, yb = (.45 + (BANK) * k / 2 for k in (i, i + 1)); rails(m, (q * e, ya, za), (q * e, yb, zb), (q, 0, 0), .66)
+    made = {}
+    for k, a in ENTRIES.items(): place(m, a=rad(a)); place(made.setdefault(BRIDGES[k], bridge(BRIDGES[k])) if BRIDGES[k] not in made else made[BRIDGES[k]], a=rad(a))
+    g = Model("gate"); pic("gate"); hw, hh = size("gate")[0] / 12, size("gate")[1] / 6
+    for z, o in ((272.6, 1), (270.2, -1)): g.quad("gate", (-hw, y + hh, z), (hw, y + hh, z), (hw, y, z), (-hw, y, z), (0, 0, o), *((0, 0, 1, 1) if o > 0 else (0, 0, 1, 1)))
+    for k in ("north_west", "north_east"): place(g, a=rad(ENTRIES[k]))
+    for k in ("north_west", "north_east"):
+        for z in (228, 258):
+            for q in (-1, 1): a = rad(ENTRIES[k]); x_, z_ = q * (e + 5) * cos(a) + z * sin(a), -q * (e + 5) * sin(a) + z * cos(a); lamp(x_, y - 1, z_, 1)
+
+
+def lamp(x, y, z, lantern):
+    name = "lamp" if lantern else "starlamp"; pic(name, 1); high = size(name)[1] / 60 * 9.6; card(name, x, y, z, high); LIGHTS.append((x, z + 6, 52, .62, y + high * .80, 13))
+
+
+def furniture(blocks):
+    m = Model("beds"); n = 0; r = np.random.default_rng(8)
+    order = ("blue", "rose", "lavender", "white", "cream", "rose", "lavender2", "blue", "cream", "lavender", "rose", "white")
+    for a0, a1 in BEDS:
+        r0, r1 = far(11.04), far(12.0); A0, A1 = rad(a0), rad(a1); k = max(3, round((A1 - A0) * 170 / 11)); wall = pic("bed", 0, bed); high = 4.7
+        for i in range(k):
+            p, q = A0 + (A1 - A0) * i / k, A0 + (A1 - A0) * (i + 1) / k; g = (p + q) / 2; P = lambda d, y, h: (d * sin(h), y, d * cos(h))
+            for d, o in ((r0, -1), (r1, 1)): m.quad(wall, P(d, high, p), P(d, high, q), P(d, 0, q), P(d, 0, p), (o * sin(g), 0, o * cos(g)))
+            m.quad(flat(rgb("#2c5d4b")), P(r0, high - .4, p), P(r0, high - .4, q), P(r1, high - .4, q), P(r1, high - .4, p), (0, 1, 0))
+            for d in (r0, r1 - 1.2): m.quad(flat(MILK), P(d, high, p), P(d, high, q), P(d + 1.2, high, q), P(d + 1.2, high, p), (0, 1, 0))
+        for g in (A0, A1): m.quad(wall, *((d * sin(g), y, d * cos(g)) for d, y in ((r0, high), (r1, high), (r1, 0), (r0, 0))), (cos(g) * (1 if g == A1 else -1), 0, -sin(g) * (1 if g == A1 else -1)))
+        c = round((A1 - A0) * 170 / 6.4)
+        for i in range(c):
+            for j, d in enumerate((r0 + 2.6, r0 + 6.0, r1 - 2.4)):
+                if (i + j) % 3 == 2: continue
+                g = A0 + (A1 - A0) * (i + .6 + (j % 2) * .3) / (c + .3); name = "flower_" + order[int((g * 170 + 900) // 19) % len(order)]; card(name, d * sin(g), high - 1.2, d * cos(g), (9.4 if "lav" not in name else 11) * r.uniform(.92, 1.06))
+    place(m)
+    for a, d, col in BENCHES:
+        b = Model("bench_" + col); t, s = pic("bench_" + col), pic(f"bench_{col}_top"); W, H = (k / 6 for k in size(t)); w = W / 2; cut = .50 * K
+        b.quad(t, (-w, H, -2.6), (w, H, -2.6), (w, cut, -2.6), (-w, cut, -2.6), (0, 0, 1), 0, 0, 1, 1 - cut / H); b.quad(t, (-w, H, -3.4), (w, H, -3.4), (w, cut, -3.4), (-w, cut, -3.4), (0, 0, -1), 0, 0, 1, 1 - cut / H)
+        for z, o in ((3.2, 1), (-3.2, -1)): b.quad(t, (-w, cut, z), (w, cut, z), (w, 0, z), (-w, 0, z), (0, 0, o), 0, 1 - cut / H, 1, 1)
+        x = 1.03 * K; b.quad(s, (-x, cut - .15, -3.2), (x, cut - .15, -3.2), (x, cut - .15, 3.2), (-x, cut - .15, 3.2), (0, 1, 0)); b.quad(flat(MILK), (-x, H - 1.6, -3.4), (x, H - 1.6, -3.4), (x, H - 1.6, -2.6), (-x, H - 1.6, -2.6), (0, 1, 0))
+        X, Z = polar(d, a); place(b, X, Z, a=rad(a + 180)); blocks.append(("box", X, Z, 24, 9, rad(a + 180)))
+    for a, d, kind in LAMPS:
+        x, z = polar(far(d), a); lamp(x, .4, z, kind); blocks.append(("disc", x, z, 4.5))
+
+
+def bed():
+    im = Image.new("RGB", (66, 28), PINK); d = ImageDraw.Draw(im); d.rectangle([0, 0, 66, 4], fill=MILK); d.rectangle([0, 5, 66, 5], fill=mix(PINK, PLUM, .5)); d.rectangle([0, 20, 66, 28], fill=COOKIE); d.rectangle([0, 20, 66, 20], fill=mix(COOKIE, PLUM, .5)); d.rectangle([0, 27, 66, 28], fill=mix(COOKIE, PLUM, .6)); d.rectangle([0, 6, 66, 7], fill=mix(PINK, (255, 255, 255), .4)); return im
+
+
+def shore(x, z):
+    """Height of the snow islands and the river bed."""
+    d = max(r - math.hypot(x - a, z - b) for a, b, r in ISLANDS); t = min(1, max(0, (d + 12) / 14)); return BED + (BANK - .8 - BED) * t * t * (3 - 2 * t)
+
+
+def on_bridge(x, z, wide=1.68 * K + 1):
+    """Distance along the nearest stairs, or None."""
+    for a in ENTRIES.values():
+        o, t = x * sin(rad(a)) + z * cos(rad(a)), x * cos(rad(a)) - z * sin(rad(a))
+        if abs(t) <= wide and o > 150: return o
+    return None
+
+
+def winter():
+    r = np.random.default_rng(41); done = []; kinds = ("wood_rose", "wood_fir", "wood_blue", "wood_fir", "wood_grape", "wood_fir")
+    for i, (a, b, q) in enumerate(ISLANDS):
+        small = q < 50
+        for _ in range(900):
+            g, d = r.uniform(0, 2 * pi), q * math.sqrt(r.uniform(0, 1)) - 6; x, z = a + d * cos(g), b + d * sin(g)
+            if max(abs(x), abs(z)) > 316 or math.hypot(x, z) < RAD + 22 or on_bridge(x, z, 34) is not None or any(math.hypot(x - u, (z - v)) < (16 if small else 25) * (.8 if s_ else 1) for u, v, s_ in done): continue
+            k = kinds[len(done) % 6]; done.append((x, z, small)); s = r.uniform(.9, 1.15) * (.62 if small else 1); card(k, x, BANK - 1.5, z, (50 if "fir" in k else 60) * s)
+        for _ in range(60 if small else 110):                 # snowy bushes along the shore
+            g = r.uniform(0, 2 * pi); d = q - 4 - r.uniform(0, 6); x, z = a + d * cos(g), b + d * sin(g)
+            if max(abs(x), abs(z)) > 316 or math.hypot(x, z) < RAD + 12 or on_bridge(x, z, 27) is not None or any(math.hypot(x - u, z - v) < 13 for u, v, _ in done): continue
+            done.append((x, z, True)); card(f"drift{len(done) % 4}", x, BANK - 1.2, z, r.uniform(9, 13))
+
+
+def layout():
+    blocks = [("disc", 0, 0, 34.5)]
+    rim(); christmas_tree(); fences(); stairs(); furniture(blocks); winter()
+    for k, (x, z, a) in HOMES.items():
+        house(k); q = HOUSES[k]; f = HOUSE; blocks.append(("box", x, z, q["w"] * K * f + 9, q["d"] * K * f + 9, rad(a)))
+        c, s = cos(rad(a)), sin(rad(a)); o = (q["d"] / 2 + .5) * K * f; blocks.append(("box", x + o * s, z + o * c, 3.1 * K * f, 1.2 * K * f, rad(a)))
+        for t in (-1, 1): u, v = t * 1.95 * K * f, (q["d"] / 2 + .62) * K * f; blocks.append(("disc", x + u * c + v * s, z - u * s + v * c, 5))
+    place(CARDS)
+    return blocks
+
+
+def doors():
+    out = {}
+    for k, (x, z, a) in HOMES.items(): o = (HOUSES[k]["d"] / 2 + 1.43) * K * HOUSE + 3; out[k] = (x + o * sin(rad(a)), z + o * cos(rad(a)))
+    return out
+
+
+# ------------------------------------------------------------ ground --------
+def terrain():
+    heights = np.zeros((N, N, 4), "<f4"); top = np.zeros((N, N), bool)
+    for j in range(N):
+        for i in range(N):
+            x, z = i * 10 - HALF, j * 10 - HALF; near = math.hypot(max(x, min(0, x + 10)), max(z, min(0, z + 10))) if True else 0
+            top[j, i] = near < 153.5
+            for k, (a, b) in enumerate(((0, 0), (10, 0), (0, 10), (10, 10))): heights[j, i, k] = 0 if top[j, i] else -shore(x + a, z + b)
+    alt = np.zeros((2 * N, 2 * N, 4), "<f4")
+    def y(x, z):
+        if math.hypot(x, z) < RAD - 1: return .4 if math.hypot(x, z) > 152 else 0
+        o = on_bridge(x, z)
+        if o is None: return shore(x, z)
+        return .45 + BANK * min(1, max(0, (o - STEPS[0]) / (STEPS[1] - STEPS[0])))
+    for j in range(2 * N):
+        for i in range(2 * N):
+            x, z = i * 5 - HALF, j * 5 - HALF; o = on_bridge(x + 2.5, z + 2.5, 1.68 * K); inside = math.hypot(x + 2.5, z + 2.5) < RAD - 1
+            for k, (a, b) in enumerate(((0, 0), (5, 0), (0, 5), (5, 5))):
+                if inside: v = 0.4 if math.hypot(x + 2.5, z + 2.5) > 152 else 0.0
+                elif o is not None:                           # the whole cell belongs to the stairs, so measure along them
+                    q = max(p for p in ((x + a) * sin(rad(g)) + (z + b) * cos(rad(g)) for g in ENTRIES.values())); v = .45 + BANK * min(1, max(0, (q - STEPS[0]) / (STEPS[1] - STEPS[0])))
+                else: v = y(x + a, z + b)
+                alt[j, i, k] = -v
+    return heights, alt, top
+
+
+def walk_mask(blocks):
+    c = (np.arange(2 * N) + .5) * 5 - HALF; X, Z = np.meshgrid(c, c); R_ = np.hypot(X, Z); A = np.degrees(np.arctan2(X, Z)); ok = R_ < 176
+    for a0, a1 in BEDS: ok &= ~((R_ > far(11.04) - 3) & (((A > a0 - 1.5) & (A < a1 + 1.5)) | ((A + 360 > a0 - 1.5) & (A + 360 < a1 + 1.5))))
+    lane = np.zeros_like(ok)
+    for k, a in ENTRIES.items(): o, t = X * sin(rad(a)) + Z * cos(rad(a)), X * cos(rad(a)) - Z * sin(rad(a)); lane |= (np.abs(t) < 13.5) & (o > 150) & (o < WALK[k])
+    ok |= lane
+    for kind, x, z, *r in blocks:
+        if kind == "disc": hit = np.hypot(X - x, Z - z) < r[0]
+        else: w, h, a = r; u, v = (X - x) * cos(a) - (Z - z) * sin(a), (X - x) * sin(a) + (Z - z) * cos(a); hit = (np.abs(u) < w / 2) & (np.abs(v) < h / 2)
+        ok &= ~hit
+    n, lab = cv2.connectedComponents(ok.astype("u1"), connectivity=4); at = lambda x, z: (int((z + HALF) / 5), int((x + HALF) / 5)); home = lab[at(0, 52)]; assert home, "arrival point is blocked"; ok = lab == home
+    ends = {k: polar(WALK[k] - 8, a) for k, a in ENTRIES.items()}
+    for name, (x, z) in {**{k: (x / 6.4, z / 6.4) for k, (x, z) in NPCS.items()}, **doors(), **ends}.items(): assert ok[at(x, z)], f"{name} is blocked"
+    return ok
+
+
+def paint_ground():
+    n = (LAST - FIRST) * PX; c = (np.arange(n) + .5) * 10 / PX + FIRST * 10 - HALF; X, Z = np.meshgrid(c, c); S = 9.0; D = 2 ** -.5; rnd = np.random.default_rng(960)
+    P, Q = (X + Z) * D, (X - Z) * D; sx, sy = 1.34 * S, .899 * S; j = np.round(Q / sy).astype(int); off = (j % 2) / 2; i = np.round(P / sx - off).astype(int); a, b = P - (i + off) * sx, Q - j * sy
+    hw, hh, r = .670 * S - .20, .4495 * S - .20, .15 * S; qx, qy = np.abs(a) - hw + r, np.abs(b) - hh + r; d = np.hypot(np.maximum(qx, 0), np.maximum(qy, 0)) + np.minimum(np.maximum(qx, qy), 0) - r
+    kind = rnd.choice(6, (80, 80), p=np.array([24, 16, 12, 20, 17, 11]) / 100)[(j + 40) % 80, (i + 40) % 80]; pal = np.array([[mix(rgb(q), rgb("#f3cfcb"), .20) for q in k] for k in COOKIES], float); base, edge = pal[kind, 0], pal[kind, 1]
+    # lit from the west and the south, like everything else
+    away = lambda t: np.hypot(np.maximum(np.abs(a - t * .0) - hw + r, 0), 0); sun = (-a * .15 + -b * .95)                                      # b grows to the north-east
+    lit = np.where(np.abs(b) * hw > np.abs(a) * hh, -b, -a) ; out = np.where((d < 0)[..., None], base, np.array(SEAM, float))
+    ring = (d > -.55) & (d < 0); out = np.where((ring & (lit > 0))[..., None], base * .66 + 255 * .34, out); out = np.where((ring & (lit <= 0))[..., None], edge, out)
+    ring2 = (d > -.2) & (d < 0) & (lit <= 0); out = np.where(ring2[..., None], edge * .84 + np.array(PLUM) * .16, out)
+    out = np.where(((d >= 0) & (d < .34) & (lit <= 0))[..., None], np.array(mix(SEAM, PLUM, .12), float), out)
+    im = Image.fromarray(np.clip(out, 0, 255).astype("u1")); g = ImageDraw.Draw(im); at = lambda x, z: ((x + HALF - FIRST * 10) * PX / 10, (z + HALF - FIRST * 10) * PX / 10)
+    star = [(cos(.72 * pi + k * pi / 5) * (.52 if k % 2 else 1), sin(.72 * pi + k * pi / 5) * (.52 if k % 2 else 1)) for k in range(10)]
+    heart = [(sin(-t) ** 3, (13 * cos(t) - 5 * cos(2 * t) - 2 * cos(3 * t) - cos(4 * t)) / 16) for t in np.linspace(0, 2 * pi, 27)[:-1]]
+    for v in range(-24, 25):
+        for u in range(-18, 19):
+            p, q = (u + (v % 2) / 2) * sx, v * sy; x, z = (p + q) * D, (p - q) * D
+            if not 37 < math.hypot(x, z) < 150: continue
+            k = kind[tuple(int(min(n - 1, max(0, t))) for t in at(x, z)[::-1])]; deco = rnd.random(); w = lambda shape, s: [at(x + e * s, z - f * s) for e, f in shape]
+            if deco < .08: c_ = MILK if deco > .028 else BUTTER; g.polygon(w(star, 2.25), fill=mix(c_, PLUM, .30)); g.polygon(w(star, 1.9), fill=c_)
+            elif deco < .15: g.polygon(w(heart, 2.0), fill=mix(MILK, PLUM, .30)); g.polygon(w(heart, 1.65), fill=MILK)
+            elif deco > .30:
+                for e in (-.319, .319):
+                    for f in (-.178, .178): pp, qq = p + e * S, q + f * S; cx, cy = at((pp + qq) * D, (pp - qq) * D); g.rectangle([cx - 1, cy - 1, cx + 1, cy + 1], fill=tuple(int(t) for t in pal[k, 2] * .92)); g.line([cx - 1, cy + 2, cx + 1, cy + 2], fill=mix(rgb(COOKIES[k][0]), (255, 255, 255), .5))
+    # the pink ring with stars around the tree
+    R_ = np.hypot(X, Z); out = np.asarray(im).astype(float)
+    for r0, r1, col in ((30, 41.2, SEAM), (30, 39.0, PINK), (32.6, 33.6, mix(GOLD, PLUM, .2)), (39.0, 39.45, mix(BUTTER, PLUM, .45)), (39.45, 40.4, BUTTER), (40.4, 40.85, MILK), (41.2, 41.7, BUTTER), (41.7, 41.95, SEAM)): out = np.where(((R_ >= r0) & (R_ < r1))[..., None], np.array(col, float), out)
+    im = Image.fromarray(out.astype("u1")); g = ImageDraw.Draw(im)
+    for k in range(40):
+        t = k * pi / 20; x, z = 36.3 * sin(t), 36.3 * cos(t); s = 1.75 if k % 2 == 0 else 1.2; shape = [(sin(q * pi / 5 + t) * s * (.47 if q % 2 else 1), cos(q * pi / 5 + t) * s * (.47 if q % 2 else 1)) for q in range(10)]; g.polygon([at(x + e, z + f) for e, f in shape], fill=MILK if k % 2 == 0 else BUTTER)
+    # spare corners hold snow and river bed
+    for k, (u, v) in enumerate(SNOWS + BEDS_):
+        q = np.random.default_rng(70 + k); y, x = np.mgrid[:PX, :PX] * 2 * pi / PX; f = np.sin(x + q.uniform(0, 6)) * np.sin(y + q.uniform(0, 6)) + .6 * np.sin(2 * x + y + q.uniform(0, 6)) + .4 * np.sin(3 * y - x)
+        tones = [rgb(h) for h in (("#dfe8fb", "#e9f0ff", "#f6f9ff") if k < 4 else ("#6f86c4", "#7890cc", "#8199d2"))]; t = np.array(tones)[np.digitize(f, (-.75, .8))].astype("u1"); tile = Image.fromarray(t); w = ImageDraw.Draw(tile)
+        if k < 4:
+            for _ in range(3): a_, b_ = q.integers(4, PX - 5, 2); w.rectangle([a_, b_, a_ + 1, b_], fill=(255, 255, 255)); w.rectangle([a_, b_ + 1, a_ + 1, b_ + 1], fill=(205, 216, 244))
+        im.paste(tile, (u * PX, v * PX))
+    return im
+
+
+SNOWS = [(0, 0), (1, 0), (0, 1), (1, 1)]
+BEDS_ = [(LAST - FIRST - 1, 0), (LAST - FIRST - 2, 0)]
+
+
+# ------------------------------------------------------------ output --------
+LIGHT = dict(longitude=40, latitude=60, diffuse=[.10, .095, .08], ambient=[.915, .91, .925])
+
+
 def world_triangles():
     out = []
     for m, x, y, z, a, s in PLACED:
         for t, chunks in m.parts.items():
-            v = np.concatenate(chunks)[:, :3] * s
-            p = np.stack([v[:, 0] * cos(a) + v[:, 2] * sin(a) + x, v[:, 1] + y, -v[:, 0] * sin(a) + v[:, 2] * cos(a) + z], 1)
+            if t == INK: continue
+            v = np.concatenate(chunks)[:, :3] * s; p = np.stack([v[:, 0] * cos(a) + v[:, 2] * sin(a) + x, v[:, 1] + y, -v[:, 0] * sin(a) + v[:, 2] * cos(a) + z], 1)
+            if PICS[t][0] == 1:                              # cards count as round shapes from above
+                q = p.reshape(-1, 6, 3); lo, hi = q.min(1), q.max(1); r = (hi[:, 0] - lo[:, 0]) * (.10 if "lamp" in t else .42); g = np.arange(9) * pi / 4; e = np.stack([np.sin(g), 0 * g, np.cos(g)], 1); c = (lo + hi) / 2; c[:, 2] = lo[:, 2]
+                parts = []
+                for f in ((.2, .45, .7, .9) if "lamp" in t or "wood" in t else (.55,)):
+                    k = c.copy(); k[:, 1] = lo[:, 1] + (hi[:, 1] - lo[:, 1]) * f; w = r * (1 if "lamp" not in t or f < .85 else 2.4) * (.3 if "wood" in t and f < .3 else 1)
+                    parts += [np.stack([k, k + w[:, None] * e[i], k + w[:, None] * e[i + 1]], 1) for i in range(8)]
+                p = np.concatenate(parts).reshape(-1, 3)
             out.append((t, p.reshape(-1, 3, 3)))
     return out
 
 
-LIGHT = dict(longitude=40, latitude=66, diffuse=[.26, .23, .19], ambient=[.82, .80, .84])
-
-
-def shadow_map(tris, heights, size=1024):
-    lo, la = math.radians(LIGHT["longitude"]), math.radians(LIGHT["latitude"])
-    L = np.array([-cos(la) * sin(lo), sin(la), cos(la) * cos(lo)])
-    k = size / (2 * HALF)
-    out = np.full((size, size), 1.0, "f4")
-    see = [np.asarray(im)[..., 3].mean() / 255 for im in IMG]
-    for level in (0, TERRACE):
-        im = np.zeros((size, size), "u1")
+def shadow_map(tris, size_=1024):
+    lo, la = rad(LIGHT["longitude"]), rad(LIGHT["latitude"]); L = np.array([-cos(la) * sin(lo), sin(la), cos(la) * cos(lo)]); k = size_ / (2 * HALF); c = (np.arange(size_) + .5) / k - HALF; X, Z = np.meshgrid(c, c); plaza = np.hypot(X, Z) < 165; out = np.ones((size_, size_), "f4")
+    see = {t: np.asarray(PICS[t][1])[..., 3].astype(float).mean() / 255 for t in PICS}
+    for level, where in ((0, plaza), (BANK, ~plaza)):
+        im = np.zeros((size_, size_), "u1")
         for t, p in tris:
-            if see[t] < .45: continue
-            q = p[(p[:, :, 1].max(1) > level + 1.2)]
-            y = np.maximum(q[:, :, 1] - level, 0)
-            f = np.stack([q[:, :, 0] - L[0] / L[1] * y, q[:, :, 2] - L[2] / L[1] * y], -1)
+            if t in ("border", "ribbon", "checker", "tread0", "tread1") or see[t] < .30: continue
+            q = p[p[:, :, 1].max(1) > level + 1.2]; y = np.maximum(q[:, :, 1] - level, 0); f = np.stack([q[:, :, 0] - L[0] / L[1] * y, q[:, :, 2] - L[2] / L[1] * y], -1)
             for poly in np.round((f + HALF) * k * 16).astype(np.int32): cv2.fillConvexPoly(im, poly, 255, cv2.LINE_8, 4)
-        s = 1 - cv2.GaussianBlur(im, (0, 0), 1.6).astype("f4") / 255 * .24
-        c = (np.arange(size) + .5) / k - HALF
-        X, Z = np.meshgrid(c, c)
-        top = (np.abs(X) < 60) & (Z < -120)
-        out = np.where(top == bool(level), s, out)
+        s = 1 - cv2.GaussianBlur(im, (0, 0), .9).astype("f4") / 255 * .33
+        if level == 0:                                       # soft dark ring where the foot of the tree meets the floor
+            s *= 1 - .10 * np.clip(1 - (np.hypot(X, Z) - 32) / 6, 0, 1)
+        out = np.where(where, s, out)
     return Image.fromarray((out * 255).astype("u1"))
 
 
-def minimap(ground_im, tris, size=512):
-    k = size / (2 * HALF)
-    im = Image.new("RGB", (size, size), (157, 179, 154))
-    g = ground_im.resize((round((LAST - FIRST) * 10 * k),) * 2, Image.LANCZOS)
-    im.paste(g, (round(FIRST * 10 * k),) * 2)
-    a = np.asarray(im).copy()
-    c = (np.arange(size) + .5) / k - HALF
-    X, Z = np.meshgrid(c, c)
-    a[np.abs(X - np.vectorize(river_x)(Z)) < 14] = (146, 188, 246)
-    mean = []
-    for t in IMG:
-        q = np.asarray(t).reshape(-1, 4); mean.append(q[q[:, 3] > 127][:, :3].mean(0))
-    flat = [(p[:, 1].mean(), t, p) for t, ps in tris for p in ps if p[:, 1].max() > 2.5]
-    for h, t, p in sorted(flat, key=lambda v: v[0]):
-        col = mean[t] * min(1.08, .9 + h / 260)
-        cv2.fillConvexPoly(a, np.round((p[:, [0, 2]] + HALF) * k).astype(np.int32), tuple(float(min(255, v)) for v in col))
+def minimap(ground_im, tris, size_=512):
+    k = size_ / (2 * HALF); c = (np.arange(size_) + .5) / k - HALF; X, Z = np.meshgrid(c, c); a = np.zeros((size_, size_, 3), "u1"); a[:] = rgb("#93a6e0"); R_ = np.hypot(X, Z)
+    for x, z, r in ISLANDS: a[np.hypot(X - x, Z - z) < r - 2] = rgb("#e6eeff")
+    g = np.asarray(ground_im.resize((round((LAST - FIRST) * 10 * k),) * 2, Image.LANCZOS)); o = round(FIRST * 10 * k); big = np.zeros_like(a); big[o:o + len(g), o:o + len(g)] = g; a[R_ < 153] = big[R_ < 153]; a = a.copy()
+    mean = {}
+    for t, (_, im) in PICS.items(): q = np.asarray(im).reshape(-1, 4); q = q[q[:, 3] > 127]; mean[t] = q[:, :3].mean(0) if len(q) else np.zeros(3)
+    allp = [(p[:, 1].mean(), t, p) for t, ps in tris for p in ps if p[:, 1].max() > (.3 if t in ("border",) or "tread" in t else 2.5) or t == "checker"]
+    for h, t, p in sorted(allp, key=lambda v: v[0]): cv2.fillConvexPoly(a, np.round((p[:, [0, 2]] + HALF) * k).astype(np.int32), tuple(float(min(255, v)) for v in mean[t] * min(1.1, .94 + max(0, h) / 400)))
     return Image.fromarray(a)
 
 
 def water_frames(out, count=16, n=128):
-    """A looping, tiling ripple in four pixel colours."""
-    y, x = np.mgrid[:n, :n] * 2 * pi / n
-    pal = np.array([[136, 180, 244], [150, 194, 250], [174, 212, 255], [226, 242, 255]], "u1")
-    out.mkdir(parents=True, exist_ok=True)
+    """Calm soda with long pale streaks, looping and tiling."""
+    pal = np.array([rgb(c) for c in ("#86a0dc", "#93ade4", "#abc0ee", "#dbe8ff")], "u1"); r = np.random.default_rng(17); out.mkdir(parents=True, exist_ok=True)
+    marks = [(r.integers(0, n), r.integers(0, n // 2) * 2, r.integers(6, 30), r.uniform(0, 2 * pi), r.choice([0, 2, 2, 3], p=[.3, .3, .25, .15])) for _ in range(210)]
     for i in range(count):
-        t = 2 * pi * i / count
-        v = np.sin(x * 2 + np.sin(y * 3 + t) * 1.1 + t) + np.sin(y * 4 + np.sin(x * 2 - t) * 1.3) * .8 + np.sin(x * 3 - y * 2 + t) * .5
-        q = np.where(v > 1.75, 3, np.where(v > 1.2, 2, np.where(v > -.3, 1, 0)))
-        Image.fromarray(pal[q]).save(out / f"w{i}.jpg", quality=90, subsampling=0)
+        t = 2 * pi * i / count; a = np.full((n, n), 1)
+        for x, y, w, f, tone in marks:
+            k = .5 + .5 * sin(t + f)
+            if tone == 3 and k < .45: continue
+            w_ = max(2, round(w * (.35 + .65 * k) * (.5 if tone == 3 else 1))); x0 = round(x + 3 * sin(t + f * 2)); a[y, np.arange(x0 - w_ // 2, x0 + w_ // 2) % n] = tone
+            if tone == 2 and w > 18: a[(y + 1) % n, np.arange(x0 - w_ // 4, x0 + w_ // 3) % n] = tone
+        Image.fromarray(pal[a]).save(out / f"w{i}.jpg", quality=90, subsampling=0)
+
+
+def sheets():
+    """Pack the pictures into few sheets, so the whole city needs only a handful of draw calls."""
+    out, where = [], {}
+    for sheet, wide in ((0, 1408), (1, 1024), (2, 8)):
+        names = sorted((k for k, (s, _) in PICS.items() if s == sheet and k in USED), key=lambda k: -size(k)[1]); x = y = row = 0; spots = []
+        for k in names:
+            w, h = size(k)
+            if x + w + 2 > wide: x, y, row = 0, y + row, 0
+            spots.append((k, x + 1, y + 1)); x += w + 2; row = max(row, h + 2)
+        im = Image.new("RGBA", (wide, y + row), (0, 0, 0, 0))
+        for k, u, v in spots:
+            p = PICS[k][1]; w, h = p.size                       # repeat the edge once, so neighbours never bleed in
+            for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)): im.paste(p, (u + dx, v + dy))
+            im.paste(p, (u, v)); where[k] = (len(out), u / wide, v / im.size[1], w / wide, h / im.size[1], .02 / wide, .02 / im.size[1])
+        out.append(im)
+    return out, where
 
 
 def save_png(im, path, colours=None):
-    if colours:
-        im = im.convert("RGB").quantize(colours, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
-    im.save(path)
+    if colours: im = im.convert("RGB").quantize(colours, Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    im.save(path, optimize=True)
 
 
 def main():
-    blocks = layout()
-    keep = DEST / "sounds"
-    sounds = {p.name: p.read_bytes() for p in keep.iterdir()} if keep.exists() else {}
-    ambient = json.loads((GAME / "assets/maps/prontera_plaza/ambient.json").read_text())
+    global USED
+    blocks = layout(); USED = {t for m, *_ in PLACED for t in m.parts}
+    ambient = json.loads((GAME / "assets/maps/prontera_plaza/ambient.json").read_text()); old = GAME / "assets/maps/prontera_plaza/sounds"; sounds = {p.name: p.read_bytes() for p in old.iterdir()} if old.exists() else {}
     if DEST.exists(): shutil.rmtree(DEST)
     (DEST / "models").mkdir(parents=True)
-    if sounds:
-        keep.mkdir()
-        for name, b in sounds.items(): (keep / name).write_bytes(b)
-    heights, alt = terrain()
-    heights.tofile(DEST / "heights.bin"); alt.tofile(DEST / "altitude.bin")
-    walk = walk_mask(blocks); walk.astype("u1").tofile(DEST / "walk.bin")
-    (DEST / "walls.bin").write_bytes(b"")
-    ground_im = paint_ground()
-    save_png(ground_im, DEST / "atlas.png", 256)
-    n = LAST - FIRST
-    cells = np.zeros((N, N, 8), "<f4")
-    e = .5 / (n * PX)
+    if sounds: (DEST / "sounds").mkdir(); [(DEST / "sounds" / k).write_bytes(b) for k, b in sounds.items()]
+    heights, alt, top = terrain(); heights.tofile(DEST / "heights.bin"); alt.tofile(DEST / "altitude.bin"); walk = walk_mask(blocks); walk.astype("u1").tofile(DEST / "walk.bin"); (DEST / "walls.bin").write_bytes(b"")
+    ground_im = paint_ground(); save_png(ground_im, DEST / "atlas.png", 256); n = LAST - FIRST; cells = np.zeros((N, N, 8), "<f4"); e = .5 / (n * PX)
     for j in range(N):
         for i in range(N):
-            a = i if FIRST <= i < LAST else FIRST + (i * 7) % 2
-            b = j if FIRST <= j < LAST else FIRST + (j * 5) % 2
-            if a != i or b != j: a, b = FIRST + (i * 7 + j) % 2, FIRST + (j * 5 + i) % 2
-            u0, u1, v0, v1 = (a - FIRST) / n + e, (a - FIRST + 1) / n - e, (b - FIRST) / n + e, (b - FIRST + 1) / n - e
-            cells[j, i] = u0, v0, u1, v0, u0, v1, u1, v1
+            a, b = (i - FIRST, j - FIRST) if top[j, i] else (SNOWS[(i * 7 + j * 5) % 4] if -heights[j, i].min() > WATER - 5 else BEDS_[(i + j) % 2])
+            u0, u1, v0, v1 = a / n + e, (a + 1) / n - e, b / n + e, (b + 1) / n - e; cells[j, i] = u0, v0, u1, v0, u0, v1, u1, v1
     cells.tofile(DEST / "cells.bin")
-    data, models, at = [], [], 0
+    pages, where = sheets(); data, models, at = [], [], 0
     for m in MODELS:
-        meshes = []
+        groups = {}
         for t, chunks in m.parts.items():
-            v = np.concatenate(chunks) * (1, -1, -1, 1, 1)
-            meshes.append(dict(tex=t, offset=at, count=len(v))); at += v.size; data.append(v)
+            page, u, v, w, h, ex, ey = where[t]; q = np.concatenate(chunks).copy(); q[:, 3] = u + ex + q[:, 3].clip(0, 1) * (w - 2 * ex); q[:, 4] = v + ey + q[:, 4].clip(0, 1) * (h - 2 * ey); groups.setdefault(page, []).append(q)
+        meshes = []
+        for page, q in sorted(groups.items()): q = np.concatenate(q) * (1, -1, -1, 1, 1); meshes.append(dict(tex=page, offset=at, count=len(q))); at += q.size; data.append(q)
         models.append(dict(file="candy/" + m.name, meshes=meshes))
     np.concatenate(data).astype("<f4").tofile(DEST / "models.bin")
-    for i, im in enumerate(IMG): im.save(DEST / f"models/t{i}.png")
+    for i, im in enumerate(pages): save_png(im, DEST / f"models/t{i}.png")
     instances = [dict(m=MODELS.index(m), pos=[round(x, 3), round(-y, 3), round(-z, 3)], rot=[0, round(-math.degrees(a), 3), 0], scale=[round(s, 4)] * 3) for m, x, y, z, a, s in PLACED]
-    water = dict(level=-WATER, type=0, waveHeight=.25, waveSpeed=2, wavePitch=50, animSpeed=3, frames=16, shore=1, alpha=.72)
+    water = dict(level=-WATER, type=0, waveHeight=.25, waveSpeed=1.6, wavePitch=50, animSpeed=4, frames=16, shore=1, alpha=.96)
     text = lambda name, v: (DEST / name).write_text(json.dumps(v, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf8")
-    text("models.json", dict(textures=[f"models/t{i}.png" for i in range(len(IMG))], models=models, instances=instances, water=water, light=LIGHT))
-    water_frames(DEST / "water")
-    tris = world_triangles()
-    shadow_map(tris, heights).save(DEST / "shadow.png")
-    dark = 255 - np.asarray(Image.open(DEST / "shadow.png")).astype(float)     # lilac light inside the shade
-    save_png(Image.fromarray(np.stack([dark * .32, dark * .12, dark * .8], -1).clip(0, 255).astype("u1")), DEST / "light.png")
-    save_png(minimap(ground_im, tris), DEST / "minimap.png", 256)
-    text("ambient.json", ambient)
-    text("map.json", dict(name="prontera_plaza", source="scripts/candy-plaza/build.py", models="models.json", ambient="ambient.json",
-         collision=dict(file="walk.bin", w=2 * N, h=2 * N), altitude=dict(file="altitude.bin", w=2 * N, h=2 * N), width=N, height=N, lightmapCell=6,
+    # lit: sheets with shining pixels; cards: pictures that face the player; outline: dark shell around the models; reach: farthest walk from the middle
+    text("models.json", dict(textures=[f"models/t{i}.png" for i in range(len(pages))], models=models, instances=instances, water=water, light=LIGHT, lit=[0, 1], cards=[1], outline=[2],
+         lights=[[round(float(v), 2) for v in q] for q in LIGHTS], reach=max(WALK.values()), edgeFog=4))
+    water_frames(DEST / "water"); tris = world_triangles(); shadow = shadow_map(tris); shadow.save(DEST / "shadow.png", optimize=True)
+    dark = 255 - np.asarray(shadow).astype(float); save_png(Image.fromarray(np.stack([dark * .30, dark * .13, dark * .86], -1).clip(0, 255).astype("u1")), DEST / "light.png")
+    save_png(minimap(ground_im, tris), DEST / "minimap.png", 256); text("ambient.json", ambient)
+    text("map.json", dict(name="prontera_plaza", source="scripts/candy-plaza/build.py", models="models.json", ambient="ambient.json", collision=dict(file="walk.bin", w=2 * N, h=2 * N), altitude=dict(file="altitude.bin", w=2 * N, h=2 * N), width=N, height=N, lightmapCell=6,
          atlas="atlas.png", cells="cells.bin", heights="heights.bin", walls="walls.bin", zoom=10, shadow="shadow.png", light="light.png", minimap="minimap.png", center=[0, 0]))
-    print(json.dumps(dict(triangles=sum(len(p) for _, p in tris), textures=len(IMG), models=len(MODELS), objects=len(PLACED), walk=int(walk.sum()),
-                          kb=sum(p.stat().st_size for p in DEST.rglob("*") if p.is_file()) // 1024)))
+    size_ = [sum(k["count"] // 3 for k in m["meshes"]) for m in models]
+    print(json.dumps(dict(triangles=sum(size_[k["m"]] for k in instances), sheets=[p.size for p in pages], models=len(MODELS), cards=sum(len(c) for c in CARDS.parts.values()), lights=len(LIGHTS), walk=int(walk.sum()), kb=sum(p.stat().st_size for p in DEST.rglob("*") if p.is_file()) // 1024)))
 
 
 if __name__ == "__main__":

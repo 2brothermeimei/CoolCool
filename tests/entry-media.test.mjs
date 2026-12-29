@@ -82,10 +82,10 @@ test("requests start lazily, reuse one chunk, and keep identical images owned by
   const results = await Promise.all(["eddga","mastering","dark_lord"].map(key=>media.portrait(key)));
   assert.ok(results.every(r=>r.startsWith("data:image/webp;base64,")));
   assert.equal(calls.length,1);
-  const [a,b] = await Promise.all([one("models/t32.png"),two("models/t32.png")]);
+  const [a,b] = await Promise.all([one("models/t1.png"),two("models/t1.png")]);
   assert.notEqual(a,b);
   assert.equal(a.split("#")[0],b.split("#")[0]);
-  await one("models/t32.png");
+  await one("models/t1.png");
   assert.equal(calls.length,3);
 });
 
