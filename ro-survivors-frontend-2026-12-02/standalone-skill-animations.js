@@ -1,5 +1,6 @@
 import { fetchAsset } from "./standalone-asset-timeout.js";
 import { playAsuraStrike, preloadAsuraStrike } from "./standalone-asura-strike-vfx.js";
+import { playMagnumBreak, preloadMagnumBreak } from "./standalone-magnum-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -153,6 +154,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
+    if (id === "magnum" && !legacy(id)) return preloadMagnumBreak();
     return Promise.all([spec.name, spec.bottom, spec.second, spec.caster, spec.field,
       spec.projectile, spec.hit, spec.waiting, spec.reaction]
       .filter(Boolean).map(request));
@@ -258,6 +260,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     // Until its art has loaded the cast shows nothing, instead of flashing the old clip.
     if (id === "asura_strike" && !legacy(id)) {
       if (game.player) playAsuraStrike(game, Sprite, Container, x - game.player.x, y - game.player.y);
+      return;
+    }
+    if (id === "magnum" && !legacy(id)) {
+      playMagnumBreak(game, Sprite, Container, x, y, radius);
       return;
     }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
