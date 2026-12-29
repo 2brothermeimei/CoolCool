@@ -1004,11 +1004,15 @@ export function registerAdvancedSkills(registry, Weapon, { text, ring, decal, so
         game.player.facingX = point.x - origin.x;
         game.player.facingY = point.y - origin.y;
       }
-      game.player.cast();
+      // Only the displayed pose changes; the attack still resolves in this cast.
+      if (this.id === "advanced_meteor_assault" && !animation?.legacy?.(this.id) &&
+          game.player.attackAction && game.player.pose) game.player.pose(game.player.attackAction);
+      else game.player.cast();
       sound(skill.sound);
 
       const show = (at, size, roll) => {
-        if (animation?.(game, this.id, at, size, undefined, roll)) return;
+        const anchor = this.id === "advanced_soul_rend" && enemy ? { ...at, target: enemy } : at;
+        if (animation?.(game, this.id, anchor, size, undefined, roll)) return;
         if (game.fxRoom()) ring(game, at, size, skill.color, 340);
       };
       const duration = (skill.duration ?? 0) * (1 + mod.duration);

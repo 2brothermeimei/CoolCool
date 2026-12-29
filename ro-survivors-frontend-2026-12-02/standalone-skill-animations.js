@@ -1,3 +1,4 @@
+import { hasAssassinCandy, playAssassinCandy, preloadAssassinCandy } from "./standalone-assassin-candy-vfx.js";
 import { fetchAsset } from "./standalone-asset-timeout.js";
 import { playAsuraStrike, preloadAsuraStrike } from "./standalone-asura-strike-vfx.js";
 
@@ -150,6 +151,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function preload(id) {
     if (quality() === "off") return;
+    if (hasAssassinCandy(id) && !legacy(id)) return preloadAssassinCandy(id);
     const spec = resolve(id);
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
@@ -489,6 +491,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
   }
 
   function advanced(game, id, at, radius, duration, roll, event) {
+    if (hasAssassinCandy(id) && !legacy(id)) {
+      if (quality() === "off" || !game.fxRoom?.()) return true;
+      return playAssassinCandy(game, Container, Sprite, id, at);
+    }
     if (!skillAnimations[id]) return false;
     if (event === "reaction") {
       const spec = resolve(id);
