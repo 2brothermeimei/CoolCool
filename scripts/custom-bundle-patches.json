@@ -182,9 +182,9 @@
     },
     {
       "id": "main-30",
-      "find": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||we[s].weapons&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({",
-      "replace": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||!isNoahJob(this.classDef.id)&&we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({",
-      "marker": "of VE(this.classDef.id,this.loadout.learned))we[s].needsShield&&!this.loadout.shield||!isNoahJob(this.classDef.id)&&we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(((t=this.loadout.weapon)==null?void 0:t.wtype)??\"\")||!this.skillLevel(s)&&!this.banished.has(s)&&e.push({"
+      "find": "function eligibleSkillCards(job,loadout) {\n  return VE(job,loadout.learned).filter(({id}) => {\n    const skill = we[id];\n    return (!skill.needsShield || loadout.shield) &&\n      (!skill.weapons || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"));\n  }).map(({id}) => id);\n}",
+      "replace": "function eligibleSkillCards(job,loadout) {\n  return VE(job,loadout.learned).filter(({id}) => {\n    const skill = we[id];\n    return (!skill.needsShield || loadout.shield) &&\n      (!skill.weapons || isNoahJob(job) || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"));\n  }).map(({id}) => id);\n}",
+      "marker": "(!skill.weapons || isNoahJob(job) || loadout.weapon?.itemId===1199 || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"))"
     },
     {
       "id": "main-31",
@@ -344,9 +344,9 @@
     },
     {
       "id": "main-57",
-      "find": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||skill.weapons.includes(loadout.weapon?.wtype??\"\"));",
-      "replace": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(loadout.weapon?.wtype??\"\"));",
-      "marker": "\n    return (!skill.needsShield||loadout.shield)&&(!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(loadout.weapon?.wtype??\"\"));"
+      "find": "(!skill.weapons || isNoahJob(job) || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"))",
+      "replace": "(!skill.weapons || isNoahJob(job) || loadout.weapon?.itemId===1199 || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"))",
+      "marker": "(!skill.weapons || isNoahJob(job) || loadout.weapon?.itemId===1199 || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"))"
     },
     {
       "id": "main-58",
@@ -608,9 +608,9 @@
     },
     {
       "id": "chrono-full-draft",
-      "find": "freshChoices(){var t;const e=[];",
-      "replace": "freshChoices(){if(this.classDef.id===CHRONO_JOB)return [];var t;const e=[];",
-      "marker": "freshChoices(){if(this.classDef.id===CHRONO_JOB)return [];var t;const e=[];"
+      "find": "freshChoices(){\n  if (this.slots.length >= this.maxSkills) return [];",
+      "replace": "freshChoices(){\n  if(this.classDef.id===CHRONO_JOB)return [];\n  if (this.slots.length >= this.maxSkills) return [];",
+      "marker": "freshChoices(){\n  if(this.classDef.id===CHRONO_JOB)return [];\n  if (this.slots.length >= this.maxSkills) return [];"
     },
     {
       "id": "chrono-full-panel",
@@ -620,9 +620,9 @@
     },
     {
       "id": "chrono-full-advance",
-      "find": "this.updateRunWeapons(e);if(!n&&!timeStopped)for(const A of ns.tick)A(this,e);",
-      "replace": "this.updateRunWeapons(e);if(!n&&!timeStopped){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}",
-      "marker": "this.updateRunWeapons(e);if(!n&&!timeStopped){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}"
+      "find": "this.updateRunWeapons(e);if(!n&&!immobilized)for(const A of ns.tick)A(this,e);",
+      "replace": "this.updateRunWeapons(e);if(!n&&!immobilized){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}",
+      "marker": "this.updateRunWeapons(e);if(!n&&!immobilized){tickChronoCombat(this,e);for(const A of ns.tick)A(this,e);}"
     },
     {
       "id": "chrono-full-clear",
@@ -928,15 +928,15 @@
     },
     {
       "id": "soul_linker-23",
-      "find": "  const bodyJob = appearance.bodyJob ?? baseJob;\n",
-      "replace": "  const bodyJob = jobCosmeticBody(job, look, gender, characters.bodies) ?? appearance.bodyJob ?? baseJob;\n",
-      "marker": "  const bodyJob = jobCosmeticBody(job, look, gender, characters.bodies) ?? appearance.bodyJob ?? baseJob;\n"
+      "find": "export function characterBodyJob(job, look) {\n  if (look.advancedOutfit === true) {\n    const { bodyJob } = advancedAppearance(job, look.gender, Ma.manifest.characters.bodies);\n    if (bodyJob) return bodyJob;\n  }\n  return kP(job);\n}",
+      "replace": "export function characterBodyJob(job, look) {\n  const cosmetic = jobCosmeticBody(job, look, look.gender, Ma.manifest.characters.bodies);\n  if (cosmetic) return cosmetic;\n  if (look.advancedOutfit === true) {\n    const { bodyJob } = advancedAppearance(job, look.gender, Ma.manifest.characters.bodies);\n    if (bodyJob) return bodyJob;\n  }\n  return kP(job);\n}",
+      "marker": "const cosmetic = jobCosmeticBody(job, look, look.gender, Ma.manifest.characters.bodies);"
     },
     {
       "id": "soul_linker-24",
       "find": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n  ) : undefined;",
-      "replace": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;",
-      "marker": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (appearance.bodyJob ? equipment?.weapons[appearance.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;"
+      "replace": "  const weaponPath = weapon ? (\n    dV(bodyJob,gender,weapon,offhand)\n    ?? (bodyJob !== baseJob ? dV(baseJob,gender,weapon,offhand) : undefined)\n    ?? equipment?.weapons[bodyJob]?.[gender]?.[weapon]\n    ?? equipment?.weapons[baseJob]?.[gender]?.[weapon]\n    ?? (look.advancedOutfit === true ? equipment?.weapons[advancedAppearance(job, gender, characters.bodies)?.bodyJob]?.[gender]?.[weapon] : undefined)\n  ) : undefined;",
+      "marker": "?? (look.advancedOutfit === true ? equipment?.weapons[advancedAppearance(job, gender, characters.bodies)?.bodyJob]?.[gender]?.[weapon] : undefined)"
     },
     {
       "id": "chrono-first-rules-import-registry",
