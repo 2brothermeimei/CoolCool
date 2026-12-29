@@ -1,0 +1,435 @@
+{
+ "frames": [
+  {
+   "filename": "candy-heal-v2a 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 1",
+   "frame": {
+    "x": 204,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 2",
+   "frame": {
+    "x": 408,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 3",
+   "frame": {
+    "x": 612,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 4",
+   "frame": {
+    "x": 0,
+    "y": 156,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 5",
+   "frame": {
+    "x": 204,
+    "y": 156,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 6",
+   "frame": {
+    "x": 408,
+    "y": 156,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 7",
+   "frame": {
+    "x": 612,
+    "y": 156,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 8",
+   "frame": {
+    "x": 0,
+    "y": 312,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 9",
+   "frame": {
+    "x": 204,
+    "y": 312,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 10",
+   "frame": {
+    "x": 408,
+    "y": 312,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 11",
+   "frame": {
+    "x": 612,
+    "y": 312,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 12",
+   "frame": {
+    "x": 0,
+    "y": 468,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 13",
+   "frame": {
+    "x": 204,
+    "y": 468,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 14",
+   "frame": {
+    "x": 408,
+    "y": 468,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 15",
+   "frame": {
+    "x": 612,
+    "y": 468,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 16",
+   "frame": {
+    "x": 0,
+    "y": 624,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-heal-v2a 17",
+   "frame": {
+    "x": 204,
+    "y": 624,
+    "w": 204,
+    "h": 156
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 204,
+    "h": 156
+   },
+   "sourceSize": {
+    "w": 204,
+    "h": 156
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "candy-heal-v2a.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 816,
+   "h": 780
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "candy-heal-v2a",
+    "from": 0,
+    "to": 17,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "holy/candy-heal-v2a",
+   "name": "Candy heal v2a",
+   "fps": 30,
+   "loop": false,
+   "frames": 18,
+   "frameSize": [
+    204,
+    156
+   ],
+   "pivot": [
+    102,
+    96
+   ],
+   "columns": 4
+  }
+ }
+}

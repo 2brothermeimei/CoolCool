@@ -1,0 +1,347 @@
+{
+ "frames": [
+  {
+   "filename": "candy-coldbolt-v5 0",
+   "frame": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 1",
+   "frame": {
+    "x": 128,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 2",
+   "frame": {
+    "x": 256,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 3",
+   "frame": {
+    "x": 384,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 4",
+   "frame": {
+    "x": 0,
+    "y": 144,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 5",
+   "frame": {
+    "x": 128,
+    "y": 144,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 6",
+   "frame": {
+    "x": 256,
+    "y": 144,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 7",
+   "frame": {
+    "x": 384,
+    "y": 144,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 8",
+   "frame": {
+    "x": 0,
+    "y": 288,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 9",
+   "frame": {
+    "x": 128,
+    "y": 288,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 10",
+   "frame": {
+    "x": 256,
+    "y": 288,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 11",
+   "frame": {
+    "x": 384,
+    "y": 288,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 12",
+   "frame": {
+    "x": 0,
+    "y": 432,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  },
+  {
+   "filename": "candy-coldbolt-v5 13",
+   "frame": {
+    "x": 128,
+    "y": 432,
+    "w": 128,
+    "h": 144
+   },
+   "rotated": false,
+   "trimmed": false,
+   "spriteSourceSize": {
+    "x": 0,
+    "y": 0,
+    "w": 128,
+    "h": 144
+   },
+   "sourceSize": {
+    "w": 128,
+    "h": 144
+   },
+   "duration": 33
+  }
+ ],
+ "meta": {
+  "app": "https://github.com/patch-gg/pixelfx",
+  "version": "1",
+  "image": "candy-coldbolt-v5.png",
+  "format": "RGBA8888",
+  "size": {
+   "w": 512,
+   "h": 576
+  },
+  "scale": "1",
+  "frameTags": [
+   {
+    "name": "candy-coldbolt-v5",
+    "from": 0,
+    "to": 13,
+    "direction": "forward"
+   }
+  ],
+  "pixelfx": {
+   "id": "ice/candy-coldbolt-v5",
+   "name": "Candy coldbolt v5",
+   "fps": 30,
+   "loop": false,
+   "frames": 14,
+   "frameSize": [
+    128,
+    144
+   ],
+   "pivot": [
+    64,
+    112
+   ],
+   "columns": 4
+  }
+ }
+}

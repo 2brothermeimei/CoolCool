@@ -1,6 +1,7 @@
 import { fetchAsset } from "./standalone-asset-timeout.js";
 import { playAsuraStrike, preloadAsuraStrike } from "./standalone-asura-strike-vfx.js";
 import { playMagnumBreak, preloadMagnumBreak } from "./standalone-magnum-vfx.js";
+import { playBash, playColdBolt, playHeal, preloadCandyVfx } from "./standalone-candy-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -60,7 +61,7 @@ export const skillAnimations = {
 // Only the drawing callbacks use these references. A moving projectile or
 // orbit owns its view, while a cast, hit or field lives in the game's FX list.
 const composites = {
-  bash: {}, magnum: { size: 120 }, endure: { self: true },
+  bash: {}, magnum: { size: 120 }, coldbolt: {}, endure: { self: true },
   soul_strike: {}, napalm: { size: 90 },
   double_strafe: { projectile: "double_strafe_flight" },
   arrow_shower: { projectile: "arrow_shower_flight" },
@@ -155,6 +156,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (!spec) return;
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
     if (id === "magnum" && !legacy(id)) return preloadMagnumBreak();
+    if ((id === "bash" || id === "coldbolt" || id === "heal") && !legacy(id)) return preloadCandyVfx(id);
     return Promise.all([spec.name, spec.bottom, spec.second, spec.caster, spec.field,
       spec.projectile, spec.hit, spec.waiting, spec.reaction]
       .filter(Boolean).map(request));
@@ -264,6 +266,18 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     }
     if (id === "magnum" && !legacy(id)) {
       playMagnumBreak(game, Sprite, Container, x, y, radius);
+      return;
+    }
+    if (id === "bash" && !legacy(id)) {
+      playBash(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "coldbolt" && !legacy(id)) {
+      playColdBolt(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "heal" && !legacy(id)) {
+      playHeal(game, Sprite, Container, x, y, radius, target);
       return;
     }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
