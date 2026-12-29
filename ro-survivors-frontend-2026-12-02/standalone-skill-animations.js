@@ -3,6 +3,15 @@ import { fetchAsset } from "./standalone-asset-timeout.js";
 import { playAsuraStrike, preloadAsuraStrike } from "./standalone-asura-strike-vfx.js";
 import { playMagnumBreak, preloadMagnumBreak } from "./standalone-magnum-vfx.js";
 import { playBash, playColdBolt, playHeal, preloadCandyVfx } from "./standalone-candy-vfx.js";
+import {
+  createVenomKnifeHitEffect,
+  createVenomKnifeProjectileView,
+  hasAssassinResetVfx,
+  playGrimtooth,
+  playSonicBlow,
+  playVenomDust,
+  preloadAssassinResetVfx,
+} from "./standalone-assassin-reset-vfx.js";
 
 // Sizes are visual references in sprite pixels. The battle supplies the actual
 // radius for scaling. No timing or target calculation is read back from a clip.
@@ -159,6 +168,7 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     if (id === "asura_strike" && !legacy(id)) return preloadAsuraStrike();
     if (id === "magnum" && !legacy(id)) return preloadMagnumBreak();
     if ((id === "bash" || id === "coldbolt" || id === "heal") && !legacy(id)) return preloadCandyVfx(id);
+    if (hasAssassinResetVfx(id) && !legacy(id)) return preloadAssassinResetVfx(id);
     return Promise.all([spec.name, spec.bottom, spec.second, spec.caster, spec.field,
       spec.projectile, spec.hit, spec.waiting, spec.reaction]
       .filter(Boolean).map(request));
@@ -282,6 +292,14 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
       playHeal(game, Sprite, Container, x, y, radius, target);
       return;
     }
+    if (id === "sonic_blow" && !legacy(id)) {
+      playSonicBlow(game, Sprite, Container, x, y);
+      return;
+    }
+    if (id === "venom_dust" && !legacy(id)) {
+      playVenomDust(game, Sprite, Container, x, y, radius, duration);
+      return;
+    }
     if (id === "heavens_drive" && duration && legacy(id)) return; // Old art plays per tick.
     const scale = spec.scale ?? radius / spec.size;
     // Consume each screen cue once, even when a long render step skips its frame.
@@ -311,6 +329,8 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
     const spec = resolve(id);
     // The approved asura_strike effect already draws its own impact.
     if (id === "asura_strike" && !legacy(id)) return null;
+    if (id === "sonic_blow" && !legacy(id)) return null;
+    if (id === "venom_knife" && !legacy(id)) return createVenomKnifeHitEffect(Sprite, Container, x, y);
     // The old single-stage effects already include the impact.
     if (legacy(id) && !spec.hit && skillAnimations[id].hit) return;
     return clip(spec.hit ?? spec.name, x, y, spec.scale ?? .6);
@@ -329,6 +349,10 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function cone(game, id, x, y, angle, reach, half) {
     if (!game.fxRoom?.()) return;
+    if (id === "grimtooth" && !legacy(id)) {
+      playGrimtooth(game, Sprite, Container, x, y, angle, reach);
+      return;
+    }
     const spec = skillAnimations[id];
     const effect = clip(spec.name, x, y, reach / spec.size);
     effect.upright = false;
@@ -402,6 +426,9 @@ export function createSkillAnimations(scene, Container, makeStr, quality, flyFal
 
   function movingView(id, arrow, fallback) {
     const spec = resolve(id);
+    if (id === "venom_knife" && !legacy(id)) {
+      return createVenomKnifeProjectileView(Sprite, Container, fallback);
+    }
     const effect = clip(spec.projectile ?? spec.name, 0, 0, 1, Infinity, true);
     const view = new Container();
     view.addChild(effect.view);
