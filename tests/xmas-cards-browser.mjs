@@ -25,7 +25,7 @@ const url = await new Promise((resolve, reject) => {
 });
 
 const source = await readFile(new URL("../ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", import.meta.url), "utf8");
-const cardRoll = "o&&ge()<u&&";
+const cardRoll = "o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&";
 assert.equal(source.split(cardRoll).length, 2);
 // Test-only handles, added to the response in this isolated context only.
 const hook = `
@@ -48,7 +48,7 @@ try {
     if (response.status() >= 400 && path.includes("/assets/")) errors.push(path);
   });
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
-    contentType: "text/javascript", body: source.replace(cardRoll, "o&&(window.xmasCardRoll??ge())<u&&") + hook,
+    contentType: "text/javascript", body: source.replace(cardRoll, "o&&(window.xmasCardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&") + hook,
   }));
   await page.goto(url, { waitUntil: "domcontentloaded" });
   await page.waitForFunction(() => window.xmasCardTest && !document.querySelector("#sp-play").disabled, undefined, { timeout: 120000 });

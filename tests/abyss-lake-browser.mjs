@@ -34,7 +34,7 @@ try {
   const source = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source
-      .replace("o&&ge()<u&&", "o&&(window.abyss.cardRoll??ge())<u&&")
+      .replace("o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&", "o&&(window.abyss.cardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
       .replace("abyssCardCounter(this,t,ge)", "abyssCardCounter(this,t,()=>window.abyss.luck??ge())")
       .replace("abyssMagicWard(this,ge)", "abyssMagicWard(this,()=>window.abyss.luck??ge())") + `
       window.abyss = {

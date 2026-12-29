@@ -30,11 +30,11 @@ try {
   page.on("response", r => { if (r.status() >= 400 && r.url().includes("/assets/")) errors.push(r.url()); });
   const source = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
   // Control the egg and card rolls only in this isolated browser.
-  const roll = "ge() < h.fixedEggChance";
+  const roll = "ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)";
   assert.equal(source.split(roll).length, 2);
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
-    contentType: "text/javascript", body: source.replace(roll, "window.knights.eggRoll < h.fixedEggChance")
-      .replace("o&&ge()<u&&", "o&&(window.knights.cardRoll??ge())<u&&") + `
+    contentType: "text/javascript", body: source.replace(roll, "window.knights.eggRoll < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)")
+      .replace("o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&", "o&&(window.knights.cardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&") + `
       window.knights = {
         We, Ff, EG, st, io, II, OI, YG, PARTY_STAGES, qi, Ae, d, cl, hide: () => Gt.hide(), world: () => W,
         Zt, rd, Wl, jt, Ca, wn, sK, Rw, Pt, Lh, ig, K5, vb, removeCard: Xu, An, we, yg,

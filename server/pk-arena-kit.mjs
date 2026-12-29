@@ -66,7 +66,7 @@ export function pkKit(look, value) {
   const { worn, dropped: refused } = pieces(value.gear, line, gender), total = {}, skillMods = {}, seen = new Set();
   let dropped = refused, power = 0;
   const improve = (skill, key, n) => { const mods = skillMods[skill] ??= {}; mods[key] = (mods[key] ?? 0) + n; };
-  for (const { item, tier, quality, refine, affixes, cards, jewels } of worn) {
+  for (const { id, item, tier, quality, refine, affixes, cards, jewels } of worn) {
     const [mult] = RULES.tiers[tier - 1], better = 1 + RULES.refine.slice(0, refine).reduce((sum, n) => sum + n, 0), weapon = item.slot === "weapon";
     let score = 0, extra = 0;
     if (item.base) {
@@ -91,8 +91,10 @@ export function pkKit(look, value) {
         rolled += n === max ? forJob(row.rollScore[tier - 1]) : row.score[scored] * n;
       } else {
         const basic = stat === "basic";
-        if (special || quality < 4 || !basic && (stat !== "skill" || typeof skill !== "string" || !Object.hasOwn(WAR_ACTIONS, skill))) { dropped++; continue; }
+        if (special || quality < 4 || !basic && (stat !== "skill" || typeof skill !== "string")) { dropped++; continue; }
         special = true;
+        // ACS-R custom skills can roll on gear; keep the piece, but only score skills the arena knows.
+        if (!basic && !Object.hasOwn(WAR_ACTIONS, skill)) continue;
         const n = Math.min(amount, basic ? BASIC_ROLL * mult : SKILL_ROLL) * better;
         improve(basic ? "basic" : skill, "dmg", n);
         if (basic || RULES.damaging[look.job]?.includes(skill)) extra += n * RULES.score.skill;
@@ -117,7 +119,7 @@ export function pkKit(look, value) {
       if (index >= holes || typeof key !== "string" || key.length > 48) { dropped++; continue; }
       const parts = key.split("."), [color, what] = parts, util = color === "y" ? parts[2] : null;
       if (parts.length !== (color === "y" ? 4 : 3) || !/^[0-4]$/.test(parts.at(-1)) ||
-          !Object.hasOwn(JEWELS.slots, color) || JEWELS.slots[color] && !JEWELS.slots[color].includes(item.slot)) { dropped++; continue; }
+          !Object.hasOwn(JEWELS.slots, color) || id !== 1199 && JEWELS.slots[color] && !JEWELS.slots[color].includes(item.slot)) { dropped++; continue; }
       const step = Number(parts.at(-1));
       if (color === "r" || color === "y") {
         const recipe = Object.hasOwn(JEWELS.recipes, what) ? JEWELS.recipes[what] : null, ruby = color === "r";
@@ -139,7 +141,12 @@ export function pkKit(look, value) {
     const [id, intimacy, accessory] = Array.isArray(value.pet) ? value.pet : [], pet = typeof id === "string" && Object.hasOwn(PETS, id) ? PETS[id] : null;
     if (pet && whole(intimacy, 0, 1000)) {
       const bond = RULES.intimacy.findLast(([min]) => intimacy >= min)[1] * (accessory === true && pet.acc ? RULES.petAccessory : 1);
-      add(total, pet.stats, bond); power += forJob(pet.points[bond]);
+      // 兔二弟 only grants +20 all stats at Leal; lower bonds keep the revive/guard, not a scaled share.
+      if (id === "erdi") {
+        const loyal = bond >= 1 - 1e-9;
+        add(total, { revives: loyal ? 2 : 1, ...(loyal ? { str: 20, agi: 20, vit: 20, int: 20, dex: 20, luk: 20, maxHpPct: 0.2 } : {}) });
+      } else add(total, pet.stats, bond);
+      power += forJob(pet.points[bond]);
     } else dropped++;
   }
 

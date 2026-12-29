@@ -34,7 +34,7 @@ try {
   const source = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source
-      .replace("o&&ge()<u&&", "o&&(window.ice.cardRoll??ge())<u&&")
+      .replace("o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&", "o&&(window.ice.cardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
  + `
       window.ice = {
         SNOWFLAKE, TWIN_FISTS, QUAKE_SLAM, jt, sK, Ca, An, Zt, wn, Wl, vb, Lh, ig, yg, jr, we, S1, close: ve,

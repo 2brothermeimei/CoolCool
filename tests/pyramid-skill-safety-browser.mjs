@@ -79,13 +79,19 @@ export async function verifyPyramidSkillSafety(page) {
       const pending = () => w.pickups.filter(pickup => !pickup.dead && pickup.kind === "loot" && pickup.src === "osiris");
       const signature = () => pending().map(pickup => ({ ref: pickup.ref, quality: pickup.quality, src: pickup.src }))
         .sort((a, b) => a.ref - b.ref || a.quality - b.quality);
-      const originalDrops = signature(), resumes = [];
+      // Boss / MVP kills now vacuum ground loot, so the two Osiris rolls may already
+      // sit in runLoot by the time the countdown is checked.
+      const held = () => w.runLoot.filter(item => item.src === "osiris")
+        .map(item => ({ ref: item.id ?? item.itemId, quality: item.quality, src: item.src }))
+        .sort((a, b) => a.ref - b.ref || a.quality - b.quality);
+      const currentDrops = () => signature().length ? signature() : held();
+      const originalDrops = currentDrops(), resumes = [];
       for (let i = 0; i < 2; i++) {
         const snapshot = JSON.parse(JSON.stringify(w.snapshot()));
         await prepare(snapshot);
         w.god = false; w.pickShieldUntil = 0; w.hp = 1;
         w.hurtPlayer(w.stats.maxHp + 100, undefined, true);
-        resumes.push({ deadline: w.closeAt, drops: signature(), hp: w.hp, dead: w.player.dead });
+        resumes.push({ deadline: w.closeAt, drops: currentDrops(), hp: w.hp, dead: w.player.dead });
         w.tick(.05);
       }
       for (const pickup of pending()) { w.collect(pickup, undefined, true); pickup.dead = true; }

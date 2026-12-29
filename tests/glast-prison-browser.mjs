@@ -34,8 +34,8 @@ try {
   const source = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", root), "utf8");
   await page.route("**/build/main-B5fPZH1M.js", route => route.fulfill({
     contentType: "text/javascript", body: source
-      .replace("o&&ge()<u&&", "o&&(window.prison.cardRoll??ge())<u&&")
-      .replace("ge()<un(!!e.def.boss)*c", "(window.prison.eggRoll??ge())<un(!!e.def.boss)*c")
+      .replace("o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&", "o&&(window.prison.cardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
+      .replace("ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)", "(window.prison.eggRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)")
       .replace("prisonCardCounter(this,t,ge)", "prisonCardCounter(this,t,()=>window.prison.luck??ge())")
       .replace("race: jr[enemy.def.id]?.race, random: ge,", "race: jr[enemy.def.id]?.race, random: () => window.prison.luck ?? ge(),") + `
       window.prison = {

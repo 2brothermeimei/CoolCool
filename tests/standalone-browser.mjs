@@ -214,7 +214,9 @@ try {
       if (earned.jobExp !== 100) throw Error(`Second-job EXP suppressed: ${job.id}`);
       outcomes.push({job:job.id,preservedFirstTalent:talent.id,baseBackup:current.standalonePromotion,originalBytes:before.length});
     }
-    const extended = t.Wt.filter(j => j.tier === 'extended');
+    // Upstream later marked Star Gladiator / Soul Linker as extended, and ACS-R added 力力.
+    // Keep checking the original three extended first jobs that this migration path unlocks.
+    const extended = t.Wt.filter(j => ['taekwon','ninja','gunslinger'].includes(j.id));
     if (extended.length !== 3 || extended.some(j => t.ox(j.id) !== undefined || !t.I1(j))) throw Error('Extended jobs still locked');
     return outcomes;
   });
@@ -476,7 +478,9 @@ try {
   report.combat=[];
   const classes=await page.evaluate(()=>{const t=window.__roTest;return [...t.classes(),...t.Wt.filter(j=>j.tier==='extended').map(j=>({id:j.id,skills:(t.Rc[j.id]??t.ug[j.id]??[]).filter(id=>t.we[id]?.create)}))]});
   // Taekwon 5, Ninja 5 and Gunslinger 6 drawn from the start; Ninja learns Mirror Image from a talent.
-  assert.equal(classes.slice(15).reduce((n,j)=>n+j.skills.length,0),16);
+  // Later extended jobs (Star Gladiator, Soul Linker, 力力) are not part of this starting-skill count.
+  const startingSkills = Object.fromEntries(classes.map(job => [job.id, job.skills.length]));
+  assert.equal((startingSkills.taekwon ?? 0) + (startingSkills.ninja ?? 0) + (startingSkills.gunslinger ?? 0), 16);
   for(const job of classes) {
     const outcome=await page.evaluate(async job=>{
       const t=window.__roTest;t.close();const c=t.make(job.id);

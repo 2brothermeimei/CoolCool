@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { pkKit } from "../server/pk-arena-kit.mjs";
 import { CARDS, ITEMS, JEWELS, JOBS, PETS, RULES } from "../server/pk-arena-data.mjs";
-import { WAR_CARDS } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
+import { WAR_CARDS, WAR_JOBS } from "../ro-survivors-frontend-2026-12-02/standalone-guild-war-rules.js";
 
 const repo = new URL("../", import.meta.url), COUNT = Number(process.env.PK_KITS ?? 1150);
 const main = await readFile(new URL("ro-survivors-frontend-2026-12-02/build/main-B5fPZH1M.js", repo), "utf8");
@@ -103,7 +103,9 @@ try {
   await page.waitForFunction(() => window.pkKits && !document.querySelector("#sp-play").disabled, null, { timeout: 120000 });
   const catalog = await page.evaluate(() => window.pkCatalog());
   for (const key of Object.keys(setup)) assert.deepEqual(catalog[key], setup[key], key);
-  const list = JSON.parse(await page.evaluate(([data, count]) => window.pkKits(data, count, 7), [catalog, COUNT]));
+  // Custom ACS-R classes stay in the catalog, but PK combat still uses the guild-war job list.
+  const arenaJobs = catalog.jobs.filter(job => Object.hasOwn(WAR_JOBS, job));
+  const list = JSON.parse(await page.evaluate(([data, count]) => window.pkKits(data, count, 7), [{ ...catalog, jobs: arenaJobs }, COUNT]));
   if (process.env.PK_DUMP) await writeFile(process.env.PK_DUMP, JSON.stringify(list));
   const wrong = {}, seen = new Set(), size = [], powers = [];
   const note = (what, entry, more) => { const row = wrong[what] ??= { count: 0, example: null }; row.count++; row.example ??= JSON.stringify({ job: entry.look.job, ...more, kit: entry.kit }).slice(0, 1500); };
@@ -125,7 +127,7 @@ try {
   console.log({ kits: list.length, jobs: seen.size, power: [powers[0], powers[powers.length >> 1], powers.at(-1)], largest: Math.max(...size) });
   if (Object.keys(wrong).length) console.log(wrong);
   assert.deepEqual(Object.fromEntries(Object.entries(wrong).map(([what, { count }]) => [what, count])), {});
-  assert.equal(seen.size, JOBS.length); assert.ok(Math.max(...size) < 12000, "fits into the first message");
+  assert.equal(seen.size, arenaJobs.length); assert.ok(Math.max(...size) < 12000, "fits into the first message");
   console.log("Generated kits match the arena's power, attributes and walking speed");
 } finally {
   server.kill();

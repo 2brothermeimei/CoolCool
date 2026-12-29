@@ -13,10 +13,10 @@ import {townRealtimeFixture} from "./fixtures/town-realtime.mjs";
 
 const root=new URL("../",import.meta.url), game=new URL("ro-survivors-frontend-2026-12-02/",root);
 const main=(await readFile(new URL("build/main-B5fPZH1M.js",game),"utf8"))
-  .replace("ge() < h.fixedEggChance","(window.eggRoll??ge()) < h.fixedEggChance")
-  .replace("o&&ge()<u&&","o&&(window.cardRoll??ge())<u&&")
-  .replace("ge() < ry(id, rate, false)","(window.gearRoll??ge()) < ry(id, rate, false)")
-  .replace("ge() < bossChance","(window.gearRoll??ge()) < bossChance");
+  .replace("ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)","(window.eggRoll??ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,h.fixedEggChance):h.fixedEggChance)")
+  .replace("o&&ge()<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&","o&&(window.cardRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
+  .replace("ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)","(window.gearRoll??ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,ry(id, rate, false) * multiplier * 2):ry(id, rate, false) * multiplier * 2)")
+  .replace("ge() < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)","(window.gearRoll??ge()) < (typeof erdiDropRate===\"function\"?erdiDropRate(this,bossChance):bossChance)");
 const town=JSON.parse(await readFile(new URL("standalone-town-config.json",game),"utf8"));
 town.chatRelay={enabled:false};
 const bus=await townRealtimeFixture(), battle=createPartyServer();

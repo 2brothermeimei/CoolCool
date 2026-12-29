@@ -45,11 +45,18 @@ export { fw, hy, bc, yw, h_, ub, Vl, skillJewels, zs, P_, B_, R5, Fo, tl, gn, Wl
   .catch(error => { throw Error("Review the anchors in build-pk-arena-data.mjs: " + error.message); });
 const { bg: items, bG: cards, bq: tiers, bs: quality, bm: tierBonuses, bn: affixBonuses, br: rare, bf: twoHanded, bV: itemJobs, c2: cardSlot, bU: slots,
   cL: assets, d0: itemName, e: settings, cf: sockets, bH: damaging, J: first, c: second, equipmentBaseStats, offhandTypes, cv: rollAffixes, d2: affixCount, f7: walking } = await import(registry);
-const { WAR_CARDS, WAR_WEAPONS } = await import(new URL("standalone-guild-war-catalog.js", root));
+const { WAR_CARDS, WAR_JOBS, WAR_WEAPONS } = await import(new URL("standalone-guild-war-catalog.js", root));
+// 二弟的閻魔刀 is registered when the standalone game starts, not in the native item table.
+const { registerEnmaGear, enmaName, setEnmaText } = await import(new URL("standalone-enma.js", root));
+registerEnmaGear(items);
 
 // The dashboard lists the items by their Chinese names.
 assets.manifest = JSON.parse(await readFile(new URL("assets/manifest.json", root), "utf8"));
 function chineseName(id) {
+  if (Number(id) === 1199) {
+    setEnmaText((_, __, zh) => zh);
+    return enmaName();
+  }
   const lang = settings.lang;
   settings.lang = "zh-TW";
   try { return itemName(id); } finally { settings.lang = lang; }
@@ -85,7 +92,7 @@ function tierScores(make) {
 
 const ITEMS = {};
 for (const item of Object.values(items)) {
-  const weapon = item.slot === "weapon", special = tierBonuses(item.id, 1), allowed = itemJobs(item);
+  const weapon = item.slot === "weapon", special = tierBonuses(item.id, 1), allowed = itemJobs(item) ?? (item.id === 1199 ? jobs : undefined);
   for (const { tier } of tiers.slice(1)) for (const [key, n] of Object.entries(amounts(tierBonuses(item.id, tier)))) if (!same(n, amounts(special)[key] * tiers[tier - 1].mult)) throw Error("Uneven tiers: " + item.id);
   const base = item.starter ? null : equipmentBaseStats(item, 1, 0), stats = amounts(item.bonuses), extra = amounts(special);
   ITEMS[item.id] = { slot: item.slot, jobs: allowed, gender: item.gender, starter: item.starter, rare: rare(item.id) || undefined, two: weapon && twoHanded(item) || undefined, type: item.wtype,
@@ -93,7 +100,17 @@ for (const item of Object.values(items)) {
     sockets: Array.from(quality, (_, q) => sockets(item.id, q)), stats: Object.keys(stats).length ? stats : undefined, special: special.length ? extra : undefined,
     score: tierScores(tier => [...item.bonuses, ...tierBonuses(item.id, tier)]),
     // The guild war's representative of this kind of weapon, per job: basic attack and weapon talents.
-    war: weapon ? Object.fromEntries(jobs.filter(job => !allowed || allowed.includes(job)).map(job => [job, Object.keys(WAR_WEAPONS).find(i => items[WAR_WEAPONS[i].id].wtype === item.wtype && WAR_WEAPONS[i].jobs.includes(job))]).filter(([, i]) => i !== undefined).map(([job, i]) => [job, Number(i)])) : undefined };
+    war: weapon ? Object.fromEntries(jobs.flatMap(job => {
+      if (allowed && !allowed.includes(job)) return [];
+      const same = Object.keys(WAR_WEAPONS).find(i => items[WAR_WEAPONS[i].id]?.wtype === item.wtype && WAR_WEAPONS[i].jobs.includes(job));
+      if (same !== undefined) return [[job, Number(same)]];
+      // 閻魔刀 is usable by every job; PK still needs that class's issued weapon for combat.
+      if (item.id === 1199 && WAR_JOBS[job]) {
+        const fallback = Object.keys(WAR_WEAPONS).find(i => WAR_WEAPONS[i].id === WAR_JOBS[job].weapon);
+        return fallback === undefined ? [] : [[job, Number(fallback)]];
+      }
+      return [];
+    })) : undefined };
 }
 const NAMES = Object.fromEntries(Object.keys(ITEMS).map(id => [id, chineseName(id)]));
 // The game rolls two distinct attributes, one offensive and one defensive
