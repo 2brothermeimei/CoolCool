@@ -19,7 +19,8 @@ test("front-facing selection packs cover the manifest without full attack or com
     const bytes = await read(pack.file);
     assert.equal(createHash("sha256").update(bytes).digest("hex"),pack.sha256);
     // 力力 adds two stills (bare paws and sword) to the upstream roster of about 349 KB.
-    assert.ok(bytes.length < (pack === roster ? 360000 : 150000));
+    // Upstream 2.14.0 advanced-job dyes add palette rows; the merged roster measures 367 619 bytes.
+    assert.ok(bytes.length < (pack === roster ? 372000 : 150000));
     const {parts} = JSON.parse(gunzipSync(bytes));
     for (const [path,part] of Object.entries(parts)) {
       assert.ok(part.frames.length && part.rows > 0);

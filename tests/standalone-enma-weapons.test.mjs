@@ -67,11 +67,11 @@ test("every talent weapon check in the bundle passes the 閻魔刀 flag", () => 
     "(p=k.gearStat)!=null&&(enmaAnyWeapon$(a)||p.weapons.includes(c??\"\"))",
     "!AE(M,T1(a),NA(a),enmaAnyWeapon$(a))",
     "r=enmaAnyWeapon$(a)||e.weapons.includes(i??\"\")",
-    "we[s].weapons&&this.loadout.weapon?.itemId!==1199&&!we[s].weapons.includes(",
-    "!skill.weapons||loadout.weapon?.itemId===1199||skill.weapons.includes(",
+    "(!skill.weapons || isNoahJob(job) || loadout.weapon?.itemId===1199 || skill.weapons.includes(loadout.weapon?.wtype ?? \"\"))",
   ]) assert.equal(main.split(needle).length, 2, needle);
   // every weapon-gated talent goes through AE or gearStat (no other weapons check)
-  assert.equal((main.match(/weapons\.includes/g) ?? []).length, 4);
+  // 2.14.0 folds the old card-pool and tower weapon filters into eligibleSkillCards.
+  assert.equal((main.match(/weapons\.includes/g) ?? []).length, 3);
 });
 
 test("the item text says it satisfies every class's weapon requirement", () => {

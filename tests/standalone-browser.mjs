@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { STANDALONE_GEAR_IDS } from "../ro-survivors-frontend-2026-12-02/standalone-content.js";
 import { verifySkillJewels } from "./skill-jewels-browser.mjs";
+import { verifySkillDeitySplash } from "./skill-deity-browser.mjs";
 import { verifyTalentGates } from "./talent-gates-browser.mjs";
 import { verifyFalcon } from "./falcon-browser.mjs";
 import { verifyMount } from "./mount-browser.mjs";
 import { verifyStealth } from "./stealth-browser.mjs";
+import { verifyKatarCrit } from "./katar-crit-browser.mjs";
 import { verifyInventoryEquip } from "./inventory-equip-browser.mjs";
 import { verifyCardScores, verifyMonsterCards } from "./monster-cards-browser.mjs";
 import { verifyGearDrops, verifySkillAffixes } from "./gear-drops-browser.mjs";
@@ -52,6 +54,7 @@ window.__roTest={camera:ut,movementScale:pm,skillDeityMinimum:Hu.level,
  Rw,ao,ob,Rk,ub,Lh,ig,kn,X5,LG,Ta,RE,Cn,Qs,ox,I1,e3,sC,MI,Bc,ww,D5,b9,g9,$h,ug,Rc,Lv,
  achievements:aC,saveAchievements:ad,closeStylist:t3,
  talentTreeHtml:FA,talentTooltip:zf,
+ skillTooltip:o4,runStats:()=>yt.runStats,
  showArmorer:VU,openCollection,collectionAdapters,createStandaloneCollectionStore,
  saveLocalJewelSocket,app:Es,scene:()=>re,getWorld:()=>W,close:cl,start:Zi,An,normalizeDifficulty:Sn,
  settle:Pc,hideGameover:()=>ve('gameover'),
@@ -79,7 +82,7 @@ try {
     ...(existsSync(chrome) ? { executablePath: chrome } : {}),
     headless: true, args: ["--enable-unsafe-swiftshader"],
   });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width: 1280, height: 900 }, locale: "zh-TW", serviceWorkers: "block" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => { errors.push(error.message); console.error("Page error:",error.message); });
@@ -98,7 +101,10 @@ try {
   assert.equal(main.split(gemRoll).length-1,1);
   const pullRoll="const i=ge()*Math.PI*2,r=ge()*s*.18;";
   assert.equal(main.split(pullRoll).length-1,1);
+  const criticalRoll="ge()<attackCritChance(";
+  assert.equal(main.split(criticalRoll).length-1,1);
   const instrumented=main.replace(petRoll,"(window.__roPetDropRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,un(!!e.def.boss)*c):un(!!e.def.boss)*c)")
+    .replace(criticalRoll,"(window.__roCritRoll??ge())<attackCritChance(")
     .replace(cardRoll,"o&&(window.__roCardDropRoll??ge())<(typeof erdiDropRate===\"function\"?erdiDropRate(this,u):u)&&")
     .replace(curseRoll,"if ((window.__roCurseRoll ?? ge()) >= chance) return;")
     .replace(gemRoll,"(window.__roExtraGemRoll??ge()) < chance ? E(M) : 0")
@@ -208,7 +214,9 @@ try {
       if (earned.jobExp !== 100) throw Error(`Second-job EXP suppressed: ${job.id}`);
       outcomes.push({job:job.id,preservedFirstTalent:talent.id,baseBackup:current.standalonePromotion,originalBytes:before.length});
     }
-    const extended = t.Wt.filter(j => j.tier === 'extended');
+    // Upstream later marked Star Gladiator / Soul Linker as extended, and ACS-R added 力力.
+    // Keep checking the original three extended first jobs that this migration path unlocks.
+    const extended = t.Wt.filter(j => ['taekwon','ninja','gunslinger'].includes(j.id));
     if (extended.length !== 3 || extended.some(j => t.ox(j.id) !== undefined || !t.I1(j))) throw Error('Extended jobs still locked');
     return outcomes;
   });
@@ -250,6 +258,9 @@ try {
   });
 
   console.log('Combat rules:',JSON.stringify(report.combatRules));
+  report.skillDeitySplash = await verifySkillDeitySplash(page);
+  console.log("Skill deity splash cases:", report.skillDeitySplash);
+  report.katarCrit = await verifyKatarCrit(page);
   report.stealth = await verifyStealth(page);
   console.log("Stealth:", JSON.stringify(report.stealth));
 
@@ -467,7 +478,9 @@ try {
   report.combat=[];
   const classes=await page.evaluate(()=>{const t=window.__roTest;return [...t.classes(),...t.Wt.filter(j=>j.tier==='extended').map(j=>({id:j.id,skills:(t.Rc[j.id]??t.ug[j.id]??[]).filter(id=>t.we[id]?.create)}))]});
   // Taekwon 5, Ninja 5 and Gunslinger 6 drawn from the start; Ninja learns Mirror Image from a talent.
-  assert.equal(classes.slice(15).reduce((n,j)=>n+j.skills.length,0),16);
+  // Later extended jobs (Star Gladiator, Soul Linker, 力力) are not part of this starting-skill count.
+  const startingSkills = Object.fromEntries(classes.map(job => [job.id, job.skills.length]));
+  assert.equal((startingSkills.taekwon ?? 0) + (startingSkills.ninja ?? 0) + (startingSkills.gunslinger ?? 0), 16);
   for(const job of classes) {
     const outcome=await page.evaluate(async job=>{
       const t=window.__roTest;t.close();const c=t.make(job.id);
