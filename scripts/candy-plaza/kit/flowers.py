@@ -1,4 +1,4 @@
-"""Pixel flowers for the beds: roses, hydrangeas and lavender, 5 pixels per map unit."""
+"""Pixel flowers for the beds: roses, hydrangeas and lavender, 54 pixels per metre like the rest."""
 import numpy as np
 from PIL import Image
 

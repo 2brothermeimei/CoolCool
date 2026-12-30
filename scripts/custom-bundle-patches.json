@@ -327,8 +327,8 @@
     {
       "id": "main-54",
       "find": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
-      "replace": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
-      "marker": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,330),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{"
+      "replace": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,435),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{",
+      "marker": "this.entityLayer.sortableChildren=!0,this.player=new fc(t,s),syncNoahTownAura(this,{Container:be,Graphics:no,Sprite:ja,Texture:Mn},Ht??st(pc)),[this.player.x,this.player.y]=this.spot(0,435),this.player.facingY=-1,this.entityLayer.addChild(this.player.view),l$(()=>this.player),this.nameLabel=this.addLabel(n,\"lobby-name self\"),ws()||f$(this.nameLabel),this.ui.classList.remove(\"hidden\"),this.bindInput(),this.bindPad(),tt||(this.mouse=new qT(o.canvas,this.world3d,o.stage,{"
     },
     {
       "id": "main-55",
@@ -747,50 +747,86 @@
     {
       "id": "candy-npc-plaza-event",
       "find": "{const l=ce;Ta(eV,aV,sV).then(c=>{ce===l&&l.addAvatarNpc(\"event\",_e(tV),c,specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a))}).catch(()=>{})}",
-      "replace": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a));",
-      "marker": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),259,257,0,()=>zV(a));"
+      "replace": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),314,154,0,()=>zV(a));",
+      "marker": "ce.addNpc(\"event\",\"npc_dungeon\",specialDungeonNpcName(),d(\"Hablar con {name}\",{name:specialDungeonNpcName()}),314,154,0,()=>zV(a));"
     },
     {
       "id": "candy-npc-facing-vendor",
       "find": "475,584,3,()=>KU(",
-      "replace": "475,584,1,()=>KU(",
-      "marker": "475,584,1,()=>KU("
+      "replace": "173,448,1,()=>KU(",
+      "marker": "173,448,1,()=>KU("
     },
     {
       "id": "candy-npc-facing-armory",
       "find": "362,720,3,()=>VU(",
-      "replace": "362,720,1,()=>VU(",
-      "marker": "362,720,1,()=>VU("
+      "replace": "403,320,1,()=>VU(",
+      "marker": "403,320,1,()=>VU("
     },
     {
       "id": "candy-npc-facing-smith",
       "find": "652,408,3,()=>WU(",
-      "replace": "652,408,1,()=>WU(",
-      "marker": "652,408,1,()=>WU("
+      "replace": "518,-51,1,()=>WU(",
+      "marker": "518,-51,1,()=>WU("
     },
     {
       "id": "candy-npc-facing-jeweler",
       "find": "560,496,3,()=>QU(",
-      "replace": "560,496,1,()=>QU(",
-      "marker": "560,496,1,()=>QU("
+      "replace": "474,77,1,()=>QU(",
+      "marker": "474,77,1,()=>QU("
     },
     {
       "id": "candy-npc-facing-presets",
       "find": "-362,720,5,()=>talkToPresetKafra(",
-      "replace": "-362,720,7,()=>talkToPresetKafra(",
-      "marker": "-362,720,7,()=>talkToPresetKafra("
+      "replace": "-403,320,7,()=>talkToPresetKafra(",
+      "marker": "-403,320,7,()=>talkToPresetKafra("
     },
     {
       "id": "candy-npc-facing-stylist",
       "find": "-475,584,5,()=>b9(",
-      "replace": "-475,584,7,()=>b9(",
-      "marker": "-475,584,7,()=>b9("
+      "replace": "-474,77,7,()=>b9(",
+      "marker": "-474,77,7,()=>b9("
     },
     {
       "id": "candy-npc-facing-skilltest",
       "find": "uiText(\"與技能測試場交談\"), 320, 440, 3,",
-      "replace": "uiText(\"與技能測試場交談\"), 320, 440, 1,",
-      "marker": "uiText(\"與技能測試場交談\"), 320, 440, 1,"
+      "replace": "uiText(\"與技能測試場交談\"), -173, 448, 1,",
+      "marker": "uiText(\"與技能測試場交談\"), -173, 448, 1,"
+    },
+    {
+      "id": "candy-plaza-npc-captain",
+      "find": "141,378,0,()=>OV(",
+      "replace": "230,275,0,()=>OV(",
+      "marker": "230,275,0,()=>OV("
+    },
+    {
+      "id": "candy-plaza-npc-chronicle",
+      "find": "-153,384,6,()=>RG(",
+      "replace": "-230,275,6,()=>RG(",
+      "marker": "-230,275,6,()=>RG("
+    },
+    {
+      "id": "candy-plaza-npc-petkeeper",
+      "find": "-250,352,6,()=>f9(",
+      "replace": "-314,154,6,()=>f9(",
+      "marker": "-314,154,6,()=>f9("
+    },
+    {
+      "id": "candy-plaza-npc-festival",
+      "find": "377,135,0,()=>x9(",
+      "replace": "365,6,0,()=>x9(",
+      "marker": "365,6,0,()=>x9("
+    },
+    {
+      "id": "candy-plaza-npc-librarian",
+      "find": "-211,910,0,()=>i3(",
+      "replace": "-365,6,0,()=>i3(",
+      "marker": "-365,6,0,()=>i3("
+    },
+    {
+      "id": "candy-plaza-npc-tower",
+      "find": "-652,408,7,()=>m9(",
+      "replace": "-518,-51,7,()=>m9(",
+      "marker": "-518,-51,7,()=>m9("
     },
     {
       "id": "candy-plaza-walk-limit",
