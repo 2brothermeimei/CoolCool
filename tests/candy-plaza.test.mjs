@@ -1,18 +1,22 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
+import { ERDI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
+import { LILI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-lili.js";
+import { XMAS_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-xmas.js";
 import { DAY_MINUTES, SKY, candyBody, candyHour, candySkyAt } from "../ro-survivors-frontend-2026-12-02/standalone-candy-sky.js";
 
 const dir = new URL("../ro-survivors-frontend-2026-12-02/assets/maps/prontera_plaza/", import.meta.url);
 const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const json = async name => JSON.parse(await readFile(new URL(name, dir), "utf8"));
 
-const NPCS = {
-  vendor: [475, 584], armory: [362, 720], smith: [652, 408], jeweler: [560, 496], captain: [141, 378],
-  chronicle: [-153, 384], petkeeper: [-250, 352], festival: [377, 135], xmas: [517, 150], presets: [-362, 720],
-  stylist: [-475, 584], librarian: [-211, 910], tower: [-652, 408], lili: [0, 275], erdi: [280, 45],
-  skilltest: [320, 440], event: [259, 257],
-};
+// Where the game really puts everybody (game pixels, the tree at 0,0).
+async function npcSpots() {
+  const html = await readFile(new URL("index.html", game), "utf8"), main = await readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
+  const spots = Object.fromEntries([...main.matchAll(/\bce\.addNpc\("(\w+)",.*?\), ?(-?\d+), ?(-?\d+), ?\d, ?\(/g)].map(([, id, x, y]) => [id, [Number(x), Number(y)]]));
+  for (const { id, x, y } of [LILI_NPC, ERDI_NPC, XMAS_NPC]) spots[id] = [x, y];
+  return { spots, arrival: [0, Number(/\[this\.player\.x,this\.player\.y\]=this\.spot\(0,(\d+)\)/.exec(main)[1])] };
+}
 
 const polar = (degrees, r) => [r * Math.sin(degrees * Math.PI / 180) * 6.4, r * Math.cos(degrees * Math.PI / 180) * 6.4];
 
@@ -21,7 +25,7 @@ async function walking() {
   const { w, h } = map.collision, cell = map.width * 64 / w, middle = map.width * 32;
   assert.deepEqual([map.width, map.height, walk.length], [64, 64, w * h]);
   const at = (x, y) => Math.floor((middle + y) / cell) * w + Math.floor((middle + x) / cell);
-  const queue = [at(0, 330)], seen = new Set(queue);
+  const queue = [at(...(await npcSpots()).arrival)], seen = new Set(queue);
   assert.equal(walk[queue[0]], 1);
   while (queue.length) {
     const i = queue.pop();
@@ -33,36 +37,60 @@ async function walking() {
 test("every NPC, both doors and all five bridges can be reached from the arrival point", async () => {
   const { has, walk, count } = await walking();
   const places = {
-    ...NPCS, hall: [-440, -426], church: [451, -400],
-    west: polar(-110, 285), northWest: polar(-166, 275), northEast: polar(166, 275), southEast: polar(37, 325), southWest: polar(-37, 325),
+    ...(await npcSpots()).spots, hall: [-265, -256], church: [260, -227],
+    west: polar(-110, 184), northWest: polar(-166, 180), northEast: polar(166, 180), southEast: polar(37, 194), southWest: polar(-37, 194),
   };
   for (const [name, [x, y]] of Object.entries(places)) assert.ok(has(x, y), name);
   assert.equal(walk.reduce((sum, v) => sum + v, 0), count, "no walkable cell is cut off from the rest");
-  for (const [name, [x, y]] of Object.entries({ river: [0, 1400], tree: [0, 0], insideHall: [-659, -659], insideChurch: [672, -621] })) assert.ok(!has(x, y), name);
+  for (const [name, [x, y]] of Object.entries({ river: [0, 900], tree: [0, 0], insideHall: [-393, -398], insideChurch: [405, -371] })) assert.ok(!has(x, y), name);
 });
 
 test("players may walk as far as the bridges go and the shipped game uses that limit", async () => {
   const { reach } = await json("models.json"), html = await readFile(new URL("index.html", game), "utf8");
-  assert.ok(reach >= 326 && reach < 400);
+  assert.ok(reach >= 195 && reach < 215);
   const main = await readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
   assert.match(main, /inPlaza\(e,t\)\{const a=\(this\.map\.models\?\.reach\?\?0\)/);
   assert.equal(main.split('import("../standalone-candy-sky.js")').length - 1, 1);
   assert.equal(main.split("this.candySky?.update(this.player,ut.zoom)").length - 1, 1);
 });
 
-test("nothing up to head height stands within 10 map units of an NPC", async () => {
-  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir));
-  const floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)), close = [];
+/** Every point of the placed models in map units: file, x, y, z. */
+async function points() {
+  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), out = [];
+  const floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
   for (const { m, pos, rot, scale } of info.instances) {
     const a = -rot[1] * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
     for (const mesh of info.models[m].meshes) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 5) {
-      const x = floats[k] * scale[0], y = -floats[k + 1] * scale[0] - pos[1], z = -floats[k + 2] * scale[0];
-      if (y < 1.5 || y > 15) continue;                       // floors below, branches above
-      const X = x * c + z * s + pos[0], Z = -x * s + z * c - pos[2];
-      for (const [name, [u, v]] of Object.entries(NPCS)) if (Math.hypot(X - u / 6.4, Z - v / 6.4) < 10) close.push(`${info.models[m].file} -> ${name}`);
+      const x = floats[k] * scale[0], z = -floats[k + 2] * scale[0];
+      out.push([info.models[m].file, x * c + z * s + pos[0], -floats[k + 1] * scale[0] - pos[1], -x * s + z * c - pos[2]]);
     }
   }
+  return out;
+}
+
+test("the city is built for plush toys of 10 to 24 inches (one map unit is one inch)", async () => {
+  const all = await points(), of = name => all.filter(([file]) => file === `candy/${name}`);
+  const high = name => Math.max(...of(name).map(([, , y]) => y)), wide = name => Math.max(...of(name).map(([, x, , z]) => Math.hypot(x, z)));
+  const between = (value, low, top, what) => assert.ok(value >= low && value <= top, `${what}: ${value.toFixed(1)}`);
+  between(wide("rim"), 105, 115, "edge of the plaza");           // about 15 average toys across, like the teddy in the owner's page
+  between(high("tree"), 88, 102, "Christmas tree without its star");
+  between(high("hall"), 55, 70, "city hall");
+  between(high("church"), 55, 70, "church");
+  // The doorway stands out furthest from the front wall. A 20 inch toy walks in upright.
+  const { instances, models } = await json("models.json"), hall = instances.find(item => models[item.m].file === "candy/hall"), turn = -hall.rot[1] * Math.PI / 180;
+  const door = of("hall").map(([, x, y, z]) => [(x - hall.pos[0]) * Math.sin(turn) + (z + hall.pos[2]) * Math.cos(turn), y]).filter(([out, y]) => out > 17.2 && out < 17.5 && y > 5).map(([, y]) => y);
+  between(Math.max(...door), 24, 30, "top of the doorway");
+});
+
+test("nobody stands in anything, and no two NPCs are too close to click", async () => {
+  const { spots, arrival } = await npcSpots(), close = [], list = Object.entries(spots);
+  assert.equal(list.length, 17);
+  for (const [file, x, y, z] of await points()) {
+    if (y < 1.5 || y > 15) continue;                         // floors below, branches above
+    for (const [name, [u, v]] of list) if (Math.hypot(x - u / 6.4, z - v / 6.4) < 10) close.push(`${file} -> ${name}`);
+  }
   assert.deepEqual([...new Set(close)], []);
+  for (const [a, p] of [...list, ["arrival", arrival]]) for (const [b, q] of list) if (a !== b) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 125, `${a} and ${b}`);
 });
 
 test("the plaza has no RO models or textures and stays light", async () => {

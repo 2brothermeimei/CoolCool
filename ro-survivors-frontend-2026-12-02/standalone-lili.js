@@ -16,7 +16,7 @@ import { createMooncakeDialogs, mooncakeMenuLabels } from "./standalone-mooncake
 // (Monday 00:00 local time). Wins are counted in character.liliWins
 // { week: "YYYY-MM-DD" of that Monday, count }; losses and draws are free.
 
-export const LILI_NPC = Object.freeze({ id: "lili", sheet: "npc_lili", x: 0, y: 275, dir: 0 });
+export const LILI_NPC = Object.freeze({ id: "lili", sheet: "npc_lili", x: -90, y: 333, dir: 0 });
 export const LILI_STATS = Object.freeze(["str", "agi", "vit", "int", "dex", "luk"]);
 export const LILI_REWARD = 10;
 export const LILI_WEEKLY_WINS = 10;

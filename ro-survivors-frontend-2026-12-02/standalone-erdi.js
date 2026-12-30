@@ -27,7 +27,7 @@
 // On the plaza he has a back view too: when the camera is turned round to
 // look at him from behind, the lying sprite fades to the back art.
 
-export const ERDI_NPC = Object.freeze({ id: "erdi", sheet: "npc_erdi", x: 280, y: 45, dir: 0 });
+export const ERDI_NPC = Object.freeze({ id: "erdi", sheet: "npc_erdi", x: 96, y: 333, dir: 0 });
 export const ERDI_STAGE = "erdi_trial";
 export const ERDI_EGG = 9152;
 export const ERDI_TRIAL = Object.freeze({ seconds: 30, maxHits: 6, hitShare: .1, invulnerable: .6, exitDelay: 2600 });

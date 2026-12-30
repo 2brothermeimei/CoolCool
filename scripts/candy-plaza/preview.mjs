@@ -21,11 +21,11 @@ const [width, height] = (process.env.SIZE ?? "1280x800").split("x").map(Number);
 
 // name, zoom (0 far, 1 close), camera turn, x, z (map units, the tree at 0,0), hour of the city's day
 const views = [
-  ["01-arrival", 0, 0, 0, 52, 9], ["02-hall", 0, 0, -62, -62, 9], ["03-church", 0, 0, 62, -58, 9], ["04-south", 0, 0, 0, 140, 9],
-  ["05-stairs", 0.2, 0, -118, 158, 9], ["06-west", 0.2, 0, -205, -75, 9], ["07-north-bridge", 0.2, 0, -52, -205, 9], ["08-smith", 0.2, 0, 102, 78, 9],
-  ["09-tree", 0.6, 0, 0, 62, 9], ["10-hall-close", 0.55, 0.5, -76, -70, 9], ["11-church-close", 0.55, -0.5, 78, -66, 9], ["12-behind-hall", 0.2, 0, -124, -134, 9], ["14-behind-tree", 0.2, 0, 10, -52, 9], ["15-bridge-end", 0.35, 0, 196, 260, 9], ["16-gate", 0.6, 0, -58, -236, 9], ["13-turned", 0.2, 2.6, 30, -110, 9],
-  ["day-1-0600", 1, 0, 20, 130, 6], ["day-2-0900", 1, 0, 20, 130, 9], ["day-3-1200", 1, 0, 20, 130, 12], ["day-4-1600", 1, 0, 20, 130, 16], ["day-5-2000", 1, 0, 20, 130, 20], ["day-6-0400", 1, 0, 20, 130, 4],
-  ["night-arrival", 0, 0, 0, 52, 22], ["night-hall", 0.3, 0.3, -76, -66, 22], ["night-south", 0, 0, 0, 140, 22], ["noon-arrival", 0, 0, 0, 52, 12], ["pink-arrival", 0, 0, 0, 52, 6],
+  ["01-arrival", 0, 0, 0, 68, 9], ["02-hall", 0, 0, -45, -30, 9], ["03-church", 0, 0, 45, -28, 9], ["04-south", 0, 0, 0, 92, 9],
+  ["05-stairs", 0.2, 0, -75, 100, 9], ["06-west", 0.2, 0, -125, -45, 9], ["07-north-bridge", 0.2, 0, -32, -128, 9], ["08-smith", 0.2, 0, 74, 14, 9],
+  ["09-tree", 0.6, 0, 0, 78, 9], ["10-hall-close", 0.55, 0.5, -46, -32, 9], ["11-church-close", 0.55, -0.5, 46, -30, 9], ["17-close-behind-tree", 0.9, 0, 6, -66, 9], ["18-close-behind-church", 0.8, 0, 66, -92, 9], ["19-close-behind-hall", 0.8, 0, -66, -92, 9], ["12-behind-hall", 0.2, 0, -62, -90, 9], ["14-behind-tree", 0.2, 0, 8, -52, 9], ["15-bridge-end", 0.35, 0, 118, 157, 9], ["16-gate", 0.6, 0, -42, -168, 9], ["13-turned", 0.2, 2.6, 20, -80, 9],
+  ["day-1-0600", 1, 0, 14, 92, 6], ["day-2-0900", 1, 0, 14, 92, 9], ["day-3-1200", 1, 0, 14, 92, 12], ["day-4-1600", 1, 0, 14, 92, 16], ["day-5-2000", 1, 0, 14, 92, 20], ["day-6-0400", 1, 0, 14, 92, 4],
+  ["night-arrival", 0, 0, 0, 68, 22], ["night-hall", 0.3, 0.3, -46, -30, 22], ["night-south", 0, 0, 0, 92, 22], ["noon-arrival", 0, 0, 0, 78, 12], ["pink-arrival", 0, 0, 0, 78, 6],
 ].filter(([name]) => !process.env.ONLY || name.match(process.env.ONLY));
 
 await mkdir(out, { recursive: true });
@@ -92,7 +92,7 @@ try {
     for (const hour of process.env.WHOLE.split(",").map(Number)) {
       await page.evaluate(hour => {
         const scene = window.__plaza.lobby(), world = scene.world3d;
-        [scene.player.x, scene.player.y] = scene.spot(0, 330);
+        [scene.player.x, scene.player.y] = scene.spot(0, 435);
         window.__plaza.camera.zoom = window.__plaza.camera.targetZoom = 0; window.__plaza.camera.yaw = window.__plaza.camera.targetYaw = 0;
         scene.candySky.fixedHour = hour; scene.candySky.snow = false;
         if (world.wholeView) return;
@@ -100,8 +100,8 @@ try {
         world.setView = (x, y) => {
           set(x, y);
           const camera = world.perspective, far = 9000, pitch = Math.PI / 6, middle = world.map.width * 32;
-          camera.fov = 2 * Math.atan(1500 / far) * 180 / Math.PI; camera.near = 3000; camera.far = 16000; camera.updateProjectionMatrix();
-          camera.position.set(middle, Math.sin(pitch) * far, middle + Math.cos(pitch) * far - 200); camera.lookAt(middle, 0, middle - 200); camera.updateMatrixWorld();
+          camera.fov = 2 * Math.atan(578 / far) * 180 / Math.PI; camera.near = 3000; camera.far = 16000; camera.updateProjectionMatrix();
+          camera.position.set(middle, Math.sin(pitch) * far, middle + Math.cos(pitch) * far - 90); camera.lookAt(middle, 0, middle - 90); camera.updateMatrixWorld();
           world.shared.camUp.value.set(0, 1 / Math.cos(pitch), 0); world.shared.camRight.value.set(1, 0, 0);
           world.atmos.farFog.value.set(0, 0); world.atmos.viewRadius.value = 9000;
         };

@@ -10,8 +10,8 @@ import {
 const front = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
 const stats = () => ({ str: 1, agi: 1, vit: 1, int: 1, dex: 1, luk: 1, maxHpPct: 0, revives: 0, ext: {} });
 
-test("兔二弟 stands just east of the fountain", () => {
-  assert.deepEqual({ ...ERDI_NPC }, { id: "erdi", sheet: "npc_erdi", x: 280, y: 45, dir: 0 });
+test("兔二弟 welcomes players in front of the Christmas tree", () => {
+  assert.deepEqual({ ...ERDI_NPC }, { id: "erdi", sheet: "npc_erdi", x: 96, y: 333, dir: 0 });
 });
 
 test("below Leal the pet gives one revive and the 2-per-2-minutes guard", () => {

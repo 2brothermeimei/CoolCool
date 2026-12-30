@@ -4,7 +4,8 @@
 
 Writes assets-src/christmas-plaza/art/*.png and shapes.npz. Needs numpy, Pillow and a C
 compiler. build.py only reads the results, so this runs again only when the art changes.
-Pictures hold 6 pixels per map unit; pixels with an alpha of 204 shine at night.
+Pictures hold 54 pixels per metre, which gives the city the same pixel size as the characters
+(6.4 per map unit, see PLUSH in build.py); pixels with an alpha of 204 shine at night.
 """
 import sys
 
@@ -13,7 +14,7 @@ from pixel import *  # noqa: F403
 ART = SOURCE.parent / "art"; ART.mkdir(exist_ok=True)
 WANT = sys.argv[1:]
 SUN = (-.50, .62, .60)
-K = 66                       # pixels per metre for houses, lamps, fence and stairs (11 units per metre)
+K = 54                       # pixels per metre
 SHAPES = {}
 SIZE = {}
 
@@ -79,7 +80,7 @@ def house(name, q):
         box = t.drop('CK_snow').where(lambda lo, hi: hi[1] < 5.72); s_ = round(1.84 * K); b_ = round((5.70 - 3.9) * K)
         save("church_belfry", picture(box, ortho((1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 3.9, 0), K, s_, b_), s_, b_, SUN, rim=False))
         cap = t.where(lambda lo, hi: (lo[1] > 5.6) & (lo[1] < 7.1))
-        save("church_cap", picture(*around(cap, 8 * 64, round(1.55 * K * 1.3), 5.66, 7.21), 8 * 64, round(1.55 * K * 1.3), SUN, rim=False))
+        save("church_cap", picture(*around(cap, 8 * 52, round(1.55 * K * 1.3), 5.66, 7.21), 8 * 52, round(1.55 * K * 1.3), SUN, rim=False))
         save("church_cross", crop(picture(t.where(lambda lo, hi: lo[1] >= 7.0), view(12, K, 60, 72, (0, 7.12, 0)), 60, 72, SUN)))
     print(name, "back of", y0.round(2) if hasattr(y0, "round") else y0, y1)
 
@@ -95,7 +96,7 @@ if want("pine"):
     small = [g.only("CK_gold", "CK_butter", "bulb_milk", "bulb_sugar", "bulb_honey").where(lambda lo, hi: ((hi - lo).max(0) < .205) | ((hi - lo).max(0) > 2.2)) for g in strings]        # wires and bulbs stay flat; ornaments become cards
     whole = Part(*(np.concatenate([getattr(b, k) for b in pines]) for k in "vnmp"))
     for k, (z0, r, height) in enumerate(Z):
-        px = 8.6 * 6; w = round(2 * math.pi * r * px * .92); h = round(math.hypot(r, height) * px * .92)
+        w = round(2 * math.pi * r * K * .94); h = round(math.hypot(r, height) * K * .94)
         both = Part(*(np.concatenate([getattr(b, a) for b in (pines[k], small[k])]) for a in "vnm"), np.concatenate([pines[k].p, small[k].p + 9999]))
         y0, y1 = pines[k].v[..., 1].min(), pines[k].v[..., 1].max()
         q, pr = around(both, w, h, y0, y1); im = picture(q, pr, w, h, SUN, caster=whole, rim=False, gap=.16, levels=(.17, .38, .80))
@@ -112,8 +113,8 @@ if want("orn"):
         rd = r * (.839 + .192 * L) + .066 + dr; return np.array([rd * math.sin(a), z + .359 * h - L * .265 * h, rd * math.cos(a)]), a
     def cut(k, t, dr, lift, size, name, test):
         at, a = swag(k, t, dr); g = part(f"garland{k}").where(lambda lo, hi: ((hi - lo).max(0) > .13) & ((hi - lo).max(0) < 3) & (np.sqrt((((lo + hi) / 2 - (at + (0, lift, 0))[:, None]) ** 2).sum(0)) < test))
-        g = g.move(*-at).spin(a); lo, hi = g.v.reshape(-1, 3).min(0), g.v.reshape(-1, 3).max(0); w = round((hi[0] - lo[0] + .1) * 52); h = round((hi[1] - lo[1] + .18) * 52)
-        save("orn_" + name, picture(g, view(18, 52, w, h, ((lo[0] + hi[0]) / 2, lo[1] - .03, 0)), w, h, SUN, gap=.16)); return round(lo[1], 2)
+        g = g.move(*-at).spin(a); lo, hi = g.v.reshape(-1, 3).min(0), g.v.reshape(-1, 3).max(0); w = round((hi[0] - lo[0] + .1) * K); h = round((hi[1] - lo[1] + .18) * K)
+        save("orn_" + name, picture(g, view(18, K, w, h, ((lo[0] + hi[0]) / 2, lo[1] - .03, 0)), w, h, SUN, gap=.16)); return round(lo[1], 2)
     k = 0
     print("bow", cut(0, 0, .078, -.1, .5, "bow", .45), "star", cut(0, 1, .078, 0, .5, "star", .30), "candy", cut(0, 2, .078, -.1, .5, "candy", .5))
     for c in range(6):                                               # six ball colours
@@ -121,19 +122,18 @@ if want("orn"):
             if [i_ for i_ in range(9) if (i_ % 6) == c][0] == i:
                 print("ball", c, cut(0, i + .5, .09, -.33, .3, f"ball{c}", .30))
 if want("star"):
-    s = part("star"); save("star", crop(picture(s, ortho((1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 10.0, 0), 56, 130, 160), 130, 160, SUN)))
+    s = part("star"); save("star", crop(picture(s, ortho((1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 10.0, 0), K, 130, 160), 130, 160, SUN)))
 if want("plinth"):
-    p = part("plinth"); foot = p.where(lambda lo, hi: (hi[1] < 1.6)); px = 7.8 * 6
-    h = round((.75 + .07) * 11 * 6 * .9); w = round(2 * math.pi * 4.1 * px)
+    p = part("plinth"); foot = p.where(lambda lo, hi: (hi[1] < 1.6)); h = round(.82 * K); w = round(2 * math.pi * 4.1 * K)
     # sixteen bulbs repeat, so a quarter turn is enough
     q, pr = around(p.where(lambda lo, hi: hi[1] < .76), w // 8, h, -.07, .75, 0, math.pi / 4); save("plinth_side", picture(q, pr, w // 8, h, SUN, rim=False, outline=False))
-    q, pr = around(p.where(lambda lo, hi: (lo[1] > .7) & (hi[1] < 1.6)), 180, 40, .75, 1.5, 0, math.pi / 4); save("plinth_drum", picture(q, pr, 180, 40, SUN, rim=False, outline=False))
+    q, pr = around(p.where(lambda lo, hi: (lo[1] > .7) & (hi[1] < 1.6)), 101, 40, .75, 1.5, 0, math.pi / 4); save("plinth_drum", picture(q, pr, 101, 40, SUN, rim=False, outline=False))
 
 # ---------------------------------------------------------------- furniture
 if want("lamp"):
-    save("lamp", crop(picture(part("lamp").move(11.155, -.05, 1.845), view(20, 60, 90, 230), 90, 230, SUN)))
+    save("lamp", crop(picture(part("lamp").move(11.155, -.05, 1.845), view(20, K, 90, 230), 90, 230, SUN)))
     s = part("starlamp"); lo, hi = s.v.reshape(-1, 3).min(0), s.v.reshape(-1, 3).max(0)
-    save("starlamp", crop(picture(s.move(-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2), view(20, 60, 90, 230), 90, 230, SUN)))
+    save("starlamp", crop(picture(s.move(-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2), view(20, K, 90, 230), 90, 230, SUN)))
 if want("fence"):
     f = part("fence"); post = lambda lo, hi: (hi[0] - lo[0] > .2) & (hi[0] - lo[0] < .5) & (hi[2] - lo[2] < .5)
     step = math.radians(57.2 / 28); a0 = math.radians(-28.6) + step * 10
@@ -148,17 +148,6 @@ if want("rim"):
 if want("ribbon"):
     p = part("ribbon"); g = p.where(lambda lo, hi: hi[2] < 20); a = math.radians(29); w = round(2 * a * 13.1 * K); h = round(1.0 * K)
     q, pr = around(g, w, h, -1.02, -.02, -a, a); save("ribbon", picture(q, pr, w, h, SUN, gap=.2))
-if want("bench"):
-    for col, x in (("mint", 3.06), ("pink", -3.06)):
-        p = part("bench_" + col); a = {"mint": 1, "pink": -1}[col]; c = p.v.reshape(-1, 3); m = (c.min(0) + c.max(0)) / 2
-        p = p.move(-m[0], -.02, -m[2]); best = None
-        for t in np.linspace(0, math.pi, 181):                       # turn it square: the longest side along x
-            s = p.spin(t).v[..., 0]; best = max(best or (0, 0), (s.max() - s.min() - (lambda z: z.max() - z.min())(p.spin(t).v[..., 2]), t))
-        p = p.spin(best[1]); hi = p.keep(p.v[..., 1].mean(1) > .9).v[..., 2].mean(); p = p.spin(math.pi) if hi > 0 else p
-        W, H = round(2.2 * K), round(1.24 * K)
-        save(f"bench_{col}", picture(p, ortho((1, 0, 0), (0, 1, 0), (0, 0, 1), (0, 0, 0), K, W, H), W, H, SUN))
-        save(f"bench_{col}_top", picture(p.keep(p.v[..., 1].max(1) < .6), ortho((1, 0, 0), (0, 0, -1), (0, 1, 0), (0, 0, .34), K, round(2.06 * K), round(.64 * K)), round(2.06 * K), round(.64 * K), SUN, rim=False))
-        print("bench", col, p.v.reshape(-1, 3).min(0), p.v.reshape(-1, 3).max(0))
 if want("gate"):
     a = math.radians(166); g = part("gate").move(-27.84 * math.sin(a), 1.26, -27.84 * math.cos(a)).spin(-math.radians(14)); W, H = round(3.9 * K), round(3.0 * K)
     print("gate", g.v.reshape(-1, 3).min(0), g.v.reshape(-1, 3).max(0))
@@ -167,14 +156,14 @@ if want("gate"):
 # ---------------------------------------------------------------- winter woods, seen the way the game's camera looks
 if want("wood"):
     for name, key in (("wood_blue", "tree_blue"), ("wood_rose", "tree_rose"), ("wood_grape", "tree_grape"), ("wood_fir", "fir")):
-        p = part(key); lo, hi = p.v.reshape(-1, 3).min(0), p.v.reshape(-1, 3).max(0); px = 52 * 3.6 / (hi[1] - lo[1]) * (1.28 if "fir" not in key else 1.16)
-        im = picture(p.move(-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2), view(34, px, 280, 340, (0, 0, 0)), 280, 340, SUN, levels=(.42, .66, 1.0)); save(name, crop(im)); print(name, im.getbbox(), SIZE[name])
+        p = part(key); lo, hi = p.v.reshape(-1, 3).min(0), p.v.reshape(-1, 3).max(0)
+        im = picture(p.move(-(lo[0] + hi[0]) / 2, -lo[1], -(lo[2] + hi[2]) / 2), view(34, K, 280, 380, (0, 0, 0)), 280, 380, SUN, levels=(.42, .66, 1.0)); save(name, crop(im)); print(name, im.getbbox(), SIZE[name])
 if want("drift"):
     p = part("drifts"); k, lo, hi = p.pieces(); c = (lo + hi) / 2; rng = np.random.default_rng(5); done = []
     for i in rng.permutation(len(k)):
         near = np.hypot(*(c[:, [0, 2]] - c[i, [0, 2]]).T) < .75
         if near.sum() < 6 or any(np.hypot(*(c[i, [0, 2]] - d)) < 3 for d in done): continue
-        done.append(c[i, [0, 2]]); g = p.keep(np.isin(p.p, k[near])); m = g.v.reshape(-1, 3); im = picture(g.move(-(m[:, 0].min() + m[:, 0].max()) / 2, -m[:, 1].min(), -(m[:, 2].min() + m[:, 2].max()) / 2), view(34, 58, 160, 110, (0, 0, 0)), 160, 110, SUN); save(f"drift{len(done) - 1}", crop(im))
+        done.append(c[i, [0, 2]]); g = p.keep(np.isin(p.p, k[near])); m = g.v.reshape(-1, 3); im = picture(g.move(-(m[:, 0].min() + m[:, 0].max()) / 2, -m[:, 1].min(), -(m[:, 2].min() + m[:, 2].max()) / 2), view(34, K, 160, 110, (0, 0, 0)), 160, 110, SUN); save(f"drift{len(done) - 1}", crop(im))
         if len(done) == 4: break
 
 if want("flower"):

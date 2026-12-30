@@ -108,8 +108,9 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 
 ### 尺寸和像素密度
 
-- 角色大約 12 單位高。門約 24、路燈約 31、一層樓約 27、屋頂最高約 60。
-- 模型貼圖用每單位 6 像素，和角色圖差不多。密度差太多，場景和角色會像來自不同遊戲。
+- **1 單位就是玩偶的 1 吋。** 居民多半 10 到 20 吋，偶爾有 8 吋和 24 吋。門扇 20、連門框 26、路燈 30、牆 30、屋頂最高約 65，完整的表在[設定集](../CANDY_KINGDOM.md#比例照玩偶的體型蓋)。
+- 先擺一隻 15 吋的玩偶再決定建築大小。不要為了填滿地圖把建築放大或拉開。
+- 模型貼圖用每單位 6.4 像素（設計檔每公尺 54 像素），和角色圖一樣。密度差太多，場景和角色會像來自不同遊戲。
 - 能從參照圖直接取用的就取用，例如門、窗、花台、旗幟、蝴蝶結。這是風格一致最有效的方法。取下來後要把窗戶和燈改成熄燈。
 
 ### 光影
@@ -130,6 +131,7 @@ NPC 多的地方不加立體擺設，改用可以踩的地面圖案。廣場南�
 | 法線由面自動計算，沒有平滑 | 圓形要多切幾面，或用花團卡片蓋住 |
 | 底圖存成 256 色 | 面積小的顏色可能被換掉。愛心外框曾經因此變成綠色 |
 | 總面數測試上限 40,000 | 圖片能表現的就不要用面。遠處的樹用一直面向鏡頭的圖片 |
+| 模型只畫朝外的那一面，手機比較跑得動 | 兩面都看得到的薄片（欄杆、繩子、拱門）用 `build.py` 的 `sheet()`，不然從背面看會消失 |
 | 描邊要另外畫一層外殼 | 貼圖編號列在 `models.json` 的 `outline`，由 `standalone-candy-sky.js` 只畫背面 |
 
 ## 製作流程
@@ -165,7 +167,9 @@ python3 scripts/check-deployment.py
 | [kit/extract.py](../scripts/candy-plaza/kit/extract.py) | 從 Blender 檔匯出零件（需要 `pip install bpy`） |
 | [kit/bake.py](../scripts/candy-plaza/kit/bake.py)、[kit/pixel.py](../scripts/candy-plaza/kit/pixel.py) | 把 3D 零件算成有描邊和色階的像素圖，可以拿去做別的地圖 |
 | [pack.py](../scripts/candy-plaza/pack.py) | 只更新廣場的下載包。不要用 `npm run build:startup`，它會重壓無關的地圖 |
-| [preview.mjs](../scripts/candy-plaza/preview.mjs) | 進入真正的遊戲，拍十個固定角度 |
+| [preview.mjs](../scripts/candy-plaza/preview.mjs) | 進入真正的遊戲，拍固定角度，也能從設計網頁的角度拍整座廣場（`WHOLE=9`） |
+
+NPC 的位置寫在主程式、`standalone-lili.js`、`standalone-erdi.js` 和 `standalone-xmas.js`，`build.py` 的 `NPCS` 是同一份位置（單位是吋），用來檢查有沒有被擋住。兩邊要一起改，主程式的改動也要登記在 `scripts/custom-bundle-patches.json`。
 
 只做美化時，`walk.bin`、`altitude.bin`、`heights.bin` 應該完全沒變。用 `git status` 確認。
 
@@ -173,6 +177,7 @@ python3 scripts/check-deployment.py
 
 | 狀況 | 原因 | 做法 |
 |---|---|---|
+| 廣場比玩偶大太多，看起來空蕩 | 為了配合舊的 NPC 位置，把廣場拉大、房子和樹沒有跟著放大 | 全部用同一個比例，改成移動 NPC |
 | 路燈擠成一排、茶桌擋路 | 逐件擺道具，沒有先劃路 | 先畫平面圖 |
 | 樹冠像雨傘或高麗菜 | 用大球，或花團描邊太深 | 三層小花團，不加深色描邊 |
 | 老虎窗埋在屋頂裡 | 沒算屋頂曲面在該處的高度 | 往外、往上移，並從預設鏡頭確認看得到 |
@@ -232,5 +237,5 @@ AGENTS.md、docs/candy-scene-style.md、CANDY_KINGDOM.md 的「街道與城鎮�
 ## 還沒解決的事
 
 - 手機效能和多人連線沒有實測。
-- 鏡頭拉到最近時，樹和路燈偶爾會擋到角色。
+- 鏡頭拉到最近時，路燈偶爾會擋到角色。
 - 廣場上的 RO 角色圖還沒換成糖果王國畫風。

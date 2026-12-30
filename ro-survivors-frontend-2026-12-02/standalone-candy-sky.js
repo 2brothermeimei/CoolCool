@@ -294,13 +294,21 @@ const CARD_VERTEX = `
   }`;
 
 // Behind a house or the tree the player shows through a soft round gap in whatever stands in front.
-const PEEK = `
+// When the camera itself comes close to one of them, that one fades away as a whole.
+const number = v => v.toFixed(3);
+const within = s => {
+  if (!s.box) return `vWorld.y > ${number(s.base)} && distance(vWorld.xz, vec2(${number(s.x)}, ${number(s.y)})) < ${number(s.r)}`;
+  const { half, back, front, rail, turn } = s.box, c = Math.cos(turn), n = Math.sin(turn);        // the railing right behind a house stays
+  return `vWorld.y > ${number(s.floor)} && abs(dot(vWorld.xz - vec2(${number(s.x)}, ${number(s.y)}), vec2(${number(c)}, ${number(-n)}))) < ${number(half)}
+      && abs(dot(vWorld.xz - vec2(${number(s.x)}, ${number(s.y)}), vec2(${number(n)}, ${number(c)})) - ${number((front - back) / 2)} - (vWorld.y > ${number(s.base)} ? 0.0 : ${number(rail / 2)})) < ${number((front + back) / 2)} - (vWorld.y > ${number(s.base)} ? 0.0 : ${number(rail / 2)})`;
+};
+const MESH = "fract(mod(floor(gl_FragCoord.x / 2.0), 4.0) * 0.5 + mod(floor(gl_FragCoord.y / 2.0), 4.0) * 0.25 + mod(floor(gl_FragCoord.x / 2.0) + floor(gl_FragCoord.y / 2.0), 2.0) * 0.375)";
+const peekShader = solids => `${solids.map((s, i) => `
+    if (gone[${i}] > 0.0 && ${within(s)} && gone[${i}] > ${MESH}) discard;`).join("")}
     vec3 way = peek.xyz - cameraPosition;
     float along = dot(vWorld - cameraPosition, way) / dot(way, way);
     if ((1.0 - along) * length(way) > 46.0 && vWorld.y > peek.y + 50.0) {     // stairs and railings never open
-      vec2 px = mod(floor(gl_FragCoord.xy / 2.0), 4.0);
-      float mesh = fract(px.x * 0.5 + px.y * 0.25 + mod(px.x + px.y, 2.0) * 0.375);
-      if (distance(vWorld, cameraPosition + way * along) < peek.w * (0.72 + 0.28 * mesh)) discard;
+      if (distance(vWorld, cameraPosition + way * along) < peek.w * (0.72 + 0.28 * ${MESH})) discard;
     }`;
 
 // ------------------------------------------------------------ in the game ---
@@ -318,6 +326,11 @@ export class CandySky {
     this.snow = true;
     const h = world.hScale, { width, height, zoom } = world.map, px = (v, side) => (v + side * zoom / 2) * h;
     this.lights = (world.map.models.lights ?? []).map(([x, z, r, k, y, size]) => ({ x: px(x, width), y: px(z, height), r: r * h, k, h: y * h, size: size * h }));
+    this.solids = (world.map.models.solids ?? []).map(({ at: [x, z], r, floor = 0, base, top, near, box }) => ({
+      x: px(x, width), y: px(z, height), r: r * h, floor: floor * h, base: base * h, top: top * h, near: near * h,
+      box: box && { half: box[0] * h, back: box[1] * h, front: box[2] * h, rail: box[3] * h, turn: box[4] * Math.PI / 180 },
+    }));
+    this.gone = { value: this.solids.map(() => 0) };                 // how far each of them has faded, 0-1
     this.meshes = [];
     this.saved = null;
     this.nearest = [];
@@ -364,20 +377,23 @@ export class CandySky {
     // Cut-out pictures arrive multiplied by their alpha, so divide it out again. Pixels with an
     // alpha of 204 are windows, lamps and bulbs: they keep shining in the dark.
     const warm = shader => shader.replace("vec3(1.0, 0.6, 0.28) * fire", "vec3(1.05, 0.70, 0.22) * fire");
-    const lit = new Set(models.lit ?? []), outline = new Set(models.outline ?? []);
+    const peek = peekShader(this.solids), cards = new Set(models.cards ?? []), lit = new Set(models.lit ?? []), outline = new Set(models.outline ?? []);
     for (const material of world.modelMaterials) {
       const sheet = material.userData.tex;
-      let shader = warm(material.fragmentShader).replace("if (t.a < 0.5) discard;", "if (t.a < 0.5) discard;\n    t.rgb /= t.a;\n" + PEEK).replace("uniform sampler2D map;", "uniform sampler2D map;\n  uniform vec4 peek;");
-      material.uniforms.peek = this.peek;
+      let shader = warm(material.fragmentShader).replace("if (t.a < 0.5) discard;", "if (t.a < 0.5) discard;\n    t.rgb /= t.a;\n" + peek).replace("uniform sampler2D map;", "uniform sampler2D map;\n  uniform vec4 peek;" + (this.solids.length ? `\n  uniform float gone[${this.solids.length}];` : ""));
+      material.uniforms.peek = this.peek; material.uniforms.gone = this.gone;
       if (lit.has(sheet)) {
         material.uniforms.night = this.sky.night;
         shader = shader.replace("uniform sampler2D map;", "uniform sampler2D map;\n  uniform float night;")
           .replace("gl_FragColor = vec4(atmos(c), 1.0);", "float on = (1.0 - smoothstep(0.84, 0.97, t.a)) * smoothstep(0.0, 0.75, night);\n    gl_FragColor = vec4(mix(atmos(c), t.rgb * vec3(1.08, 0.99, 0.86), on), 1.0);");
       }
       if (outline.has(sheet)) material.side = 0;                    // only the far side of the shell shows, as a line around the model
+      else if (!cards.has(sheet)) material.side = 1;                // build.py turns every face outwards, so the inside need not be drawn
       material.fragmentShader = shader; material.needsUpdate = true;
     }
-    this.turnCards(new Set(models.cards ?? []), Floats);
+    // houses and tree first: the ground and the river then skip every pixel behind them
+    world.scene.traverse(mesh => { if (world.modelMaterials.includes(mesh.material)) mesh.renderOrder = -1; });
+    this.turnCards(cards, Floats);
     const ground = world.terrainMaterial;
     ground.fragmentShader = warm(ground.fragmentShader); ground.needsUpdate = true;
     // the soda river mirrors the sky
@@ -424,6 +440,8 @@ export class CandySky {
     if (atmos.farFog.value.y > 0) atmos.farFog.value.set(Math.max(1500, atmos.farFog.value.x), Math.max(3900, atmos.farFog.value.y));
     const y = world.heightAt(player.x, player.y);
     this.peek.value.set(player.x, y + 46, player.y, 92);
+    const eye = world.perspective.position;
+    this.solids.forEach((s, i) => { this.gone.value[i] = (1 - step(s.r + s.near, s.r + s.near * 2, Math.hypot(eye.x - s.x, eye.z - s.y))) * (1 - step(s.top, s.top * 1.25, eye.y)); });
     this.flakes.visible = this.snow; this.fall.middle.value.set(player.x, y - 20, player.y); this.fall.power.value = 0.62 + 0.30 * now.stars;
     // pictures keep their height when the camera looks down, but less than the characters do
     if (this.lift) this.lift.value.set(0, mix(1, world.shared.camUp.value.y, 0.72), 0);
