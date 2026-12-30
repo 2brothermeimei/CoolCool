@@ -81,7 +81,7 @@ try {
       camera.zoom = camera.targetZoom = zoom;
       camera.yaw = camera.targetYaw = yaw;
       scene.movePath = null;
-      if (scene.candySky) scene.candySky.fixedHour = hour;
+      if (scene.candySky) { scene.candySky.fixedHour = hour; scene.candySky.pace = null; }
       [scene.player.x, scene.player.y] = scene.spot(x * 6.4, z * 6.4);
     }, [zoom, yaw, x, z, hour]);
     await page.waitForTimeout(1500);

@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { readFile, readdir } from "node:fs/promises";
 import test from "node:test";
 import { ERDI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 import { LILI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-lili.js";
 import { XMAS_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-xmas.js";
-import { DAY_MINUTES, SKY, candyBody, candyHour, candySkyAt } from "../ro-survivors-frontend-2026-12-02/standalone-candy-sky.js";
+import { CandySky, DAY_MINUTES, SKY, candyBody, candyHour, candySkyAt } from "../ro-survivors-frontend-2026-12-02/standalone-candy-sky.js";
 
 const dir = new URL("../ro-survivors-frontend-2026-12-02/assets/maps/prontera_plaza/", import.meta.url);
 const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
@@ -98,9 +98,47 @@ test("the plaza has no RO models or textures and stays light", async () => {
   assert.equal(map.source, "scripts/candy-plaza/build.py");
   assert.equal(map.textures, undefined);
   assert.ok(info.models.every(model => model.file.startsWith("candy/")));
-  assert.equal(info.textures.length, 3);
+  assert.equal(info.textures.length, 6);
   const size = info.models.map(model => model.meshes.reduce((sum, mesh) => sum + mesh.count / 3, 0));
   assert.ok(info.instances.reduce((sum, item) => sum + size[item.m], 0) < 40000);
+});
+
+test("outlines never lie in the same plane as a wall or the floor, where both would flash", async () => {
+  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  const planes = (meshes, axis) => {                         // where a flat triangle faces along the axis
+    const out = new Set();
+    for (const mesh of meshes) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 15) {
+      const at = [0, 5, 10].map(i => Math.abs(floats[k + i + axis]));
+      if (Math.max(...at) - Math.min(...at) < 1e-4) out.add(at[0].toFixed(2));
+    }
+    return out;
+  };
+  for (const name of ["hall", "church"]) {
+    const { meshes } = info.models.find(model => model.file === `candy/${name}`), ink = meshes.filter(mesh => info.outline.includes(mesh.tex)), solid = meshes.filter(mesh => !info.outline.includes(mesh.tex));
+    assert.ok(!planes(ink, 1).has("0.00"), `${name}: outline on the floor`);
+    for (const axis of [0, 2]) { const walls = planes(solid, axis); assert.deepEqual([...planes(ink, axis)].filter(v => walls.has(v)), [], `${name}, axis ${axis}`); }
+  }
+});
+
+test("the city draws smooth edges and calm textures, and only the city does", async () => {
+  const name = (await readdir(new URL("build/", game))).find(file => /^soul_linker-.*\.js$/.test(file)), world = await readFile(new URL(`build/${name}`, game), "utf8");
+  for (const piece of ['antialias:!!e.models?.lights&&sa.resolution!=="low"', "hn(e.atlas.source,!0,!!e.models?.lights)", "hn(e.textures[g].source,!0,!!e.lights)"]) assert.equal(world.split(piece).length - 1, 1, piece);
+  for (const other of ["prt_fild08", "mooncake_grove"]) {
+    const models = JSON.parse(await readFile(new URL(`../${other}/models.json`, dir), "utf8").catch(() => "{}"));
+    assert.equal(models.lights, undefined, other);
+  }
+});
+
+test("a phone that stays slow draws fewer pixels, a fast one or a chosen frame limit changes nothing", () => {
+  globalThis.document ??= { hidden: false };
+  const ratioAfter = (fps, wanted = 60) => {
+    let ratio = 2;
+    const sky = Object.assign(Object.create(CandySky.prototype), { pace: { wanted, last: 0, start: 0, frames: 0, slow: 0, steps: 0 }, world: { renderer: { getPixelRatio: () => ratio, setPixelRatio: value => { ratio = value; } } } });
+    for (let t = 1; t < 40; t += 1 / fps) sky.keepPace(t);
+    return ratio;
+  };
+  assert.equal(ratioAfter(60), 2); assert.equal(ratioAfter(40), 2); assert.equal(ratioAfter(30, 30), 2);
+  assert.ok(ratioAfter(20) < 1.3 && ratioAfter(20) >= 0.75);
 });
 
 test("the day runs pink, pink-violet, violet, blue-violet, blue, baby blue and never jumps", () => {
