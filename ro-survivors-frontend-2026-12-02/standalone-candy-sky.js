@@ -293,6 +293,16 @@ const CARD_VERTEX = `
     gl_Position = projectionMatrix * viewMatrix * vec4(foot + camRight * corner.x + camUp * corner.y, 1.0);
   }`;
 
+// Pixel art stays sharp when it is large and calm when it is small: the border between two pixels is
+// exactly one screen pixel wide, and far away the graphics card's smaller copies take over.
+const CRISP = `
+  vec4 crisp(sampler2D sheet, vec2 at) {
+    vec2 size = vec2(textureSize(sheet, 0)), p = at * size, dx = dFdx(at), dy = dFdy(at);
+    vec2 wide = clamp((abs(dx) + abs(dy)) * size, 0.0001, 1.0), seam = floor(p + 0.5);
+    return textureGrad(sheet, (seam + clamp((p - seam) / wide, -0.5, 0.5)) / size, dx * 0.8, dy * 0.8);
+  }
+`;
+
 // Behind a house or the tree the player shows through a soft round gap in whatever stands in front.
 // When the camera itself comes close to one of them, that one fades away as a whole.
 const number = v => v.toFixed(3);
@@ -318,12 +328,21 @@ function classes(world) {
   return { Mesh: waterMesh.constructor, Shader: waterMaterial.constructor, Geometry: waterMesh.geometry.constructor, Floats: position.constructor, Texture: waterFrames[0].constructor };
 }
 
+/** Frames per second the player asked for in the settings, 60 at most. */
+function wantedSpeed() {
+  try {
+    const { fpsCap, fpsLimit } = JSON.parse(localStorage.getItem("ro-survivors:settings")) ?? {};
+    return fpsCap ? Math.min(60, fpsLimit || 60) : 60;
+  } catch { return 60; }
+}
+
 export class CandySky {
   /** @param world the game's 3D world, already holding the city map */
   constructor(world) {
     this.world = world;
     this.fixedHour = null;          // tests and previews can stop the clock here
     this.snow = true;
+    this.pace = { wanted: wantedSpeed(), last: 0, start: 0, frames: 0, slow: 0, steps: 0 };      // null keeps every pixel, for pictures
     const h = world.hScale, { width, height, zoom } = world.map, px = (v, side) => (v + side * zoom / 2) * h;
     this.lights = (world.map.models.lights ?? []).map(([x, z, r, k, y, size]) => ({ x: px(x, width), y: px(z, height), r: r * h, k, h: y * h, size: size * h }));
     this.solids = (world.map.models.solids ?? []).map(({ at: [x, z], r, floor = 0, base, top, near, box }) => ({
@@ -374,19 +393,22 @@ export class CandySky {
     snow.setAttribute("position", new Floats(new Array(FLAKES * 18).fill(0), 3)); snow.setAttribute("flake", new Floats(flake, 4)); snow.setAttribute("corner", new Floats(edge, 2));
     this.fall = { time: this.sky.time, middle: vec(0, 0, 0), room: vec(270 * world.hScale, 66 * world.hScale, 270 * world.hScale), power: { value: 0.8 } };
     this.flakes = add(snow, new Shader({ vertexShader: SNOW_VERTEX, fragmentShader: SNOW_FRAGMENT, uniforms: this.fall, transparent: true, depthWrite: false, side: 2 }), 4);
-    // Cut-out pictures arrive multiplied by their alpha, so divide it out again. Pixels with an
-    // alpha of 204 are windows, lamps and bulbs: they keep shining in the dark.
+    // Cut-out pictures arrive multiplied by their alpha, so divide it out again. An alpha of 0 is empty,
+    // 204 is solid and 255 are windows, lamps and bulbs, which keep shining in the dark.
     const warm = shader => shader.replace("vec3(1.0, 0.6, 0.28) * fire", "vec3(1.05, 0.70, 0.22) * fire");
     const peek = peekShader(this.solids), cards = new Set(models.cards ?? []), lit = new Set(models.lit ?? []), outline = new Set(models.outline ?? []);
+    const smooth_ = world.renderer.getContext().getContextAttributes()?.antialias === true;
     for (const material of world.modelMaterials) {
       const sheet = material.userData.tex;
-      let shader = warm(material.fragmentShader).replace("if (t.a < 0.5) discard;", "if (t.a < 0.5) discard;\n    t.rgb /= t.a;\n" + peek).replace("uniform sampler2D map;", "uniform sampler2D map;\n  uniform vec4 peek;" + (this.solids.length ? `\n  uniform float gone[${this.solids.length}];` : ""));
-      material.uniforms.peek = this.peek; material.uniforms.gone = this.gone;
-      if (lit.has(sheet)) {
-        material.uniforms.night = this.sky.night;
-        shader = shader.replace("uniform sampler2D map;", "uniform sampler2D map;\n  uniform float night;")
-          .replace("gl_FragColor = vec4(atmos(c), 1.0);", "float on = (1.0 - smoothstep(0.84, 0.97, t.a)) * smoothstep(0.0, 0.75, night);\n    gl_FragColor = vec4(mix(atmos(c), t.rgb * vec3(1.08, 0.99, 0.86), on), 1.0);");
-      }
+      let shader = warm(material.fragmentShader).replace("vec4 t = texture2D(map, vUv);", outline.has(sheet) ? "vec4 t = texture2D(map, vUv);" : "vec4 t = crisp(map, vUv);")
+        .replace("if (t.a < 0.5) discard;", "float solid = t.a / 0.8;\n    if (solid < " + (smooth_ ? "0.06" : "0.5") + ") discard;\n    t.rgb /= t.a;\n" + peek)
+        .replace("void main() {", CRISP + "  uniform vec4 peek;\n" + (this.solids.length ? `  uniform float gone[${this.solids.length}];\n` : "") + "  uniform float night;\n  void main() {");
+      material.uniforms.peek = this.peek; material.uniforms.gone = this.gone; material.uniforms.night = this.sky.night;
+      const edge = smooth_ ? "clamp((solid - 0.5) / max(fwidth(solid), 0.001) + 0.5, 0.0, 1.0)" : "1.0";
+      shader = shader.replace("gl_FragColor = vec4(atmos(c), 1.0);", lit.has(sheet)
+        ? `float on = smoothstep(0.86, 0.97, t.a) * smoothstep(0.0, 0.75, night);\n    gl_FragColor = vec4(mix(atmos(c), t.rgb * vec3(1.08, 0.99, 0.86), on), ${edge});`
+        : `gl_FragColor = vec4(atmos(c), ${edge});`);
+      material.alphaToCoverage = smooth_ && !outline.has(sheet);
       if (outline.has(sheet)) material.side = 0;                    // only the far side of the shell shows, as a line around the model
       else if (!cards.has(sheet)) material.side = 1;                // build.py turns every face outwards, so the inside need not be drawn
       material.fragmentShader = shader; material.needsUpdate = true;
@@ -395,7 +417,7 @@ export class CandySky {
     world.scene.traverse(mesh => { if (world.modelMaterials.includes(mesh.material)) mesh.renderOrder = -1; });
     this.turnCards(cards, Floats);
     const ground = world.terrainMaterial;
-    ground.fragmentShader = warm(ground.fragmentShader); ground.needsUpdate = true;
+    ground.fragmentShader = warm(ground.fragmentShader).replaceAll("texture2D(atlas,", "crisp(atlas,").replace("void main() {", CRISP + "  void main() {"); ground.needsUpdate = true;
     // the soda river mirrors the sky
     const water = world.waterMaterial;
     Object.assign(water.uniforms, { river: this.sky.river, shine: this.sky.shine, night: this.sky.night });
@@ -446,6 +468,20 @@ export class CandySky {
     // pictures keep their height when the camera looks down, but less than the characters do
     if (this.lift) this.lift.value.set(0, mix(1, world.shared.camUp.value.y, 0.72), 0);
     this.lookUp(zoom);
+    this.keepPace(seconds);
+  }
+
+  /** A device that stays slow for four seconds draws fewer pixels, one small step at a time. */
+  keepPace(seconds) {
+    const p = this.pace;
+    if (!p) return;
+    if (!(seconds - p.last < 0.5) || document.hidden) { p.start = seconds; p.frames = p.slow = 0; }
+    p.last = seconds; p.frames++;
+    if (seconds - p.start < 1) return;
+    const speed = p.frames / (seconds - p.start), { renderer } = this.world, ratio = renderer.getPixelRatio();
+    p.slow = speed < p.wanted * 0.55 ? p.slow + 1 : 0; p.start = seconds; p.frames = 0;
+    if (p.slow < 4 || p.steps >= 3 || ratio <= 0.75) return;
+    renderer.setPixelRatio(Math.max(0.75, ratio * 0.8)); p.steps++; p.slow = 0;
   }
 
   /** Close to the ground the camera lifts its eyes a little, so the sky can be seen. */

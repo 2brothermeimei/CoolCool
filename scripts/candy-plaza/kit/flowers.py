@@ -69,3 +69,24 @@ def lavender(seed, w=48, h=52):
 def clumps():
     return dict(rose=heap(3, ("red", "pink", "cream", "red", "orange")), cream=heap(8, ("cream", "white", "pink", "orange")), blue=heap(12, ("blue", "blue", "lilac"), count=7),
                 white=heap(21, ("white", "blue", "pink")), lavender=lavender(4), lavender2=lavender(9))
+
+
+def pots():
+    """Round bushes in a cookie pot with an icing rim, for the house doors."""
+    out = {}
+    for name, seed, kinds in (("rose", 31, ("pink", "red", "pink", "cream")), ("cream", 47, ("cream", "pink", "white"))):
+        bush = heap(seed, kinds, w=60, h=50, count=9); a = np.zeros((68, 60, 4), "u1"); pot = [rgb(c) for c in ("#f0bd90", "#e1a373", "#c08058", "#7a4a56")]; rim = [rgb(c) for c in ("#ffffff", "#fff0d8", "#e8cfc4", "#a07884")]
+        for y in range(47, 68):
+            half = (17 - (y - 47) * .22) if y > 53 else 19
+            for x in range(60):
+                k = (x + .5 - 30) / half
+                if abs(k) > 1: continue
+                tone = 3 if abs(k) > 1 - 1.4 / half or y == 67 else 0 if -.62 < k < -.34 else 2 if k > .42 else 1; c = (rim if y <= 53 else pot)[tone]
+                if y == 54 and tone != 3: c = pot[2]
+                if y in (58, 62) and tone != 3 and (x + y) % 7 == 0: c = pot[3]
+                a[y, x] = (*c, 255)
+        for i in range(-3, 4):                               # drops of icing
+            for y in range(54, 57 + (i % 2)):
+                for x in (30 + i * 5 - 1, 30 + i * 5): a[y, x] = (*rim[1 if i < 2 else 2], 255)
+        im = Image.fromarray(a); im.alpha_composite(bush, (0, 0)); out[name] = im
+    return out

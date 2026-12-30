@@ -15,7 +15,7 @@ from PIL import Image
 
 ASSETS = Path(__file__).resolve().parents[2] / "ro-survivors-frontend-2026-12-02/assets"
 MAP = "prontera_plaza"
-LIMIT = 120 * 1024             # small pieces: a broken download on a phone only repeats a little
+LIMIT = 310 * 1024             # one large picture or a few small ones: a broken download on a phone does not start all over
 index_file = ASSETS / "startup-packs.json"
 index = json.loads(index_file.read_text(encoding="utf8"))
 folder = ASSETS / "maps" / MAP

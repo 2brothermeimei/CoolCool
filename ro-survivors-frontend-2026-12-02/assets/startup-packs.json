@@ -77,34 +77,44 @@
     "maps": {
       "prontera_plaza": [
         {
-          "file": "packs/entry-prontera_plaza-639a1d25ef31b5a8.bin",
-          "sha256": "639a1d25ef31b5a8924ef0556b744b8102a2b17a0b0dc8ac6083d2013f96a426",
+          "file": "packs/entry-prontera_plaza-11732544f5760a67.bin",
+          "sha256": "11732544f5760a67cc9c7c0288bcfc57003f88a98918db907b4a08bb1e92d410",
           "keys": [
-            "models/t0.png",
+            "models/t5.png",
+            "shadow.png",
             "water/w12.jpg",
-            "water/w11.jpg",
-            "water/w9.jpg",
-            "water/w13.jpg",
-            "water/w1.jpg",
             "models/t2.png"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-0a571ff996b7b93c.bin",
-          "sha256": "0a571ff996b7b93c423ed8456c97998fa582730d326a377a587be88a83174abb",
+          "file": "packs/entry-prontera_plaza-ac95aac4115d423d.bin",
+          "sha256": "ac95aac4115d423d36bec474e26c9b4810caf2b96dbfd033e75bc48b9b14c487",
           "keys": [
+            "models/t4.png",
+            "light.png",
+            "water/w11.jpg",
+            "water/w9.jpg"
+          ]
+        },
+        {
+          "file": "packs/entry-prontera_plaza-8ec597a8effa32ad.bin",
+          "sha256": "8ec597a8effa32ad640118a31220fe5acf8a4a9ed7a6f6b9a4d61cc41741d748",
+          "keys": [
+            "models/t3.png",
             "atlas.png",
-            "models/t1.png",
+            "water/w13.jpg",
+            "water/w1.jpg",
             "water/w10.jpg",
             "water/w0.jpg",
             "water/w15.jpg"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-ed52dcc213578ee0.bin",
-          "sha256": "ed52dcc213578ee00aa7b4ef088a5ac180ca76f35e5b570e3b38db9276a7b319",
+          "file": "packs/entry-prontera_plaza-7bdce2616e0e34fd.bin",
+          "sha256": "7bdce2616e0e34fdd167ed983a14523aa9989008beb8da9e8b14931f3823adc0",
           "keys": [
-            "shadow.png",
+            "models/t1.png",
+            "models/t0.png",
             "water/w8.jpg",
             "water/w14.jpg",
             "water/w7.jpg",
@@ -113,13 +123,6 @@
             "water/w6.jpg",
             "water/w4.jpg",
             "water/w3.jpg"
-          ]
-        },
-        {
-          "file": "packs/entry-prontera_plaza-7740ea413038e9e9.bin",
-          "sha256": "7740ea413038e9e991db223302667964fe6285a0f25cff9a566589bb73335a99",
-          "keys": [
-            "light.png"
           ]
         }
       ],

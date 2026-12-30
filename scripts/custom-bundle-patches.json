@@ -1987,6 +1987,36 @@
       "find": "C=new Oe(M,w);if(C.renderOrder=0,(parent??",
       "replace": "C=new Oe(M,w);w.userData.tex=g;if(C.renderOrder=0,(parent??",
       "marker": "C=new Oe(M,w);w.userData.tex=g;"
+    },
+    {
+      "id": "candy-plaza-smooth-edges",
+      "find": "this.renderer=new XH({antialias:!1,alpha:!1})",
+      "replace": "this.renderer=new XH({antialias:!!e.models?.lights&&sa.resolution!==\"low\",alpha:!1})",
+      "marker": "antialias:!!e.models?.lights&&sa.resolution!==\"low\""
+    },
+    {
+      "id": "candy-plaza-mips",
+      "find": "function hn(t,e=!1){let a=Bu.get(t);",
+      "replace": "function hn(t,e=!1,x=!1){let a=Bu.get(t);",
+      "marker": "function hn(t,e=!1,x=!1){"
+    },
+    {
+      "id": "candy-plaza-mips-filter",
+      "find": "a.generateMipmaps=!1,a.minFilter=e?Ls:hs,",
+      "replace": "a.generateMipmaps=x,a.anisotropy=x?4:1,a.minFilter=x?1008:e?Ls:hs,",
+      "marker": "a.generateMipmaps=x,a.anisotropy=x?4:1,"
+    },
+    {
+      "id": "candy-plaza-mips-floor",
+      "find": "atlas:{value:hn(e.atlas.source,!0)}",
+      "replace": "atlas:{value:hn(e.atlas.source,!0,!!e.models?.lights)}",
+      "marker": "hn(e.atlas.source,!0,!!e.models?.lights)"
+    },
+    {
+      "id": "candy-plaza-mips-models",
+      "find": "map:{value:hn(e.textures[g].source,!0)}",
+      "replace": "map:{value:hn(e.textures[g].source,!0,!!e.lights)}",
+      "marker": "hn(e.textures[g].source,!0,!!e.lights)"
     }
   ]
 }
