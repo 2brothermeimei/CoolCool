@@ -286,43 +286,48 @@
 
 整座城市的格局、分區和製作順序在[城市規劃](docs/candy-city-plan.md)。這一節只講已經完成的中央廣場。
 
-玩家進入遊戲後的第一張地圖，代號沿用 `prontera_plaza`，畫面上的地名仍是「噴泉廣場」。2026 年 12 月 30 日起改成專案擁有者設計的**聖誕廣場**：模型和貼圖直接取自他的 Blender 場景，不含 RO 場景素材。
+玩家進入遊戲後的第一張地圖，代號沿用 `prontera_plaza`，畫面上的地名仍是「噴泉廣場」。2027 年 1 月 1 日起，畫面是專案擁有者的**聖誕廣場原版**：預先算好的 2D 圖層加深度圖，由他自己的程式播放。
 
-![左：設計網頁。右：遊戲引擎的畫面](docs/images/candy-plaza-christmas.webp)
+![早上和晚上的主城](docs/images/candy-plaza-painted.webp)
 
-### 比例：照玩偶的體型蓋
+> **不要把廣場改回即時 3D，也不要重畫、放大、調色或壓縮素材。** 光影和像素描邊是算圖時就做好的，用 3D 模型重做一定不一樣。要改廣場的樣子，請專案擁有者重新輸出素材。
 
-城裡住的都是毛絨玩偶，所以**地圖的 1 單位就是玩偶的 1 吋**。建築、樹、路燈和欄杆都用同一個比例縮放，和設計網頁裡小熊跟房子的比例一致。
+### 畫面怎麼疊
 
-| 玩偶 | 身高 |
-|---|---|
-| 一般居民 | 10 到 20 吋。目前廣場的 NPC 約 15 吋，玩家約 12 吋 |
-| 稀有的小玩偶 | 8 吋 |
-| 稀有的大玩偶 | 24 吋 |
+由下到上：
 
-![8 到 24 吋的玩偶站在市議廳門口](docs/images/candy-plaza-scale.webp)
+| 圖層 | 內容 | 程式 |
+|---|---|---|
+| 廣場 | 天空、雲、日月星、河水、對岸、廣場、燈飾、擺動的花叢。2176 × 2016 像素，每秒約 34 張 | 原版的 `PlazaSky.paint()` |
+| 人物 | 玩家、NPC、其他玩家、寵物、光環。遊戲原本的畫法，1 單位剛好 1 個像素，不縮放 | [standalone-candy-plaza-world.js](ro-survivors-frontend-2026-12-02/standalone-candy-plaza-world.js) |
+| 飄雪 | 蓋在人物上面 | 原版的 `drawSnow()` |
+| 介面 | 名牌、對話框、按鈕 | 遊戲原本的 |
 
-| 東西 | 大小（吋） |
-|---|---|
-| 門 | 門扇高 20，連門框約 26。20 吋的玩偶可以直接走進去，24 吋的要低頭 |
-| 市議廳、教堂 | 牆高約 30，連屋頂和塔約 65 |
-| 聖誕樹 | 約 107，連星星 |
-| 路燈、欄杆、長椅椅面 | 約 30、9、4 |
-| 廣場 | 直徑約 220，大約 15 隻玩偶並排 |
+- **遮擋**：走到樹、房子、欄杆、路燈後面，會被逐像素蓋住。身體有一半以上看不到時，身上出現金色星光。
+- **明暗**：人物跟著所在位置的光線、燈的光暈和天色變化，和原版小熊相同。
+- **鏡頭**：固定俯角 30 度，不能旋轉。縮放 1 到 5 倍，跟著玩家走。離開主城後，其他地圖的鏡頭不受影響。
+- **手機**：跑不動時只降低廣場的更新頻率，人物維持順暢，畫質不變。手機橫放進場時，鏡頭會低一點，玩家才不會被下方的按鈕擋住。
 
-以後蓋新建築也照這張表。整座城市的大小由 [build.py](scripts/candy-plaza/build.py) 開頭的 `PLUSH` 一個數字決定，數字越大城市越大。
+### 座標
+
+1 公尺等於 64 遊戲單位，廣場中心是 `(0, 0)`，x 向右、y 向下（南）。
+
+```
+畫面位置（1088 × 1008）： px = 544 + x / 2      py = 704 + y / 4 - 27.713 × 高度（公尺）
+```
+
+玩偶和建築的比例見[城市規劃的比例表](docs/candy-city-plan.md#比例照玩偶的體型蓋)。出生點是 `(0, 512)`。能走到哪裡由原版的行走網格 `nav.bin`（0.1 公尺一格）決定，五座橋都能走到畫面盡頭。
 
 ### 有什麼
 
 | 方位 | 內容 |
 |---|---|
-| 廣場 | 半徑 110 的圓形餅乾高台，比河面高 16。地面是粉、奶油、淡紫的餅乾磚，磚上有愛心和星星 |
-| 中央 | 六層聖誕樹，掛金色燈串、彩球、蝴蝶結、星星和拐杖糖，底座放一圈禮物 |
-| 西北 | 市議廳：薄荷綠屋頂、圓頂、旗子、時鐘。正門朝向聖誕樹，目前不能進入 |
-| 東北 | 教堂：草莓粉屋頂、鐘樓、玫瑰窗。正門朝向聖誕樹，目前不能進入 |
-| 邊緣 | 白色欄杆、花圃、4 張長椅、10 盞路燈（4 盞星星燈、6 盞提燈）。南側掛聖誕花圈 |
-| 五座階梯和橋 | 西、西北、東北、東南、西南各一座。每一階是一排獨立的餅乾塊，上下兩階左右錯開，兩端稍微凸出來。橋面的餅乾順著橋一排一排鋪。中間的玫瑰色地毯跟著台階折下來，有金色滾邊和一顆愛心。樓梯的柱子是焦糖色，橋的柱子是深紫色。[改之前、設計圖和遊戲](docs/images/candy-plaza-stairs.webp) |
-| 對岸 | 只是背景，走不過去：雪島、棉花糖樹、雪松。北側兩座橋有路燈，盡頭是糖霜拱門 |
+| 中央 | 聖誕樹，掛金色燈串、彩球、蝴蝶結、星星和拐杖糖，底座放一圈禮物 |
+| 西北 | 市議廳：薄荷綠屋頂、老虎窗、玻璃圓頂、旗子、時鐘。目前不能進入 |
+| 東北 | 教堂：草莓粉瓦片、紫色鐘樓、玫瑰窗、彩色玻璃窗。目前不能進入 |
+| 邊緣 | 白色欄杆、花圃、長椅、提燈和星星燈，南側掛聖誕花圈。長椅目前不能坐 |
+| 五座階梯和橋 | 西、西北、東北、東南、西南各一座。餅乾台階中間鋪玫瑰色地毯 |
+| 對岸 | 雪島、棉花糖樹、雪松，遠方是糖果城市的天際線 |
 
 17 位 NPC 圍著聖誕樹站，玩家在樹的正前方出現：
 
@@ -334,41 +339,47 @@
 | 左側，靠樹 | 事蹟記錄者、寵物管理員、圖書館員（市議廳旁） |
 | 左側，靠花圃 | 技能測試場、預設組合卡普拉、造型師、塔之守護者 |
 
-- 玩家可以走滿整個廣場，也能走上五座橋，直到橋消失在霧裡。範圍由 `walk.bin` 決定，主程式只管最遠距離（`models.json` 的 `reach`）。
-- 走到房子或聖誕樹後面時，擋在前面的部分會開一個圓洞，看得到自己的角色。鏡頭拉近到快要碰到房子或樹時，那一棟會整個淡出。
-- 路燈、樹、花和彩球是一直面向鏡頭的圖片，和角色一樣。
-- **像素畫質**：房子和聖誕樹每公尺 108 像素，是角色的兩倍細。屋頂是圓瓦片，牆是淺淺的磚，窗裡有窗簾，聖誕樹的枝葉一簇一簇的。拉近時像素邊緣清楚，拉遠時不閃爍。[改之前和之後](docs/images/candy-plaza-quality.webp)。
-- 手機連續 4 秒跑不順時，會自動把畫面解析度降一小級，最多三級。玩家在設定裡把解析度選「低」時，主城不做邊緣平滑。
+座標在 [npc-placement.json](assets-src/winter-plaza/npc-placement.json)，主程式、`standalone-lili.js`、`standalone-erdi.js`、`standalone-xmas.js` 要和它一致，測試會檢查。
+
 - **BGM**：目前播放〈Candy Kingdom Plaza (Morning Version)〉（[candy_plaza_morning.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza_morning.mp3)），專案擁有者重製的版本，2 分 22 秒，循環播放。只在主城廣場播放，劇情和城堡關卡仍用 `prontera`。
 - **保留的舊 BGM**：〈甜蜜之地的午後〉（[candy_plaza.mp3](ro-survivors-frontend-2026-12-02/assets/bgm/candy_plaza.mp3)），原創三拍子圓舞曲，2 分 21 秒。主題開頭往上跳六度，代表兔子一跳再慵懶滑下來。樂器取樣來自 CC0 授權的 VSCO 2 CE，音樂盒由程式合成。[樂譜與編曲](scripts/candy-plaza/music/theme.py)。要換回來，把 `assets/manifest.json` 的 `bgm.candy_plaza` 改成 `bgm/candy_plaza.mp3`，再更新 `startup-packs.json` 的 `manifestHash`。
-- 影子帶淡紫色，由 `shadow.png` 變暗、`light.png` 補色，避免灰黑。
+- **小地圖**：[minimap.py](scripts/winter-plaza/minimap.py) 從底圖取樣產生。主城目前沒有顯示小地圖的介面。
 
 ### 一天的天空
 
-天空、雲、河水、地磚和角色的色調會一起慢慢變。**現實 24 分鐘等於城裡一天**，時間照現實時鐘算，所以同時在線的玩家看到同一片天空。
+**現實 24 分鐘等於城裡一天**，時間照現實時鐘算，所以同時在線的玩家看到同一片天空。顏色全部來自原版的 `daylight.js`。
 
-![一天的天空](docs/images/candy-city-sky.webp)
+![一天的天空](docs/images/candy-plaza-day.webp)
 
-| 城裡時間 | 天空 | 其他 |
-|---|---|---|
-| 06:00 | 粉紅 | 太陽升起 |
-| 09:00 | 粉紫 | |
-| 12:00 | 紫 | 光線最亮 |
-| 16:00 | 紫藍 | 燈開始亮 |
-| 20:00 | 藍 | 滿月、星星，窗戶、路燈、聖誕樹全亮 |
-| 04:00 | 粉藍 | 漸漸變回粉紅 |
+| 城裡時間 | 天空 |
+|---|---|
+| 06:00 | 粉紅，太陽升起 |
+| 09:00 | 粉紫 |
+| 12:00 | 紫 |
+| 16:00 | 紫藍，燈開始亮 |
+| 20:00 | 藍，月亮和星星，窗戶和燈飾全亮 |
+| 04:00 | 粉藍，漸漸變回粉紅 |
 
-顏色、雲、遠方的糖果城市和日月都照設計檔的 `daylight.js`。預設鏡頭是往下看的，把鏡頭拉近才看得到天空。要改一天的長度或顏色，編輯 [standalone-candy-sky.js](ro-survivors-frontend-2026-12-02/standalone-candy-sky.js) 開頭的 `DAY_MINUTES` 和 `SKY`。雪也在同一個檔案，把 `this.snow` 改成 `false` 就停。
+一天的長度是 [standalone-candy-sky.js](ro-survivors-frontend-2026-12-02/standalone-candy-sky.js) 的 `DAY_MINUTES`。同一個檔案裡的 `SKY` 色表只屬於舊的 3D 廣場，改了不會影響現在的主城。
 
-### 修改格局
+### 換新版素材
 
-1. 建築、欄杆、花圃、路燈、橋的位置在 [build.py](scripts/candy-plaza/build.py) 開頭的常數和 `layout()`。
-2. 依序執行 `python3 scripts/candy-plaza/build.py` 和 `python3 scripts/candy-plaza/pack.py`。需要 numpy、opencv 和 Pillow。
-3. 圖片在 [assets-src/christmas-plaza/art](assets-src/christmas-plaza/art)，由 [bake.py](scripts/candy-plaza/kit/bake.py) 從 `parts.npz` 算出來。`parts.npz` 由 [extract.py](scripts/candy-plaza/kit/extract.py) 從 Blender 檔匯出。只改格局時不用重做。
-4. 主程式的 6 處修改登記在 [custom-bundle-patches.json](scripts/custom-bundle-patches.json)，編號以 `candy-plaza-` 開頭。上游更新後用 [apply-custom-patches.mjs](scripts/apply-custom-patches.mjs) 補回去。
-5. 自動檢查在 [candy-plaza.test.mjs](tests/candy-plaza.test.mjs)：出生點可達 17 位 NPC、兩扇門和五座橋，頭部以下的東西距 NPC ≥ 10，總面數低於 40,000，天空照順序變色而且不會跳色。
+原始程式在 [assets-src/winter-plaza](assets-src/winter-plaza)，MIT 授權。圖片很大，只放遊戲用的無損版本，原圖在專案擁有者的 `candy-plaza-port` 壓縮檔。
 
-盆栽圖片 `pot_flowers.png`、`bush_pink.png` 來自 Pixel Barista 的 nb3-pixel-scene-craft，CC0 授權。
+1. 把新的 `plaza-source` 程式、`SHA256SUMS` 和 `npc-placement.json` 放進 `assets-src/winter-plaza/`。
+2. `node scripts/winter-plaza/build.mjs <解壓縮的資料夾>`：核對雜湊值，PNG 轉無損 WebP 並逐像素比對，產生遊戲用的播放程式。
+3. `python3 scripts/winter-plaza/minimap.py`
+4. `node scripts/winter-plaza/compare.mjs <原版網頁.html>`：和原版網頁逐像素比對，六個時段都必須是 0。換版本時，先更新檔案開頭的雜湊值。
+5. `node scripts/winter-plaza/check-city.mjs`：行走、點擊、遮擋、人物疊圖。
+6. `npm test`。[candy-plaza.test.mjs](tests/candy-plaza.test.mjs) 檢查素材雜湊值、可走範圍和 NPC 位置。
+
+主程式的修改登記在 [custom-bundle-patches.json](scripts/custom-bundle-patches.json)，編號以 `winter-plaza-` 開頭。上游更新後用 [apply-custom-patches.mjs](scripts/apply-custom-patches.mjs) 補回去。
+
+### 保留的舊 3D 廣場
+
+2026 年 12 月 30 日到 31 日用的即時 3D 版本沒有刪除，方便還原。它的地圖檔在 `assets/maps/prontera_plaza/`（`winter/` 以外的檔案），工具在 `scripts/candy-plaza/`，天空在 `standalone-candy-sky.js`，製作方法在[場景美術教學](docs/candy-scene-style.md)。[candy-plaza-3d.test.mjs](tests/candy-plaza-3d.test.mjs) 確認這些檔案完整。當時的畫面：[設計和實機](docs/images/candy-plaza-christmas.webp)、[畫質](docs/images/candy-plaza-quality.webp)、[樓梯](docs/images/candy-plaza-stairs.webp)、[比例](docs/images/candy-plaza-scale.webp)、[天空](docs/images/candy-city-sky.webp)。
+
+要還原，把換成原版廣場的那個 PR 還原（revert）就可以，NPC 座標會一起回去。
 
 ## 挑戰與關卡
 

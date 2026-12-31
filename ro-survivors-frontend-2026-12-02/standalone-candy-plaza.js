@@ -14,6 +14,7 @@ import { PlazaGround, plazaWorld } from "./standalone-candy-plaza-world.js";
 
 const FOLDER = "assets/maps/prontera_plaza/winter/";
 const FRAME = 1000 / 34;                                  // 原版大約每秒更新 34 次
+const ARRIVAL = 832, LOW = 500;                           // 出生點在畫面座標的高度；比這更矮的視窗是橫放的手機
 
 // 原版要的檔名 → 遊戲裡的檔案。PNG 已轉成像素完全相同的無損 WebP。
 export const plazaFile = name => name.replace(/^(detail|shore)_(\w+)\.png$/, "$1_$2.webp");
@@ -122,6 +123,8 @@ export class PlazaView {
     camera.resize(w, h);
     g.setTransform(bw / w, 0, 0, bh / h, 0, 0);
     if (camera.home && camera.vh < 500) camera.aim(camera.x, 845 - camera.vh / 2);
+    // 遊戲在橫放的手機下方有一排按鈕，原版網頁沒有。進場時把玩家放在畫面中間，才不會被擋住。
+    if (camera.home && h < LOW) camera.aim(camera.x, ARRIVAL - 22);
     if (!camera.home) this.reveal();
   }
 
@@ -189,7 +192,7 @@ export async function loadPlazaMap(name, Texture) {
     atlas: empty, shadow: empty, light: empty,
     cells: new Float32Array(size * size * 8).fill(NaN), heights: new Float32Array(size * size * 4), walls: new Float32Array(0),
     themes: [], models: null, altitude: null, ambient: null, start: null, warps: [], fires: [], lights: [], effects: [],
-    minimap: "assets/maps/prontera_plaza/minimap.png",
+    minimap: FOLDER + "minimap.png", minimapBounds: { x0: 30, y0: 17, x1: 98, y1: 102 },      // scripts/winter-plaza/minimap.py
     walk: ground,
     world: plazaWorld(picture, ground, stage => new PlazaView(picture, stage)),
   };

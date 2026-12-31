@@ -21,7 +21,7 @@ if (createHash("sha256").update(html).digest("hex") !== ORIGINAL) throw Error("�
 // 只在最後一行接出變數，並且不啟動它自己的迴圈。前面的程式一個字都沒動。
 const last = "$('loading').hidden=true;show();requestAnimationFrame(tick);";
 if (html.split(last).length !== 2) throw Error("找不到原版網頁的最後一行");
-const hooked = html.replace(last, () => `$('loading').hidden=true;$('dock').style.display='none';window.__original={base,show(hour,time){sky.paint(bg,hour,time,null,true);camera.paint(ctx,base)}};`);
+const hooked = html.replace(last, () => `$('loading').hidden=true;$('dock').style.display='none';window.__original={base,show(hour,time,at){if(at)camera.aim(...at);sky.paint(bg,hour,time,null,true);camera.paint(ctx,base)}};`);
 
 await mkdir(out, { recursive: true });
 const server = spawn("python3", ["serve_local.py", "--no-browser", "--port", "0"], { cwd: root });
@@ -72,7 +72,9 @@ try {
     if (index === 0) console.log("主城載入的檔案", [...new Set(asked)].sort().join(" "));
 
     for (const [name, hour, time] of moments) {
-      await original.evaluate(([hour, time]) => { window.__original.show(hour, 500); window.__original.show(hour, time); }, [hour, time]);
+      // 橫放的手機進場時，遊戲的鏡頭比原版低一點（避開按鈕），所以兩邊用遊戲的鏡頭位置比對
+      const at = await page.evaluate(() => { const { camera } = window.__plaza.lobby().world3d.view; return [camera.x, camera.y]; });
+      await original.evaluate(([hour, time, at]) => { window.__original.show(hour, 500, at); window.__original.show(hour, time, at); }, [hour, time, at]);
       await page.evaluate(async ([hour, time]) => {
         const { view } = window.__plaza.lobby().world3d, frames = async () => { const from = view.last; while (view.last === from) await new Promise(requestAnimationFrame); const next = view.last; while (view.last === next) await new Promise(requestAnimationFrame); };
         view.fixed = { hour, time: 500 }; await frames(); view.fixed = { hour, time }; await frames();

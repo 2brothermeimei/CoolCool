@@ -46,7 +46,7 @@ return { Scene, Walker, Ground, unpack, PlazaSky, ParkCamera, skyAt, drawSnow, d
 
 function assets(source) {
   mkdirSync(out, { recursive: true });
-  const live = "live/winter_plaza/", pictures = [];
+  const live = "live/winter_plaza/", pictures = [], shipped = {}, sha = file => createHash("sha256").update(readFileSync(file)).digest("hex");
   for (const mood of ["morning", "sunset", "night"]) {
     pictures.push([live + `detail_${mood}.png`, `detail_${mood}.webp`], [`winter_plaza/work/upper/shore_${mood}.png`, `shore_${mood}.webp`]);
     verified(source, live + `move_${mood}_0.webp`);
@@ -59,6 +59,10 @@ function assets(source) {
   }
   for (const [file] of pictures) verified(source, file);
   execFileSync("python3", [path.join(root, "scripts/winter-plaza/webp.py"), ...pictures.flatMap(([from, to]) => [path.join(source, from), path.join(out, to)])], { stdio: "inherit" });
+  // 遊戲裡的每個檔案來自哪個原始檔。測試用它確認素材沒有被換掉。
+  const copies = readdirSync(out, { recursive: true }).map(file => file.split(path.sep).join("/")).filter(file => /\.\w+$/.test(file) && file !== "minimap.png" && !pictures.some(([, to]) => to === file)).map(file => [live + file, file]);
+  for (const [from, to] of [...pictures, ...copies].sort((a, b) => a[1].localeCompare(b[1]))) shipped[to] = { sha256: sha(path.join(out, to)), from, original: sums.get(from) };
+  writeFileSync(path.join(code, "shipped.json"), JSON.stringify(shipped, null, 1) + "\n");
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

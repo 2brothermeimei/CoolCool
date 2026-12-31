@@ -217,7 +217,7 @@ export const plazaWorld = (picture, ground, openView) => (World3D, lobby, turn) 
     super(map, stage);
     const { renderer } = this, gl = renderer.getContext(), blend = gl.blendFunc.bind(gl);
     this.ground = ground;
-    this.saved = { ...turn };                             // 離開主城後還原
+    this.saved = { yaw: turn.yaw, targetYaw: turn.targetYaw };      // 離開主城後還原。主城的縮放是另外一套，不會動到戰鬥的縮放
     this.view = openView(stage);
     this.drawn = characterLayer(this, picture);
     renderer.domElement.style.display = "none";           // 人物先畫在這裡，再疊到廣場上
