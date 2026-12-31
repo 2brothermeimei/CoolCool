@@ -857,6 +857,18 @@
       "find": "this.entityLayer.destroy({children:!0}),this.world3d.dispose()}}const Tv=",
       "replace": "this.entityLayer.destroy({children:!0}),this.gone=!0,this.candySky?.dispose(),this.candySky=null,this.world3d.dispose()}}const Tv=",
       "marker": "this.gone=!0,this.candySky?.dispose()"
+    },
+    {
+      "id": "winter-plaza-load",
+      "find": "[n,o] = await Promise.all([re.loadMap(Hf),",
+      "replace": "[n,o] = await Promise.all([import(\"../standalone-candy-plaza.js\").then(p=>p.loadPlazaMap(Hf,Mn)),",
+      "marker": "import(\"../standalone-candy-plaza.js\").then(p=>p.loadPlazaMap(Hf,Mn))"
+    },
+    {
+      "id": "winter-plaza-world",
+      "find": "this.world3d=new UE(e,document.getElementById(\"stage\")),UR(",
+      "replace": "this.world3d=new(e.world?.(UE)??UE)(e,document.getElementById(\"stage\")),UR(",
+      "marker": "this.world3d=new(e.world?.(UE)??UE)(e,document.getElementById(\"stage\")),UR("
     }
   ],
   "soul_linker": [
