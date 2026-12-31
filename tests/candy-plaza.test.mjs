@@ -103,6 +103,20 @@ test("the plaza has no RO models or textures and stays light", async () => {
   assert.ok(info.instances.reduce((sum, item) => sum + size[item.m], 0) < 40000);
 });
 
+test("every step of the stairs is a row of whole cookies, not a picture laid across them", async () => {
+  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
+  const { meshes } = info.models.find(model => model.file === "candy/stairs"), levels = new Map();
+  for (const mesh of meshes.filter(mesh => !info.outline.includes(mesh.tex))) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 15) {
+    const [y, b, c] = [1, 6, 11].map(i => -floats[k + i]);
+    if (Math.max(Math.abs(y - b), Math.abs(y - c)) > 1e-4) continue;                 // only what lies flat
+    const x = [0, 5, 10].map(i => floats[k + i]), key = y.toFixed(1);
+    levels.set(key, [...(levels.get(key) ?? []), Math.min(...x), Math.max(...x)]);
+  }
+  // Cookies stick out on both sides, past the core of the stairs (18.5 layout units).
+  const rows = [...levels].filter(([, x]) => Math.min(...x) < -19.5 && Math.max(...x) > 19.5 && x.length > 20);
+  assert.equal(rows.length, 8, [...levels.keys()].join(" "));
+});
+
 test("outlines never lie in the same plane as a wall or the floor, where both would flash", async () => {
   const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
   const planes = (meshes, axis) => {                         // where a flat triangle faces along the axis

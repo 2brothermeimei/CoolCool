@@ -77,45 +77,45 @@
     "maps": {
       "prontera_plaza": [
         {
-          "file": "packs/entry-prontera_plaza-11732544f5760a67.bin",
-          "sha256": "11732544f5760a67cc9c7c0288bcfc57003f88a98918db907b4a08bb1e92d410",
+          "file": "packs/entry-prontera_plaza-ebfe4b57d9370e73.bin",
+          "sha256": "ebfe4b57d9370e73f7dd3a53ccdee630ad4035061b4b6d310b7bf7b13b45d993",
           "keys": [
             "models/t5.png",
             "shadow.png",
             "water/w12.jpg",
+            "water/w11.jpg",
             "models/t2.png"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-ac95aac4115d423d.bin",
-          "sha256": "ac95aac4115d423d36bec474e26c9b4810caf2b96dbfd033e75bc48b9b14c487",
+          "file": "packs/entry-prontera_plaza-36d3c657a318a0d9.bin",
+          "sha256": "36d3c657a318a0d99836dfc2e3af9359daf72d076b21e5a7d42eaa3fbd9e1a43",
           "keys": [
             "models/t4.png",
             "light.png",
-            "water/w11.jpg",
-            "water/w9.jpg"
+            "water/w9.jpg",
+            "water/w13.jpg"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-8ec597a8effa32ad.bin",
-          "sha256": "8ec597a8effa32ad640118a31220fe5acf8a4a9ed7a6f6b9a4d61cc41741d748",
+          "file": "packs/entry-prontera_plaza-9e8191e469a8e315.bin",
+          "sha256": "9e8191e469a8e31599382e7fb9dc29246f868b5b20ce7767a28740523d725214",
           "keys": [
             "models/t3.png",
             "atlas.png",
-            "water/w13.jpg",
             "water/w1.jpg",
             "water/w10.jpg",
             "water/w0.jpg",
-            "water/w15.jpg"
+            "water/w15.jpg",
+            "water/w8.jpg"
           ]
         },
         {
-          "file": "packs/entry-prontera_plaza-7bdce2616e0e34fd.bin",
-          "sha256": "7bdce2616e0e34fdd167ed983a14523aa9989008beb8da9e8b14931f3823adc0",
+          "file": "packs/entry-prontera_plaza-4b12c66cca8d2171.bin",
+          "sha256": "4b12c66cca8d21719088f9fe0e22a2ba762d991311bcba12501025b90b7c07b0",
           "keys": [
             "models/t1.png",
             "models/t0.png",
-            "water/w8.jpg",
             "water/w14.jpg",
             "water/w7.jpg",
             "water/w2.jpg",
