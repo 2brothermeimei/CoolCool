@@ -65,7 +65,9 @@ try {
     await page.evaluate(() => window.__plaza.make());
     await page.waitForFunction(() => window.__plaza.lobby()?.map?.name === "prontera_plaza", null, { timeout: 120000 });
     await page.locator("#loading").waitFor({ state: "hidden", timeout: 120000 });
-    // 階段 B 只比廣場：把遊戲介面藏起來
+    // 只比廣場：把遊戲介面藏起來，人物那一層照常執行，但裡面沒有人
+    await page.evaluate(() => { const world = window.__plaza.lobby().world3d, draw = world.render.bind(world); world.render = () => draw({ children: [] }); });
+    await page.waitForTimeout(2500);                      // 等進場的光圈消失
     await page.addStyleTag({ content: "body>*:not(#stage),#stage>*:not(.candy-plaza){visibility:hidden!important}" });
     if (index === 0) console.log("主城載入的檔案", [...new Set(asked)].sort().join(" "));
 
@@ -78,7 +80,7 @@ try {
       if (index === 0) {
         const files = [path.join(out, `${name}-original.png`), path.join(out, `${name}-game.png`)];
         await writeFile(files[0], await read(original, "window.__original.base"));
-        await writeFile(files[1], await read(page, "window.__plaza.lobby().world3d.view.picture.whole.c"));
+        await writeFile(files[1], await read(page, "window.__plaza.lobby().world3d.view.picture.compose()"));
         compare(...files, `${name} 廣場畫布`, path.join(out, `${name}-side-by-side.png`));
       }
       const label = `${width}x${height}${scale === 1 ? "" : "@" + scale}`, files = [path.join(out, `${name}-window-${label}-original.png`), path.join(out, `${name}-window-${label}-game.png`)];
@@ -90,7 +92,7 @@ try {
       // 對照組：遊戲晚 0.5 秒，比對必須抓得到差異
       await page.evaluate(async time => { const { view } = window.__plaza.lobby().world3d; view.fixed = { hour: 4, time }; for (let i = 0; i < 2; i++) { const from = view.last; while (view.last === from) await new Promise(requestAnimationFrame); } }, moments.at(-1)[2] + .5);
       const late = path.join(out, "control.png");
-      await writeFile(late, await read(page, "window.__plaza.lobby().world3d.view.picture.whole.c"));
+      await writeFile(late, await read(page, "window.__plaza.lobby().world3d.view.picture.compose()"));
       const [count] = execFileSync("python3", [path.join(root, "scripts/winter-plaza/diff.py"), path.join(out, "0400-original.png"), late], { encoding: "utf8" }).split(" ");
       console.log(`對照組（故意晚 0.5 秒）不同像素 ${count}`);
       if (count === "0") failed++;

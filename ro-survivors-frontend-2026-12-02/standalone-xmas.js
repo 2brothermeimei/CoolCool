@@ -206,7 +206,7 @@ export const XMAS_BOSS_IDS = Object.freeze([...XMAS_SCRIPT.bosses.map(boss => bo
 export const XMAS_STAGE_ENTRY = Object.freeze({ id: XMAS_STAGE, name: "Festival de la Nieve", place: "Lutie", levels: "68–72", tier: 4, gsMin: 0 });
 
 // Santa stands to the right of the Lantern Festival host, far enough that each keeps its own talk prompt.
-export const XMAS_NPC = Object.freeze({ id: "xmas", sprite: "npc_santa", name: "Papá Noel", talk: "Hablar con Papá Noel", x: 416, y: -128, dir: 0 });
+export const XMAS_NPC = Object.freeze({ id: "xmas", sprite: "npc_santa", name: "Papá Noel", talk: "Hablar con Papá Noel", x: 486, y: -154, dir: 0 });
 
 // ── Weather ────────────────────────────────────────────────────────────────
 // Lutie Field already gets the fields' day/night and weather cycle; it snows

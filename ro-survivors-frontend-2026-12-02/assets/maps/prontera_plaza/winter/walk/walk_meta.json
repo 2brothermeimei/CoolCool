@@ -1,0 +1,264 @@
+{
+ "version": "1.0",
+ "id": "winter_plaza",
+ "name": "糖果王國・聖誕廣場",
+ "width": 1088,
+ "height": 680,
+ "orthoPxPerM": 32.0,
+ "master": "../still_morning.webp",
+ "spawn": {
+  "x": 5.3,
+  "y": -5.3,
+  "z": 0.0,
+  "u": 544.0,
+  "v": 495.92,
+  "floor": 0,
+  "dirIdx": 4
+ },
+ "camera": {
+  "type": "ORTHO_2_1_ISOMETRIC",
+  "unit_m_per_px": 0.03125,
+  "ortho_px_per_m": 32.0,
+  "target": [
+   -1.5909903049468994,
+   1.5909903049468994,
+   0.0
+  ],
+  "cam_pos": [
+   32.0895,
+   -32.0895,
+   27.5
+  ],
+  "sx": [
+   0.7071067811865476,
+   0.7071067811865476,
+   0.0
+  ],
+  "up": [
+   -0.3535533905932738,
+   0.3535533905932738,
+   0.8660254037844386
+  ],
+  "actorDBias": 0.14
+ },
+ "nav": {
+  "file": "nav.bin",
+  "compression": "zlib",
+  "dtype": "uint16_le",
+  "layout": "planar_layers_y_x",
+  "gw": 388,
+  "gh": 397,
+  "layers": 1,
+  "cellM": 0.1,
+  "xMin": -18.9,
+  "yMin": -19.8,
+  "blockedValue": 0,
+  "zOffsetM": 40.0,
+  "zScale": 100.0,
+  "maxStepDeltaM": 0.36
+ },
+ "depth": {
+  "file": "depth.bin",
+  "compression": "zlib",
+  "width": 1088,
+  "height": 680,
+  "layout": "planar_uint16le_depth_then_uint8_type",
+  "depthByteOffset": 0,
+  "typeByteOffset": 1479680,
+  "depthOffset": 64.0,
+  "depthScale": 100.0
+ },
+ "sitAnchors": [
+  {
+   "id": "bench_1",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": -4.32,
+   "y": -8.99,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 242.83,
+   "v": 428.27,
+   "cushion_u": 242.83,
+   "cushion_v": 414.97,
+   "floor": 0,
+   "look": 67,
+   "dirIdx": 2,
+   "approach_x": -4.4,
+   "approach_y": -8.4,
+   "approach_u": 254.37,
+   "approach_v": 421.1
+  },
+  {
+   "id": "bench_2",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": 8.99,
+   "y": 4.32,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 845.17,
+   "v": 428.27,
+   "cushion_u": 845.17,
+   "cushion_v": 414.97,
+   "floor": 0,
+   "look": 203,
+   "dirIdx": 6,
+   "approach_x": 8.4,
+   "approach_y": 4.1,
+   "approach_u": 826.84,
+   "approach_v": 424.4
+  },
+  {
+   "id": "bench_3",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": 5.3,
+   "y": -8.96,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 461.0,
+   "v": 536.86,
+   "cushion_u": 461.0,
+   "cushion_v": 523.56,
+   "floor": 0,
+   "look": 118,
+   "dirIdx": 4,
+   "approach_x": 5.0,
+   "approach_y": -8.4,
+   "approach_u": 467.07,
+   "approach_v": 527.49
+  },
+  {
+   "id": "bench_4",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": 4.47,
+   "y": -9.4,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 432.36,
+   "v": 532.47,
+   "cushion_u": 432.36,
+   "cushion_v": 519.17,
+   "floor": 0,
+   "look": 118,
+   "dirIdx": 4,
+   "approach_x": 4.2,
+   "approach_y": -8.9,
+   "approach_u": 437.65,
+   "approach_v": 524.0
+  },
+  {
+   "id": "bench_5",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": 9.4,
+   "y": -4.47,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 655.64,
+   "v": 532.47,
+   "cushion_u": 655.64,
+   "cushion_v": 519.17,
+   "floor": 0,
+   "look": 152,
+   "dirIdx": 4,
+   "approach_x": 8.9,
+   "approach_y": -4.2,
+   "approach_u": 650.35,
+   "approach_v": 523.93
+  },
+  {
+   "id": "bench_6",
+   "label": "糖霜長椅",
+   "kind": "bench",
+   "x": 8.96,
+   "y": -5.3,
+   "z": 0.02,
+   "seat_z": 0.5,
+   "u": 627.0,
+   "v": 536.86,
+   "cushion_u": 627.0,
+   "cushion_v": 523.56,
+   "floor": 0,
+   "look": 152,
+   "dirIdx": 4,
+   "approach_x": 8.4,
+   "approach_y": -5.0,
+   "approach_u": 620.93,
+   "approach_v": 527.55
+  }
+ ],
+ "interacts": [],
+ "places": {
+  "School": [
+   -14.18,
+   -6.61,
+   -1.26
+  ],
+  "West lane": [
+   -13.41,
+   8.06,
+   -1.26
+  ],
+  "East lane": [
+   -8.06,
+   13.41,
+   -1.26
+  ],
+  "Guild": [
+   15.5,
+   -2.18,
+   -1.26
+  ],
+  "Market": [
+   2.18,
+   -15.5,
+   -1.26
+  ],
+  "North": [
+   -4.03,
+   4.03,
+   0.0
+  ],
+  "South": [
+   3.75,
+   -3.75,
+   0.0
+  ],
+  "West": [
+   -3.96,
+   -3.96,
+   0.0
+  ],
+  "East": [
+   3.96,
+   3.96,
+   0.0
+  ],
+  "Townhall": [
+   -7.12,
+   -0.1,
+   0.01
+  ],
+  "Chapel": [
+   0.44,
+   6.55,
+   0.01
+  ]
+ },
+ "links": [],
+ "light": {
+  "file": "light.bin",
+  "compression": "zlib",
+  "cell": 16,
+  "w": 68,
+  "h": 42,
+  "moods": [
+   "morning",
+   "sunset",
+   "night"
+  ]
+ }
+}

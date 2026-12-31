@@ -52,8 +52,11 @@ function assets(source) {
     verified(source, live + `move_${mood}_0.webp`);
     copyFileSync(path.join(source, live + `move_${mood}_0.webp`), path.join(out, `move_${mood}_0.webp`));
   }
-  verified(source, live + "scene.json");
-  copyFileSync(path.join(source, live + "scene.json"), path.join(out, "scene.json"));
+  for (const file of ["scene.json", "walk/walk_meta.json", "walk/nav.bin", "walk/depth.bin", "walk/light.bin"]) {
+    verified(source, live + file);
+    mkdirSync(path.dirname(path.join(out, file)), { recursive: true });
+    copyFileSync(path.join(source, live + file), path.join(out, file));
+  }
   for (const [file] of pictures) verified(source, file);
   execFileSync("python3", [path.join(root, "scripts/winter-plaza/webp.py"), ...pictures.flatMap(([from, to]) => [path.join(source, from), path.join(out, to)])], { stdio: "inherit" });
 }
