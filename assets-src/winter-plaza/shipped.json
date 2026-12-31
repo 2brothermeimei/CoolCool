@@ -1,0 +1,72 @@
+{
+ "detail_morning.webp": {
+  "sha256": "6332c0bf029a5024a395164fb2546ffe66e8a4bcc96a7a8a2cf2a02f4705b66e",
+  "from": "live/winter_plaza/detail_morning.png",
+  "original": "4eaa2ff5c45030e1a7264d2368c38de3a72e5c5e6d04920e87af82611f9e729d"
+ },
+ "detail_night.webp": {
+  "sha256": "8edf2fe66a7edf1ace4b383a400912cfe087211aba3a1605587cc00cf1f28b23",
+  "from": "live/winter_plaza/detail_night.png",
+  "original": "ac862c73942f95e65fee856f70c084b34ab0cf295eb4c166bff2656313c56af0"
+ },
+ "detail_sunset.webp": {
+  "sha256": "2abacc403fa9ed0ea0e40be50170f2cd29f25c01a50c8c1e911d0bc38722d879",
+  "from": "live/winter_plaza/detail_sunset.png",
+  "original": "696c6d6681cecf40d2327c487ed8fa526114a7f4a23a12c1835f07dfcb15b5a4"
+ },
+ "move_morning_0.webp": {
+  "sha256": "3e7be59c184967e6bf248f5b16aca239a39c7336b2465544af5f73683dd27133",
+  "from": "live/winter_plaza/move_morning_0.webp",
+  "original": "3e7be59c184967e6bf248f5b16aca239a39c7336b2465544af5f73683dd27133"
+ },
+ "move_night_0.webp": {
+  "sha256": "40e79ca7f1c5560496cb9b1fcf6b33a2372c96a4729eabf18d9b8e044bc4dfd7",
+  "from": "live/winter_plaza/move_night_0.webp",
+  "original": "40e79ca7f1c5560496cb9b1fcf6b33a2372c96a4729eabf18d9b8e044bc4dfd7"
+ },
+ "move_sunset_0.webp": {
+  "sha256": "69447e54814313d185d438b766bf58910bf32eb1269665726b2073cf3d122ae0",
+  "from": "live/winter_plaza/move_sunset_0.webp",
+  "original": "69447e54814313d185d438b766bf58910bf32eb1269665726b2073cf3d122ae0"
+ },
+ "scene.json": {
+  "sha256": "f689209f2af6b72d09fb2e375264eb59e8b3cb7bfb543e75374e355d92554dcb",
+  "from": "live/winter_plaza/scene.json",
+  "original": "f689209f2af6b72d09fb2e375264eb59e8b3cb7bfb543e75374e355d92554dcb"
+ },
+ "shore_morning.webp": {
+  "sha256": "e4ca1a6071fd94a94e8ff499eb87a298c95b23763380587c8866a200da28aaea",
+  "from": "winter_plaza/work/upper/shore_morning.png",
+  "original": "dd869dce97ec0efd7cf4f4de48c134bf91c009ad9ab2fb66a1aea6df89d6367e"
+ },
+ "shore_night.webp": {
+  "sha256": "a93449d4abc3f7645d0618e93fd9fd2cb51dfc3cf0f0aeca73a91c3684d06220",
+  "from": "winter_plaza/work/upper/shore_night.png",
+  "original": "86851123809103c3a9ff3afc155ebff9d81b502588d09de93b1ece335ac392ce"
+ },
+ "shore_sunset.webp": {
+  "sha256": "b3ce0957b344d90663704102cec3c7a1998e9de703becc9d4449ad3dae338d94",
+  "from": "winter_plaza/work/upper/shore_sunset.png",
+  "original": "da158421957029ee66b5dc4903f2763b1dba6e0723ba207f2d77a04bc815ebbc"
+ },
+ "walk/depth.bin": {
+  "sha256": "9fc1f3f7fca16a957d61f114bf3b431e792bc5feed323630d6a85afbb7a82868",
+  "from": "live/winter_plaza/walk/depth.bin",
+  "original": "9fc1f3f7fca16a957d61f114bf3b431e792bc5feed323630d6a85afbb7a82868"
+ },
+ "walk/light.bin": {
+  "sha256": "0e53d370749bd7160e037935cc5906eb070511da055a7bce97af36f813e6fbab",
+  "from": "live/winter_plaza/walk/light.bin",
+  "original": "0e53d370749bd7160e037935cc5906eb070511da055a7bce97af36f813e6fbab"
+ },
+ "walk/nav.bin": {
+  "sha256": "d3a559c625c819b2f1f0d01faec40422696ec0161555e64a40005252a32cdf19",
+  "from": "live/winter_plaza/walk/nav.bin",
+  "original": "d3a559c625c819b2f1f0d01faec40422696ec0161555e64a40005252a32cdf19"
+ },
+ "walk/walk_meta.json": {
+  "sha256": "d8f70a5beb253ce21b32d34c10feefa30a5d5105aca1c5a72287ea96c400661f",
+  "from": "live/winter_plaza/walk/walk_meta.json",
+  "original": "d8f70a5beb253ce21b32d34c10feefa30a5d5105aca1c5a72287ea96c400661f"
+ }
+}

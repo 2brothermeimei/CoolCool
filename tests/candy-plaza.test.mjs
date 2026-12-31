@@ -1,172 +1,162 @@
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { readFile, readdir, stat } from "node:fs/promises";
 import test from "node:test";
+import { inflateSync } from "node:zlib";
+import { PlazaView } from "../ro-survivors-frontend-2026-12-02/standalone-candy-plaza.js";
+import { createPlazaKit } from "../ro-survivors-frontend-2026-12-02/standalone-candy-plaza-kit.js";
+import { PlazaGround } from "../ro-survivors-frontend-2026-12-02/standalone-candy-plaza-world.js";
 import { ERDI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-erdi.js";
 import { LILI_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-lili.js";
 import { XMAS_NPC } from "../ro-survivors-frontend-2026-12-02/standalone-xmas.js";
-import { CandySky, DAY_MINUTES, SKY, candyBody, candyHour, candySkyAt } from "../ro-survivors-frontend-2026-12-02/standalone-candy-sky.js";
+import { kitSource } from "../scripts/winter-plaza/build.mjs";
 
-const dir = new URL("../ro-survivors-frontend-2026-12-02/assets/maps/prontera_plaza/", import.meta.url);
-const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url);
-const json = async name => JSON.parse(await readFile(new URL(name, dir), "utf8"));
+// The city plays the owner's painted plaza. Its picture is compared pixel by pixel in a browser
+// (scripts/winter-plaza/compare.mjs and check-city.mjs); everything that needs no browser is here.
+const game = new URL("../ro-survivors-frontend-2026-12-02/", import.meta.url), plaza = new URL("assets/maps/prontera_plaza/winter/", game);
+const source = new URL("../assets-src/winter-plaza/", import.meta.url), MIDDLE = 2048;
+const json = async (name, folder = plaza) => JSON.parse(await readFile(new URL(name, folder), "utf8"));
+const sha = bytes => createHash("sha256").update(bytes).digest("hex");
+const kit = createPlazaKit(() => { throw Error("no downloads in this test"); });
 
-// Where the game really puts everybody (game pixels, the tree at 0,0).
+async function mainScript() {
+  const html = await readFile(new URL("index.html", game), "utf8");
+  return readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
+}
+
+// Where the game really puts everybody (game units from the middle of the plaza).
 async function npcSpots() {
-  const html = await readFile(new URL("index.html", game), "utf8"), main = await readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
+  const main = await mainScript();
   const spots = Object.fromEntries([...main.matchAll(/\bce\.addNpc\("(\w+)",.*?\), ?(-?\d+), ?(-?\d+), ?\d, ?\(/g)].map(([, id, x, y]) => [id, [Number(x), Number(y)]]));
   for (const { id, x, y } of [LILI_NPC, ERDI_NPC, XMAS_NPC]) spots[id] = [x, y];
   return { spots, arrival: [0, Number(/\[this\.player\.x,this\.player\.y\]=this\.spot\(0,(\d+)\)/.exec(main)[1])] };
 }
 
-const polar = (degrees, r) => [r * Math.sin(degrees * Math.PI / 180) * 6.4, r * Math.cos(degrees * Math.PI / 180) * 6.4];
-
-async function walking() {
-  const map = await json("map.json"), walk = await readFile(new URL("walk.bin", dir));
-  const { w, h } = map.collision, cell = map.width * 64 / w, middle = map.width * 32;
-  assert.deepEqual([map.width, map.height, walk.length], [64, 64, w * h]);
-  const at = (x, y) => Math.floor((middle + y) / cell) * w + Math.floor((middle + x) / cell);
-  const queue = [at(...(await npcSpots()).arrival)], seen = new Set(queue);
-  assert.equal(walk[queue[0]], 1);
-  while (queue.length) {
-    const i = queue.pop();
-    for (const next of [i + 1, i - 1, i + w, i - w]) if (walk[next] === 1 && !seen.has(next)) { seen.add(next); queue.push(next); }
-  }
-  return { walk, has: (x, y) => seen.has(at(x, y)), count: seen.size };
+async function city() {
+  const meta = await json("walk/walk_meta.json"), unpack = async file => { const b = inflateSync(await readFile(new URL("walk/" + file, plaza))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
+  const walker = Object.assign(Object.create(kit.Walker.prototype), { meta, depth: new Uint16Array(await unpack(meta.depth.file), 0, meta.width * meta.height),
+    ground: new kit.Ground(meta.nav, new Uint16Array(await unpack(meta.nav.file)), meta.links) });
+  return { meta, walker, ground: new PlazaGround(walker, MIDDLE, MIDDLE) };
 }
 
 test("every NPC, both doors and all five bridges can be reached from the arrival point", async () => {
-  const { has, walk, count } = await walking();
-  const places = {
-    ...(await npcSpots()).spots, hall: [-265, -256], church: [260, -227],
-    west: polar(-110, 184), northWest: polar(-166, 180), northEast: polar(166, 180), southEast: polar(37, 194), southWest: polar(-37, 194),
-  };
-  for (const [name, [x, y]] of Object.entries(places)) assert.ok(has(x, y), name);
-  assert.equal(walk.reduce((sum, v) => sum + v, 0), count, "no walkable cell is cut off from the rest");
-  for (const [name, [x, y]] of Object.entries({ river: [0, 900], tree: [0, 0], insideHall: [-393, -398], insideChurch: [405, -371] })) assert.ok(!has(x, y), name);
-});
-
-test("players may walk as far as the bridges go and the shipped game uses that limit", async () => {
-  const { reach } = await json("models.json"), html = await readFile(new URL("index.html", game), "utf8");
-  assert.ok(reach >= 195 && reach < 215);
-  const main = await readFile(new URL(html.match(/build\/main-[^"]+\.js/)[0], game), "utf8");
-  assert.match(main, /inPlaza\(e,t\)\{const a=\(this\.map\.models\?\.reach\?\?0\)/);
-  assert.equal(main.split('import("../standalone-candy-sky.js")').length - 1, 1);
-  assert.equal(main.split("this.candySky?.update(this.player,ut.zoom)").length - 1, 1);
-});
-
-/** Every point of the placed models in map units: file, x, y, z. */
-async function points() {
-  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), out = [];
-  const floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-  for (const { m, pos, rot, scale } of info.instances) {
-    const a = -rot[1] * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-    for (const mesh of info.models[m].meshes) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 5) {
-      const x = floats[k] * scale[0], z = -floats[k + 2] * scale[0];
-      out.push([info.models[m].file, x * c + z * s + pos[0], -floats[k + 1] * scale[0] - pos[1], -x * s + z * c - pos[2]]);
+  const { meta, walker, ground } = await city(), { spots, arrival } = await npcSpots(), start = arrival.map(v => v + MIDDLE);
+  const goals = Object.entries(spots).map(([id, [x, y]]) => [id, [x + MIDDLE, y + MIDDLE]]);
+  for (const place of ["School", "West lane", "East lane", "Guild", "Market", "Townhall", "Chapel"]) goals.push([place, ground.toGame(meta.places[place])]);
+  assert.equal(goals.length, 24);
+  for (const [name, [x, y]] of goals) {
+    const way = ground.pathTo(...start, x, y);
+    assert.ok(way?.length, name);
+    let at = start;                                          // walk it in steps of a slow phone: 20 pictures a second
+    for (const next of way) for (let n = 0; Math.hypot(next.x - at[0], next.y - at[1]) >= 6 && n < 2000; n++) {
+      const d = Math.hypot(next.x - at[0], next.y - at[1]), step = Math.min(10, d);
+      at = ground.resolve(...at, at[0] + (next.x - at[0]) / d * step, at[1] + (next.y - at[1]) / d * step);
     }
+    assert.ok(Math.hypot(at[0] - x, at[1] - y) < 14, `${name}: stopped at ${at.map(v => Math.round(v - MIDDLE))}`);
   }
-  return out;
-}
-
-test("the city is built for plush toys of 10 to 24 inches (one map unit is one inch)", async () => {
-  const all = await points(), of = name => all.filter(([file]) => file === `candy/${name}`);
-  const high = name => Math.max(...of(name).map(([, , y]) => y)), wide = name => Math.max(...of(name).map(([, x, , z]) => Math.hypot(x, z)));
-  const between = (value, low, top, what) => assert.ok(value >= low && value <= top, `${what}: ${value.toFixed(1)}`);
-  between(wide("rim"), 105, 115, "edge of the plaza");           // about 15 average toys across, like the teddy in the owner's page
-  between(high("tree"), 88, 102, "Christmas tree without its star");
-  between(high("hall"), 55, 70, "city hall");
-  between(high("church"), 55, 70, "church");
-  // The doorway stands out furthest from the front wall. A 20 inch toy walks in upright.
-  const { instances, models } = await json("models.json"), hall = instances.find(item => models[item.m].file === "candy/hall"), turn = -hall.rot[1] * Math.PI / 180;
-  const door = of("hall").map(([, x, y, z]) => [(x - hall.pos[0]) * Math.sin(turn) + (z + hall.pos[2]) * Math.cos(turn), y]).filter(([out, y]) => out > 17.2 && out < 17.5 && y > 5).map(([, y]) => y);
-  between(Math.max(...door), 24, 30, "top of the doorway");
+  // no floor is cut off from the rest, and nobody walks on water, through the tree or into the houses
+  const { z } = walker.ground, first = ground.nearest(...start), seen = new Set([first]), queue = [first];
+  while (queue.length) { const c = queue.pop(); for (const [i, j] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = walker.ground.next(c, i, j); if (q >= 0 && !seen.has(q)) { seen.add(q); queue.push(q); } } }
+  assert.equal(seen.size, z.reduce((sum, v) => sum + (v === v), 0));
+  for (const [name, x, y] of [["river", 0, 1000], ["tree", 0, 0], ["city hall", -480, -480], ["church", 480, -480]]) {
+    assert.ok(!ground.walkable(MIDDLE + x, MIDDLE + y), name);
+    assert.ok(ground.walkable(...ground.nearestWalkable(MIDDLE + x, MIDDLE + y)), name);
+  }
 });
 
-test("nobody stands in anything, and no two NPCs are too close to click", async () => {
-  const { spots, arrival } = await npcSpots(), close = [], list = Object.entries(spots);
-  assert.equal(list.length, 17);
-  for (const [file, x, y, z] of await points()) {
-    if (y < 1.5 || y > 15) continue;                         // floors below, branches above
-    for (const [name, [u, v]] of list) if (Math.hypot(x - u / 6.4, z - v / 6.4) < 10) close.push(`${file} -> ${name}`);
+test("the walking grid alone decides how far players go, and only the city uses any of this", async () => {
+  const main = await mainScript(), once = piece => assert.equal(main.split(piece).length - 1, 1, piece);
+  once('import("../standalone-candy-plaza.js").then(p=>p.loadPlazaMap(Hf,Mn))');
+  once('this.world3d=new(e.world?.(UE,this,ut)??UE)(e,document.getElementById("stage"))');
+  once("this.walk=e.walk?.pathTo?e.walk:e.walk?new IT(e.walk.w,e.walk.h,e.walk.mask):null");
+  assert.ok(!main.includes("re.loadMap(Hf)"), "the 3D plaza is not loaded any more");
+  const [player, world] = await Promise.all(["standalone-candy-plaza.js", "standalone-candy-plaza-world.js"].map(file => readFile(new URL(file, game), "utf8")));
+  assert.match(world, /lobby\.inPlaza = \(x, y\) => \[x, y\]/);
+  assert.match(player, /models: null/);                      // so the old sky, river and snow never start
+  // A step can not leave the floor, however long it is.
+  const { ground } = await city();
+  for (const [dx, dy] of [[900, 0], [-900, 0], [0, 900], [0, -900], [700, 700], [-700, 700]]) assert.ok(ground.walkable(...ground.resolve(MIDDLE, MIDDLE + 512, MIDDLE + dx, MIDDLE + 512 + dy)));
+});
+
+test("one metre is 64 game units: places of the game and of the owner's picture agree", async () => {
+  const { walker, ground } = await city();
+  for (const [gx, gy] of [[0, 512], [614, -64], [-563, 64], [-600, 900], [700, 1000]]) {
+    const h = ground.height(MIDDLE + gx, MIDDLE + gy) / 64, [u, v] = walker.px([...ground.toNav(MIDDLE + gx, MIDDLE + gy), h]);
+    assert.ok(Math.abs(u - (544 + gx / 2)) < .01 && Math.abs(v - (376 + gy / 4 - 27.7128 * h)) < .01, `${gx}, ${gy}`);
+    const back = ground.toGame(ground.toNav(MIDDLE + gx, MIDDLE + gy));
+    assert.ok(Math.hypot(back[0] - MIDDLE - gx, back[1] - MIDDLE - gy) < 1e-6);
   }
-  assert.deepEqual([...new Set(close)], []);
+  const [x, y] = walker.px([...ground.toNav(MIDDLE, MIDDLE + 512), 0]);
+  assert.deepEqual([Math.round(x), Math.round(y + kit.SKY_H)], [544, 832]);
+});
+
+test("17 NPCs stand where the owner put them, in plain sight and not too close to click", async () => {
+  const { spots, arrival } = await npcSpots(), placement = await json("npc-placement.json", source), { ground, walker: { depth, meta } } = await city();
+  assert.deepEqual(spots, placement.npcs);
+  assert.deepEqual(arrival, placement.spawn);
+  const list = Object.entries(spots);
+  assert.equal(list.length, 17);
+  for (const [id, [x, y]] of list) {
+    assert.deepEqual(ground.nearestWalkable(MIDDLE + x, MIDDLE + y), [MIDDLE + x, MIDDLE + y], id);
+    // the owner's rule for what hides a pixel (Walker.paint), on a body of 16 x 40 pixels
+    const own = (y * Math.sqrt(.75) + ground.height(MIDDLE + x, MIDDLE + y) * .5) / 64, u = Math.round(544 + x / 2), v = Math.round(376 + y / 4);
+    let seen = 0, all = 0;
+    for (let up = 1; up <= 40; up++) for (let side = -8; side < 8; side++, all++) if (depth[(v - up) * meta.width + u + side] / 100 - 64 <= own + up * .5 / (32 * Math.sqrt(.75)) + .14) seen++;
+    assert.ok(seen / all > .75, `${id}: ${Math.round(seen / all * 100)}% to be seen`);
+  }
   for (const [a, p] of [...list, ["arrival", arrival]]) for (const [b, q] of list) if (a !== b) assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) >= 125, `${a} and ${b}`);
 });
 
-test("the plaza has no RO models or textures and stays light", async () => {
-  const map = await json("map.json"), info = await json("models.json");
-  assert.equal(map.source, "scripts/candy-plaza/build.py");
-  assert.equal(map.textures, undefined);
-  assert.ok(info.models.every(model => model.file.startsWith("candy/")));
-  assert.equal(info.textures.length, 6);
-  const size = info.models.map(model => model.meshes.reduce((sum, mesh) => sum + mesh.count / 3, 0));
-  assert.ok(info.instances.reduce((sum, item) => sum + size[item.m], 0) < 40000);
-});
-
-test("every step of the stairs is a row of whole cookies, not a picture laid across them", async () => {
-  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-  const { meshes } = info.models.find(model => model.file === "candy/stairs"), levels = new Map();
-  for (const mesh of meshes.filter(mesh => !info.outline.includes(mesh.tex))) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 15) {
-    const [y, b, c] = [1, 6, 11].map(i => -floats[k + i]);
-    if (Math.max(Math.abs(y - b), Math.abs(y - c)) > 1e-4) continue;                 // only what lies flat
-    const x = [0, 5, 10].map(i => floats[k + i]), key = y.toFixed(1);
-    levels.set(key, [...(levels.get(key) ?? []), Math.min(...x), Math.max(...x)]);
+test("the pictures and the player are the owner's own, unchanged", async () => {
+  const shipped = await json("shipped.json", source), sums = new Map((await readFile(new URL("SHA256SUMS", source), "utf8")).trim().split("\n").map(line => line.split(/\s+\.\//).reverse()));
+  const files = (await readdir(plaza, { recursive: true, withFileTypes: true })).filter(item => item.isFile()).map(item => (item.parentPath + "/" + item.name).split("/winter/")[1].replace(/^\/+/, ""));
+  assert.deepEqual(files.filter(file => file !== "minimap.png").sort(), Object.keys(shipped).sort());
+  let size = 0;
+  for (const [file, { sha256, from, original }] of Object.entries(shipped)) {
+    assert.equal(sha(await readFile(new URL(file, plaza))), sha256, file);
+    assert.equal(sums.get(from), original, `${file} comes from ${from}`);
+    if (!from.endsWith(".png")) assert.equal(sha256, original, `${file} is a plain copy`);          // the PNGs became lossless WebP, webp.py compares every pixel
+    size += (await stat(new URL(file, plaza))).size;
   }
-  // Cookies stick out on both sides, past the core of the stairs (18.5 layout units).
-  const rows = [...levels].filter(([, x]) => Math.min(...x) < -19.5 && Math.max(...x) > 19.5 && x.length > 20);
-  assert.equal(rows.length, 8, [...levels.keys()].join(" "));
+  assert.ok(size < 8.5e6, `${size} bytes to download`);
+  assert.equal(await readFile(new URL("standalone-candy-plaza-kit.js", game), "utf8"), kitSource());
+  assert.match(await readFile(new URL("standalone-candy-plaza-kit.js", game), "utf8"), /MIT License[\s\S]*Permission is hereby granted/);
 });
 
-test("outlines never lie in the same plane as a wall or the floor, where both would flash", async () => {
-  const info = await json("models.json"), bin = await readFile(new URL("models.bin", dir)), floats = new Float32Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength));
-  const planes = (meshes, axis) => {                         // where a flat triangle faces along the axis
-    const out = new Set();
-    for (const mesh of meshes) for (let k = mesh.offset; k < mesh.offset + mesh.count * 5; k += 15) {
-      const at = [0, 5, 10].map(i => Math.abs(floats[k + i + axis]));
-      if (Math.max(...at) - Math.min(...at) < 1e-4) out.add(at[0].toFixed(2));
-    }
-    return out;
+/** A PlazaView without a browser: a window of w x h, and pictures that take `cost` ms each. */
+function view(t, w, h, cost = 0) {
+  const clock = { now: 1000 }, saved = globalThis.performance, painted = [];
+  Object.defineProperty(globalThis, "performance", { value: { now: () => clock.now }, configurable: true, writable: true });
+  Object.assign(globalThis, { innerWidth: w, innerHeight: h, devicePixelRatio: 1 });
+  t.after(() => { Object.defineProperty(globalThis, "performance", { value: saved, configurable: true, writable: true }); for (const key of ["innerWidth", "innerHeight", "devicePixelRatio"]) delete globalThis[key]; });
+  const made = Object.assign(Object.create(PlazaView.prototype), { canvas: { width: 1, height: 1 }, g: { setTransform() {} }, camera: new kit.ParkCamera(kit.SKY_W, kit.FULL_H),
+    calm: { matches: false }, fixed: null, time: 12, last: 0, painted: 0, cost: 0, spot: null, picture: { paint(hour, time) { clock.now += cost; painted.push(time); } } });
+  made.camera.home = true; made.fit();
+  return { made, clock, painted };
+}
+
+test("a slow device gets fewer pictures of the plaza a second, never a poorer one", t => {
+  const rate = cost => {
+    const { made, clock, painted } = view(t, 1280, 800, cost), end = clock.now + 10000;
+    while (clock.now < end) { clock.now += 1000 / 60; made.tick(); }
+    assert.ok(painted.at(-1) > 21 && painted.at(-1) < 22.5, "the plaza moves at the owner's pace");
+    return painted.length / 10;
   };
-  for (const name of ["hall", "church"]) {
-    const { meshes } = info.models.find(model => model.file === `candy/${name}`), ink = meshes.filter(mesh => info.outline.includes(mesh.tex)), solid = meshes.filter(mesh => !info.outline.includes(mesh.tex));
-    assert.ok(!planes(ink, 1).has("0.00"), `${name}: outline on the floor`);
-    for (const axis of [0, 2]) { const walls = planes(solid, axis); assert.deepEqual([...planes(ink, axis)].filter(v => walls.has(v)), [], `${name}, axis ${axis}`); }
-  }
+  assert.ok(rate(3) > 24);
+  const slow = rate(45);
+  assert.ok(slow > 5 && slow < 11, `${slow}`);
 });
 
-test("the city draws smooth edges and calm textures, and only the city does", async () => {
-  const name = (await readdir(new URL("build/", game))).find(file => /^soul_linker-.*\.js$/.test(file)), world = await readFile(new URL(`build/${name}`, game), "utf8");
-  for (const piece of ['antialias:!!e.models?.lights&&sa.resolution!=="low"', "hn(e.atlas.source,!0,!!e.models?.lights)", "hn(e.textures[g].source,!0,!!e.lights)"]) assert.equal(world.split(piece).length - 1, 1, piece);
-  for (const other of ["prt_fild08", "mooncake_grove"]) {
-    const models = JSON.parse(await readFile(new URL(`../${other}/models.json`, dir), "utf8").catch(() => "{}"));
-    assert.equal(models.lights, undefined, other);
+test("the city opens with the owner's camera; on a phone lying down the buttons leave the player free", t => {
+  for (const [w, h] of [[1920, 1080], [1280, 800], [390, 844]]) {
+    const { made: { camera } } = view(t, w, h), own = new kit.ParkCamera(kit.SKY_W, kit.FULL_H);
+    own.home = true; own.resize(w, h);
+    assert.deepEqual([camera.x, camera.y, camera.scale], [own.x, own.y, own.scale], `${w} x ${h}`);
   }
-});
-
-test("a phone that stays slow draws fewer pixels, a fast one or a chosen frame limit changes nothing", () => {
-  globalThis.document ??= { hidden: false };
-  const ratioAfter = (fps, wanted = 60) => {
-    let ratio = 2;
-    const sky = Object.assign(Object.create(CandySky.prototype), { pace: { wanted, last: 0, start: 0, frames: 0, slow: 0, steps: 0 }, world: { renderer: { getPixelRatio: () => ratio, setPixelRatio: value => { ratio = value; } } } });
-    for (let t = 1; t < 40; t += 1 / fps) sky.keepPace(t);
-    return ratio;
-  };
-  assert.equal(ratioAfter(60), 2); assert.equal(ratioAfter(40), 2); assert.equal(ratioAfter(30, 30), 2);
-  assert.ok(ratioAfter(20) < 1.3 && ratioAfter(20) >= 0.75);
-});
-
-test("the day runs pink, pink-violet, violet, blue-violet, blue, baby blue and never jumps", () => {
-  const at = hour => candySkyAt(hour).name;
-  assert.deepEqual([6, 9, 12, 16, 20, 0, 4].map(at), ["粉紅色", "粉紫色", "紫色", "紫藍色", "藍色", "藍色", "粉藍色"]);
-  assert.deepEqual(SKY.map(key => key.hour), SKY.map(key => key.hour).toSorted((a, b) => a - b));
-  const flat = hour => { const { top, low, river, light, night } = candySkyAt(hour); return [...top, ...low, ...river, ...light, night]; };
-  for (let m = 0; m < 24 * 60; m++) {
-    const a = flat(m / 60), b = flat((m + 1) / 60);
-    a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 0.012, `${m} minutes`));
+  for (const [w, h] of [[844, 390], [667, 375], [932, 430]]) {
+    const { made: { camera } } = view(t, w, h), [, foot] = camera.toScreen(544, 832);
+    assert.ok(foot < h * .72 && foot > h * .4, `${w} x ${h}: feet at ${Math.round(foot)}`);
   }
-  assert.ok(candySkyAt(12).night === 0 && candySkyAt(22).night === 1);
-  assert.ok(candyBody(12).glow === 1 && candyBody(12, true) === null && candyBody(0) === null && candyBody(0, true).glow === 1);
-  assert.equal(candyHour(DAY_MINUTES * 60000 * 7.25), 6);
 });
 
 test("only the plaza plays its own theme; story scenes keep the Prontera track", async () => {
