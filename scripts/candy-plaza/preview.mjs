@@ -22,7 +22,7 @@ const [width, height] = (process.env.SIZE ?? "1280x800").split("x").map(Number);
 // name, zoom (0 far, 1 close), camera turn, x, z (map units, the tree at 0,0), hour of the city's day
 const views = [
   ["01-arrival", 0, 0, 0, 68, 9], ["02-hall", 0, 0, -45, -30, 9], ["03-church", 0, 0, 45, -28, 9], ["04-south", 0, 0, 0, 92, 9],
-  ["05-stairs", 0.2, 0, -75, 100, 9], ["06-west", 0.2, 0, -125, -45, 9], ["07-north-bridge", 0.2, 0, -32, -128, 9], ["08-smith", 0.2, 0, 74, 14, 9],
+  ["05-stairs", 0.2, 0, -75, 100, 9], ["20-stairs-near", 0.6, 0, 66, 88, 9], ["21-north-stairs", 0.3, 0, 26, -100, 9], ["22-west-stairs", 0.45, 0, -112, -40, 9], ["06-west", 0.2, 0, -125, -45, 9], ["07-north-bridge", 0.2, 0, -32, -128, 9], ["08-smith", 0.2, 0, 74, 14, 9],
   ["09-tree", 0.6, 0, 0, 78, 9], ["10-hall-close", 0.55, 0.5, -46, -32, 9], ["11-church-close", 0.55, -0.5, 46, -30, 9], ["17-close-behind-tree", 0.9, 0, 6, -66, 9], ["18-close-behind-church", 0.8, 0, 66, -92, 9], ["19-close-behind-hall", 0.8, 0, -66, -92, 9], ["12-behind-hall", 0.2, 0, -62, -90, 9], ["14-behind-tree", 0.2, 0, 8, -52, 9], ["15-bridge-end", 0.35, 0, 118, 157, 9], ["16-gate", 0.6, 0, -42, -168, 9], ["13-turned", 0.2, 2.6, 20, -80, 9],
   ["day-1-0600", 1, 0, 14, 92, 6], ["day-2-0900", 1, 0, 14, 92, 9], ["day-3-1200", 1, 0, 14, 92, 12], ["day-4-1600", 1, 0, 14, 92, 16], ["day-5-2000", 1, 0, 14, 92, 20], ["day-6-0400", 1, 0, 14, 92, 4],
   ["night-arrival", 0, 0, 0, 68, 22], ["night-hall", 0.3, 0.3, -46, -30, 22], ["night-south", 0, 0, 0, 92, 22], ["noon-arrival", 0, 0, 0, 78, 12], ["pink-arrival", 0, 0, 0, 78, 6],

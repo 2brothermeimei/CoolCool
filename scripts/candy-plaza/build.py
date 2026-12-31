@@ -39,7 +39,6 @@ ART_PX = 108 / K                 # pixels per layout unit in the baked pictures
 RAD = 12.9 * K                   # edge of the plaza
 INNER = 110.0                    # the gold line; outside it lies the border with the flower beds
 BANK, WATER, BED = -13.86, -20.7, -40.0
-LANE = 6 * .899 * K * 2 ** .5      # the cookie floor of a bridge repeats after this distance
 STEPS = (140.0, 172.6)           # the stairs run between these distances from the tree
 END = 250.0                      # the northern bridges end at the snow bank
 BRIDGES = dict(west=445, north_west=END, north_east=END, south_east=525, south_west=525)      # the others run on into the mist
@@ -224,29 +223,95 @@ def plank(c, w, h, edge=.30):
     d.rectangle([0, 0, w, 2], fill=(*mix(c, (255, 255, 255), .5), 255)); d.rectangle([0, h - 3, w, h], fill=(*mix(c, PLUM, edge), 255)); return im
 
 
-def lane():
-    """The cookie floor for stairs and bridges: as wide as they are, and repeating after LANE units."""
-    w, h = round(3.36 * 54), round(LANE * 54 / K); x, z = np.meshgrid((np.arange(w) + .5) / w * 3.36 * K - 1.68 * K, (np.arange(h) + .5) / h * LANE); q = LANE * 2 ** -.5 / 6; fix = q / (.899 * K)
-    im = cookies(x, z, fix, lambda x, z: ((x + 1.68 * K) / (3.36 * K) * w, z / LANE * h), lambda i, j: (i + 4 * (j // 6), j % 6), 96, range(-12, 13), range(-14, 15)); a = np.asarray(im).copy()
-    for k, c in enumerate((mix(MILK, PLUM, .42), MILK, MILK, BUTTER, mix(BUTTER, PLUM, .3))): a[:, k] = c; a[:, w - 1 - k] = c
-    return Image.fromarray(a).convert("RGBA")
-
-
-def tread(i):
-    """One step: a piece of the cookie floor, the rose carpet and a light front edge."""
-    f = np.asarray(PICS["lane"][1].convert("RGB")); h = round((STEPS[1] - STEPS[0]) / 8 * 54 / K); w = f.shape[1]; im = Image.fromarray(np.roll(f, -i * h, 0)[:h]).convert("RGBA"); d = ImageDraw.Draw(im); c = 39; m = w // 2
-    e = np.asarray(im).copy(); e[h - 2:, 5:w - 5, :3] = (e[h - 2:, 5:w - 5, :3] * .55 + 255 * .45).astype("u1"); im = Image.fromarray(e); d = ImageDraw.Draw(im)
-    d.rectangle([m - c, 0, m + c, h], fill=(*ROSE, 255)); d.rectangle([m - c, 0, m + c, 2], fill=(*mix(ROSE, PLUM, .34), 255)); d.rectangle([m - c, h - 6, m + c, h - 4], fill=(*mix(ROSE, (255, 255, 255), .30), 255)); d.rectangle([m - c, h - 2, m + c, h], fill=(*mix(ROSE, PLUM, .40), 255))
-    for x in range(m - c + 9, m + c - 4, 12): d.rectangle([x, 8 + i % 2 * 3, x + 1, 9 + i % 2 * 3], fill=(*mix(ROSE, (255, 255, 255), .24), 255))
-    for x in (m - c, m + c): d.rectangle([x - 2, 0, x + 2, h], fill=(*BUTTER, 255)); d.line([x - 3, 0, x - 3, h], fill=(*mix(BUTTER, PLUM, .4), 255)); d.line([x + 3, 0, x + 3, h], fill=(*mix(BUTTER, PLUM, .4), 255))
+def block_top(wide, deep, kind, deco="", nose=False):
+    """One whole cookie from above, wide x deep in layout units: baked rim, light edge, holes, now and then a star
+    or a heart. The colours are those of the plaza floor. nose: the light falls on the front edge, for steps."""
+    w, h = round(wide * ART_PX), round(deep * ART_PX); x, z = np.meshgrid((np.arange(w) + .5) / ART_PX - wide / 2, (np.arange(h) + .5) / ART_PX - deep / 2)
+    pal = [mix(rgb(q), rgb("#f3cfcb"), .20) for q in COOKIES[kind]]; base, edge, pit = pal; white = (255, 255, 255); r_ = CORNER; qx, qz = np.abs(x) - wide / 2 + r_, np.abs(z) - deep / 2 + r_
+    d = np.hypot(np.maximum(qx, 0), np.maximum(qz, 0)) + np.minimum(np.maximum(qx, qz), 0) - r_; lit = z > deep / 2 - 1.1 if nose else np.where(np.abs(z) * wide > np.abs(x) * deep, z > 0, x < 0)
+    a = np.zeros((h, w, 3)); a[:] = base; dice = np.random.default_rng(kind * 31 + w + h).random((h // 2 + 1, w // 2 + 1)).repeat(2, 0).repeat(2, 1)[:h, :w]
+    a[(d < -1.3) & (dice < .012)] = mix(base, edge, .55); a[(d < -1.3) & (dice > .988)] = mix(base, white, .42)
+    a[d > -1.25] = mix(base, edge, .40); a[(d > -1.0) & lit] = mix(base, white, .34); a[(d > -.60) & lit] = mix(base, white, .58); a[(d > -.80) & ~lit] = edge; a[(d > -.34) & ~lit] = mix(edge, PLUM, .22); a[d > -.12] = mix(edge, PLUM, .34)
+    im = Image.fromarray(a.astype("u1")).convert("RGBA"); g = ImageDraw.Draw(im); mx, my = w / 2, h / 2
+    def shape(f, s, c, dx=0, dy=0): g.polygon([(mx + u * s + dx, my + v * s + dy) for u, v in f], fill=(*c, 255))
+    star = [(sin(k * pi / 5) * (.5 if k % 2 else 1), -cos(k * pi / 5) * (.5 if k % 2 else 1)) for k in range(10)]; heart = [(sin(q) ** 3, -(13 * cos(q) - 5 * cos(2 * q) - 2 * cos(3 * q) - cos(4 * q)) / 16) for q in np.linspace(0, 2 * pi, 40)]
+    if deco: f, s = (star, 25) if deco == "star" else (heart, 20); shape(f, s, mix(MILK, PLUM, .34), 1, 3); shape(f, s * .92, MILK); shape(f, s * .55, (255, 252, 246), -2, -2)
+    else:
+        for u in ((.20, .80) if w > 80 else (.5,)):
+            for v in ((.28, .72) if h > 60 else (.5,)): px, py = round(w * u), round(h * v); g.rectangle([px - 2, py - 2, px + 2, py + 2], fill=(*mix(pit, PLUM, .10), 255)); g.rectangle([px - 2, py - 2, px + 2, py - 1], fill=(*mix(pit, PLUM, .34), 255)); g.line([px - 2, py + 3, px + 2, py + 3], fill=(*mix(base, white, .5), 255))
     return im
 
 
-def riser(i):
-    """The front of a step: the cookies above, baked darker."""
-    f = np.asarray(PICS["lane"][1].convert("RGB")).astype(float); run = (STEPS[1] - STEPS[0]) / 8 * 54 / K; edge = f[round((i + 1) * run) - 3]; h, w = 10, len(edge); shade = np.linspace(.20, .36, h)[:, None, None]; a = edge[None] * (1 - shade) + np.array(mix(CRUST, PLUM, .30), float) * shade; a[0] = a[0] * .8 + np.array(PLUM) * .2
-    im = Image.fromarray(a.astype("u1")).convert("RGBA"); d = ImageDraw.Draw(im); c = 39; m = w // 2; d.rectangle([m - c, 0, m + c, h], fill=(*mix(ROSE, PLUM, .38), 255)); d.line([m - c, 0, m + c, 0], fill=(*mix(ROSE, PLUM, .6), 255))
-    for x in (m - c, m + c): d.rectangle([x - 2, 0, x + 2, h], fill=(*mix(BUTTER, PLUM, .25), 255))
+def block_side(kind):
+    """The baked side of a cookie, light at the upper edge and dark below."""
+    base, edge, pit = (mix(rgb(q), rgb("#f3cfcb"), .20) for q in COOKIES[kind]); a = np.zeros((12, 12, 4), "u1"); a[..., 3] = 255
+    for y in range(12): a[y, :, :3] = mix(base, (255, 255, 255), .25) if y < 1 else mix(edge, PLUM, .06) if y < 5 else mix(edge, PLUM, .20) if y < 9 else mix(edge, PLUM, .40)
+    return Image.fromarray(a)
+
+
+CORNER = 1.35                                              # how round the corners of a cookie are
+
+
+def block(m, x0, x1, z0, z1, y, thick, kind, deco="", walls="flr", nose=False):
+    """A cookie as a solid block with cut corners. walls: which sides are ever seen, front (south), left, right."""
+    wide, deep = round((x1 - x0) * 4) / 4, round((z1 - z0) * 4) / 4; top = pic(f"block{kind}_{wide:.2f}x{deep:.2f}{deco}{'n' if nose else ''}", 0, lambda: block_top(wide, deep, kind, deco, nose)); side = pic(f"block_side{kind}", 0, lambda: block_side(kind)); c = CORNER * .62
+    P = [(x0 + c, z0), (x1 - c, z0), (x1, z0 + c), (x1, z1 - c), (x1 - c, z1), (x0 + c, z1), (x0, z1 - c), (x0, z0 + c)]
+    m.face(top, [(x, y, z) for x, z in P], [((x - x0) / (x1 - x0), (z - z0) / (z1 - z0)) for x, z in P], (0, 1, 0))
+    for k, need in ((2, "r"), (3, "f"), (4, "f"), (5, "f"), (6, "l")):
+        if need not in walls and not (k == 3 and "r" in walls) and not (k == 5 and "l" in walls): continue
+        (xa, za), (xb, zb) = P[k], P[(k + 1) % 8]; m.quad(side, (xa, y, za), (xb, y, zb), (xb, y - thick, zb), (xa, y - thick, za), ((xa + xb) / 2 - (x0 + x1) / 2, 0, (za + zb) / 2 - (z0 + z1) / 2))
+
+
+def course(row, gap=.34):
+    """Where the cookies of one row begin and end across a bridge: three whole ones, or two between two halves."""
+    e = SPAN * K; cuts = (-e, -e / 3, e / 3, e) if row % 2 == 0 else (-e, -e * 2 / 3, 0, e * 2 / 3, e); return [(a + (gap / 2 if a > -e else 0), b - (gap / 2 if b < e else 0)) for a, b in zip(cuts, cuts[1:])]
+
+
+SPAN = 1.80                                                # metres from the middle to the tips of the cookies; they stick out a little
+JOINT = mix(COOKIE, GOLD, .35)                             # caramel between the cookies
+FLIGHT = 8                                                 # steps between the landing and the bridge
+ORDER = (0, 1, 2, 3, 4, 5, 1, 0, 2, 4, 3, 1, 5, 0)         # colours in turn
+
+
+def steps():
+    """Front edge and height of the landing, of every step and of the first row of the bridge."""
+    first = STEPS[0] + 4.0; run = (STEPS[1] - first) / FLIGHT; drop = (.62 - (BANK + .62)) / (FLIGHT + 1); return [(first + run * i, .62 - drop * i) for i in range(FLIGHT + 1)], run, drop
+
+
+def carpet_path():
+    """The carpet lies on every step and hangs over its edge."""
+    edge, run, drop = steps(); up = .24; path = [(STEPS[0] - .4, .62 + up)]
+    for z, y in edge: path += [(z + .75, y + up), (z + .75, y - drop + up)]
+    return path + [(STEPS[1] + 5.2, edge[-1][1] - drop + up)]
+
+
+CARPET = .74 * K                                           # half its width
+
+
+def carpet():
+    """The whole rose carpet unrolled: gold borders all around, shade where it hangs, light on every edge."""
+    path = carpet_path(); w = round(2 * CARPET * ART_PX); at = [0.0]
+    for (z0, y0), (z1, y1) in zip(path, path[1:]): at.append(at[-1] + math.hypot(z1 - z0, y1 - y0))
+    q = [round(v * ART_PX) for v in at]; h = q[-1]; im = Image.new("RGBA", (w, h), (*ROSE, 255)); d = ImageDraw.Draw(im); dark = lambda c, k: (*mix(c, PLUM, k), 255); lite = lambda c, k: (*mix(c, (255, 255, 255), k), 255)
+    for i, (a, b) in enumerate(zip(q, q[1:])):
+        if i % 2: d.rectangle([0, a, w, b - 1], fill=dark(ROSE, .26)); d.rectangle([0, b - 3, w, b - 1], fill=dark(ROSE, .40))
+        else:
+            d.rectangle([0, a, w, a + 5], fill=dark(ROSE, .16)) if i else None
+            if i < len(q) - 2: d.rectangle([0, b - 5, w, b - 1], fill=lite(ROSE, .20)); d.rectangle([0, b - 2, w, b - 1], fill=lite(ROSE, .36))
+    shade = np.asarray(im)[..., :3].astype(float).mean(-1).copy(); base = sum(ROSE) / 3
+    line = Image.new("RGBA", (w, h), (0, 0, 0, 0)); g = ImageDraw.Draw(line)
+    for o, k, c in ((3, 5, BUTTER), (13, 2, GOLD)):
+        g.rectangle([o - 1, o - 1, w - o, h - o], outline=dark(ROSE, .42), width=k + 2); g.rectangle([o, o, w - 1 - o, h - 1 - o], outline=(*c, 255), width=k)
+    for y in (22, h - 25):
+        for x in range(24, w - 24, 11): g.rectangle([x, y, x + 3, y + 3], fill=(*BUTTER, 255))
+    s = 15; my = (q[2] + q[3]) / 2; heart = [(w / 2 + s * sin(v) ** 3, my - s * (13 * cos(v) - 5 * cos(2 * v) - 2 * cos(3 * v) - cos(4 * v)) / 16) for v in np.linspace(0, 2 * pi, 40)]; g.polygon([(x + 1, y + 2) for x, y in heart], fill=dark(ROSE, .42)); g.polygon(heart, fill=(*MILK, 255))
+    im.alpha_composite(line); a = np.asarray(im).astype(float).copy(); gold = np.asarray(line)[..., 3] > 0; k = np.clip(shade / base, .55, 1.12)[..., None]; a[..., :3] = np.where(gold[..., None], np.clip(a[..., :3] * (.35 + .65 * k), 0, 255), a[..., :3]); return Image.fromarray(a.astype("u1"))
+
+
+def deck_side(w=24, h=68):
+    """The side of a bridge: layers of cake down to the water."""
+    im = Image.new("RGBA", (w, h), (*mix(PLUM, ROSE, .20), 255)); d = ImageDraw.Draw(im); y = 0
+    for c, k in ((mix(JOINT, PLUM, .30), 5), (rgb("#f3a9c6"), 3), (rgb("#df86b4"), 15), (mix(rgb("#df86b4"), PLUM, .4), 2), (MILK, 7), (mix(MILK, PLUM, .3), 1), (GOLD, 8), (mix(CRUST, PLUM, .25), 9), (ROSE, 6), (mix(ROSE, PLUM, .45), 3)): d.rectangle([0, y, w, y + k - 1], fill=(*c, 255)); y += k
     return im
 
 
@@ -410,15 +475,29 @@ def biscuit(d, x0, y0, x1, y1, c, r=8):
         for v in (.28, .70): px, py = x0 + (x1 - x0) * u, y0 + (y1 - y0) * v; d.rectangle([px - 1, py - 1, px + 1, py + 1], fill=pit)
 
 
-def post(m, x, y, z, base=False):
-    prof = [(0, 1.06), (.10, 1.03), (.125, .95), (.10, .885), (.175, .88), (.175, .755), (.146, .75), (.146, 0)]; m.spin(pic("fence_post"), [(r * K, y + v * K) for r, v in prof], x, z, 7, lambda q: 1 - (q - y) / K / 1.06)
-    m.spin(INK, [(0, y + 1.10 * K), (.13 * K, y + .95 * K), (.18 * K, y + .88 * K), (.15 * K, y)], x, z, 7, grow=.45)
+def filled(name, dark=False):
+    """A picture without gaps at its upper edge; dark: a plum post that keeps its golden cap."""
+    a = np.asarray(PICS[name][1]).copy(); h, w = a.shape[:2]
+    for x in range(w):
+        k = np.flatnonzero(a[:, x, 3] > 0); a[:k[0], x] = a[k[0], x]
+    if dark: q = a[round(h * .30):, :, :3].astype(float); g = q.mean(-1, keepdims=True) / 255; a[round(h * .30):, :, :3] = np.clip(np.array(PLUM) * (.45 + .95 * g), 0, 255)
+    return Image.fromarray(a)
+
+
+def post(m, x, y, z, base=False, dark=False):
+    prof = [(0, 1.06), (.10, 1.03), (.125, .95), (.10, .885), (.175, .88), (.175, .755), (.146, .75), (.146, 0)]; pic("fence_post"); t = pic("post_dark" if dark else "post_gold", 0, lambda: filled("fence_post", dark)); m.spin(t, [(r * K, y + v * K) for r, v in prof], x, z, 7, lambda q: 1 - (q - y) / K / 1.06)
+    m.spin(INK, [(0, y + 1.10 * K), (.13 * K, y + .95 * K), (.18 * K, y + .88 * K), (.15 * K, y)], x, z, 7, grow=.28)
     if base: m.spin(flat(ROSE), [(.21 * K, y + .2 * K), (.21 * K, y)], x, z, 7)
+
+
+def pink_rail():
+    """The railing of the stairs: like the fence, with a pink lower rail."""
+    a = np.asarray(PICS["fence_rail"][1]).copy(); c = a[..., :3].astype(int); k = (a[..., 3] > 0) & (np.abs(c - (125, 66, 80)).sum(-1) < 40); a[k, :3] = mix(ROSE, PINK, .55); return Image.fromarray(a)
 
 
 def rails(m, a, b, out, u1=1.0):
     """One bay of white railing between two points."""
-    t = pic("fence_rail"); h = .86 * K; a, b = np.array(a, float), np.array(b, float); up = np.array([0, h, 0])
+    pic("fence_rail"); t = pic("stair_rail", 0, pink_rail); h = .86 * K; a, b = np.array(a, float), np.array(b, float); up = np.array([0, h, 0])
     m.sheet(t, a + up, b + up, b, a, out, 0, 0, u1, 1)
     s = np.cross(b - a, (0, 1, 0)); s = s / np.linalg.norm(s) * .95; y = np.array([0, .86 * K + .02, 0]); m.quad(flat(MILK), a + y - s, b + y - s, b + y + s, a + y + s, (0, 1, 0))
 
@@ -436,38 +515,52 @@ def fences():
 
 
 def stairs():
-    """One flight and its bridge, going south; placed five times."""
-    m = Model("stairs"); w = 1.68 * K; pic("lane", 0, lane); run = (STEPS[1] - STEPS[0]) / 8; h = -BANK / 7
-    for i in range(8):
-        y, z = .62 - h * i, STEPS[0] + run * i; t = pic(f"tread{i}", 0, lambda: tread(i)); s = pic(f"riser{i}", 0, lambda: riser(i))
-        m.quad(t, (-w, y, z), (w, y, z), (w, y, z + run), (-w, y, z + run), (0, 1, 0))
-        if i < 7: m.quad(s, (-w, y, z + run), (w, y, z + run), (w, y - h, z + run), (-w, y - h, z + run), (0, 0, 1))
-        for q in (-1, 1): m.quad(pic("wood", 0, wood), (q * w, y, z), (q * w, y, z + run), (q * w, -26, z + run), (q * w, -26, z), (q, 0, 0), i / 8, 0, (i + 1) / 8, 1)
+    """One flight, going south: every step is a row of whole cookies on a caramel core; placed five times."""
+    m = Model("stairs"); w = 1.68 * K; edge, run, drop = steps(); core = flat(mix(JOINT, PLUM, .10)); under = flat(mix(JOINT, PLUM, .48)); wall = pic("wood", 0, wood); n = 0
+    z0, (z1, y) = STEPS[0], edge[0]; m.quad(flat(MILK), (-w, y, z0), (w, y, z0), (w, y, z1), (-w, y, z1), (0, 1, 0)); m.box(flat(mix(MILK, PLUM, .10)), -SPAN * K, SPAN * K, y - .95, y, z1 - 1.2, z1 + .5, flat(mix(MILK, (255, 255, 255), .5)), "flrt")
+    for i, (z, y) in enumerate(edge):
+        low = y - drop; end = z + run if i < FLIGHT else z
+        m.quad(under, (-w, y - .5, z), (w, y - .5, z), (w, low - .5, z), (-w, low - .5, z), (0, 0, 1))
+        if i < FLIGHT:
+            m.quad(core, (-w, low - .5, z), (w, low - .5, z), (w, low - .5, end), (-w, low - .5, end), (0, 1, 0))
+            for a, b in course(i):
+                n += 1
+                if max(abs(a), abs(b)) > CARPET + .5: block(m, a, b, z + .05, end + .5, low, .95, ORDER[(n * 3 + i) % 14], nose=True)
+    for q in (-1, 1):
+        m.quad(wall, (q * w, .1, STEPS[0]), (q * w, .1, edge[0][0]), (q * w, -26, edge[0][0]), (q * w, -26, STEPS[0]), (q, 0, 0), 0, 0, .12, 1)
+        for i, (z, y) in enumerate(edge[:-1]): m.quad(wall, (q * w, y - drop - .5, z), (q * w, y - drop - .5, z + run), (q * w, -26, z + run), (q * w, -26, z), (q, 0, 0), .12 + i * .11, 0, .23 + i * .11, 1)
+    # the carpet goes down step by step
+    path = carpet_path(); t = pic("carpet", 0, carpet); at = [0.0]
+    for (za, ya), (zb, yb) in zip(path, path[1:]): at.append(at[-1] + math.hypot(zb - za, yb - ya))
+    for i, ((za, ya), (zb, yb)) in enumerate(zip(path, path[1:])): m.quad(t, (-CARPET, ya, za), (CARPET, ya, za), (CARPET, yb, zb), (-CARPET, yb, zb), (0, 0, 1) if i % 2 else (0, 1, 0), 0, at[i] / at[-1], 1, at[i + 1] / at[-1])
     place_stairs(m)
 
 
 def bridge(end):
-    m = Model(f"bridge_{end:.0f}"); w = 1.68 * K; y = BANK + .45; step = LANE; z = STEPS[1]
-    while z < end:
-        z1 = min(end, z + step); f = (z1 - z) / step; m.quad("lane", (-w, y, z), (w, y, z), (w, y, z1), (-w, y, z1), (0, 1, 0), 0, 0, 1, f)
-        for q in (-1, 1): m.quad("wood", (q * w, y, z), (q * w, y, z1), (q * w, -26, z1), (q * w, -26, z), (q, 0, 0), 0, 0, f, 1)
-        z = z1
+    """Rows of cookies straight across the bridge, every second row moved by half a cookie."""
+    m = Model(f"bridge_{end:.0f}"); w = 1.68 * K; y = BANK + .45; z = STEPS[1]; rows = max(1, round((end - z) / (.90 * K))); deep = (end - z) / rows; n = 0
+    m.quad(flat(JOINT), (-w, y - .35, z), (w, y - .35, z), (w, y - .35, end), (-w, y - .35, end), (0, 1, 0))
+    for q in (-1, 1): m.quad(pic("deck_side", 0, deck_side), (q * w, y - .2, z), (q * w, y - .2, end), (q * w, y - .2 - 68 / ART_PX, end), (q * w, y - .2 - 68 / ART_PX, z), (q, 0, 0)); m.quad(flat(mix(PLUM, ROSE, .20)), (q * w, y - 7, z), (q * w, y - 7, end), (q * w, -26, end), (q * w, -26, z), (q, 0, 0))
+    for i in range(rows):
+        line = course(i + FLIGHT)
+        for k, (a, b) in enumerate(line):
+            n += 1; deco = {5: "heart", 11: "star", 17: "star", 24: "heart"}.get(n % 27, "") if b - a > .9 * K else ""; block(m, a, b, z + deep * i + .17, z + deep * (i + 1) - .17, y + .17, 1.0, ORDER[(n * 3 + i) % 14], deco, "l" if k == 0 else "r" if k == len(line) - 1 else "")
     e = 1.52 * K
     for q in (-1, 1):
         z = STEPS[1] + 6
         while z < end - 4:
-            post(m, q * e, y, z)
+            post(m, q * e, y, z, dark=True)
             if z + 25 < end: m.sheet(pic("rope", 0, rope), (q * e, y + .80 * K, z), (q * e, y + .80 * K, z + 25), (q * e, y, z + 25), (q * e, y, z), (q, 0, 0))
             z += 25
     return m
 
 
 def place_stairs(m):
-    e = 1.52 * K; y = BANK + .45
+    e = 1.52 * K; y = BANK + .45; low = steps()[0][-1][1]                  # the lower posts stand on the last step
     for q in (-1, 1):
-        post(m, q * e, .45, STEPS[0] + 1.6, True); post(m, q * e, y, STEPS[1] - 1, True)
+        post(m, q * e, .62, STEPS[0] + 1.6, True); post(m, q * e, low, STEPS[1] - 1.8, True)
         for i in range(2):
-            za, zb = (STEPS[0] + 1.6 + (STEPS[1] - 2.6 - STEPS[0]) * k / 2 for k in (i, i + 1)); ya, yb = (.45 + (BANK) * k / 2 for k in (i, i + 1)); rails(m, (q * e, ya, za), (q * e, yb, zb), (q, 0, 0), .66)
+            za, zb = (STEPS[0] + 1.6 + (STEPS[1] - 3.4 - STEPS[0]) * k / 2 for k in (i, i + 1)); ya, yb = (.62 + (low - .62) * k / 2 for k in (i, i + 1)); rails(m, (q * e, ya, za), (q * e, yb, zb), (q, 0, 0), .66)
     made = {}
     for k, a in ENTRIES.items(): place(m, a=rad(a)); place(made.setdefault(BRIDGES[k], bridge(BRIDGES[k])) if BRIDGES[k] not in made else made[BRIDGES[k]], a=rad(a))
     g = Model("gate"); pic("gate"); hw, hh = size("gate")[0] / 2 / ART_PX, size("gate")[1] / ART_PX
@@ -705,7 +798,7 @@ def shadow_map(tris, size_=1024):
     for level, where in ((0, plaza), (BANK * SIZE, ~plaza)):
         im = np.zeros((size_, size_), "u1")
         for t, p in tris:
-            if t in ("border", "ribbon", "lane") or t.startswith("tread") or see[t] < .30: continue
+            if t in ("border", "ribbon", "carpet") or t.startswith("block") or see[t] < .30: continue
             q = p[p[:, :, 1].max(1) > level + 1]; y = np.maximum(q[:, :, 1] - level, 0); f = np.stack([q[:, :, 0] - L[0] / L[1] * y, q[:, :, 2] - L[2] / L[1] * y], -1)
             for poly in np.round((f + HALF) * k * 16).astype(np.int32): cv2.fillConvexPoly(im, poly, 255, cv2.LINE_8, 4)
         s = 1 - cv2.GaussianBlur(im, (0, 0), .9).astype("f4") / 255 * .33
@@ -721,7 +814,7 @@ def minimap(ground_im, tris, size_=512):
     g = np.asarray(ground_im.resize((round((LAST - FIRST) * 10 * k),) * 2, Image.LANCZOS)); o = round(FIRST * 10 * k); big = np.zeros_like(a); big[o:o + len(g), o:o + len(g)] = g; inside = R_ < (INNER + 1) * SIZE; a[inside] = big[inside]; a = a.copy()
     mean = {}
     for t, (_, im) in PICS.items(): q = np.asarray(im).reshape(-1, 4); q = q[q[:, 3] > 127]; mean[t] = q[:, :3].mean(0) if len(q) else np.zeros(3)
-    allp = [(p[:, 1].mean(), t, p) for t, ps in tris for p in ps if p[:, 1].max() > (.3 if t in ("border",) or "tread" in t else 2) or t == "lane"]
+    allp = [(p[:, 1].mean(), t, p) for t, ps in tris for p in ps if p[:, 1].max() > (.3 if t in ("border",) or "tread" in t else 2) or t.startswith("block") or t == "carpet"]
     for h, t, p in sorted(allp, key=lambda v: v[0]): cv2.fillConvexPoly(a, np.round((p[:, [0, 2]] + HALF) * k).astype(np.int32), tuple(float(min(255, v)) for v in mean[t] * min(1.1, .94 + max(0, h) / 400)))
     return Image.fromarray(a)
 
